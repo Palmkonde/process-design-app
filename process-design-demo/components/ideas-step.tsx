@@ -26,8 +26,19 @@ export const ideaNotes = createLocalStore<IdeaNote>("process-step-3:sticky-notes
 
 const NOTE_COLOURS = ["bg-note-1 -rotate-1", "bg-note-2 rotate-1", "bg-note-3 -rotate-1"];
 
-// New notes fill the canvas in a grid so they do not land on top of each other.
-const spotFor = (index: number) => ({ x: 16 + (index % 4) * 200, y: 16 + Math.floor(index / 4) * 190 });
+// A new note takes the first spot, scanned row by row, that is inside the canvas and
+// clear of every note. When the canvas is full it takes the first spot where no note
+// starts, so notes overlap but never sit exactly on top of each other.
+const NOTE_W = 176;
+const NOTE_H = 130; // a little over a one-line note, so it still fits inside the canvas
+function spotFor(canvas: HTMLElement, notes: IdeaNote[]) {
+  const spots: { x: number; y: number }[] = [];
+  for (let y = 16; y <= canvas.clientHeight - NOTE_H; y += 24)
+    for (let x = 16; x <= canvas.clientWidth - NOTE_W; x += 24) spots.push({ x, y });
+  const apart = (s: { x: number; y: number }, w: number, h: number) =>
+    notes.every((n) => Math.abs(n.x - s.x) >= w || Math.abs(n.y - s.y) >= h);
+  return spots.find((s) => apart(s, NOTE_W, NOTE_H)) ?? spots.find((s) => apart(s, 12, 12)) ?? { x: 16, y: 16 };
+}
 
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -35,6 +46,7 @@ const day = (iso: string) =>
 export function IdeasStep({ onDone }: ProcessStepProps) {
   const notes = ideaNotes.useStored();
   // Pointer and note position at the start of a drag, like Meme Stickers.
+  const canvas = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; px: number; py: number; x: number; y: number } | null>(null);
   // Picked after hydration so the server and the browser render the same HTML.
   const [pick] = useState(() => {
@@ -50,7 +62,7 @@ export function IdeasStep({ onDone }: ProcessStepProps) {
       {
         id: crypto.randomUUID(),
         text: "",
-        ...spotFor(notes.length),
+        ...spotFor(canvas.current!, notes),
         colour: last ? (last.colour + 1) % NOTE_COLOURS.length : 0,
         createdAt: new Date().toISOString(),
       },
@@ -65,7 +77,7 @@ export function IdeasStep({ onDone }: ProcessStepProps) {
     <div className="flex flex-col items-start gap-4">
       <h2 className="font-heading text-2xl font-bold">Give us some Ideas</h2>
       <p data-testid="hint" className="min-h-6 font-semibold text-muted-foreground">{hint}</p>
-      <div className="relative min-h-[28rem] w-full rounded-2xl border-2 border-dashed border-outline bg-white/50">
+      <div ref={canvas} className="relative min-h-[28rem] w-full rounded-2xl border-2 border-dashed border-outline bg-white/50">
         <Button
           aria-label="Add Sticky Note"
           onClick={addNote}
@@ -80,6 +92,8 @@ export function IdeasStep({ onDone }: ProcessStepProps) {
             data-testid="sticky-note"
             style={{ left: note.x, top: note.y }}
             onPointerDown={(e) => {
+              // A press on the text being edited is for the caret and text selection, not a drag.
+              if (e.target === document.activeElement) return;
               e.currentTarget.setPointerCapture(e.pointerId);
               drag.current = { id: note.id, px: e.clientX, py: e.clientY, x: note.x, y: note.y };
             }}
