@@ -4,14 +4,9 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useChosenProblem } from "@/components/discovering-problems-step";
 import { createLocalStore } from "@/lib/local-store";
+import type { ProblemStatementFields } from "@/lib/problem-statement";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
-
-export type ProblemStatementFields = {
-  action: string;
-  audience: string;
-  goal: string;
-};
 
 // Step 2's Answer: a single record, stored as a 0-or-1-item list so it can
 // reuse createLocalStore as-is (ADR-0002).

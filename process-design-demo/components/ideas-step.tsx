@@ -8,7 +8,7 @@ import { InkLayer } from "@/components/ink-layer";
 import { createLocalStore } from "@/lib/local-store";
 import { detailAnswers } from "@/lib/detail-answers";
 import { HINTS, otherHint } from "@/lib/ideas-hints";
-import { howMightWe } from "@/lib/problem-statement";
+import { problemStatementSentence } from "@/lib/problem-statement";
 import { problemStatement } from "@/components/defining-the-problem-step";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
@@ -21,11 +21,6 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
     placement: "center",
     title: "This is your canvas",
     content: "Your ideas go here. Write as many as you like, there are no wrong ones.",
-  },
-  {
-    target: '[data-tour="problem-statement"]',
-    title: "Your question",
-    content: "This is your How might we question from step 2. Come up with ideas that answer it.",
   },
   {
     target: '[data-tour="hint"]',
@@ -54,6 +49,13 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
     content: "Once you've written at least one idea, click Done.",
   },
 ];
+
+// Shown after the canvas stop, only when there is a Problem Statement to point at.
+const STATEMENT_HIGHLIGHT: TourHighlight = {
+  target: '[data-tour="problem-statement"]',
+  title: "Your question",
+  content: "This is your Problem Statement from step 2. Come up with ideas that answer it.",
+};
 
 // A Sticky Note on step 3's canvas. x and y are canvas coordinates, ready for
 // dragging; colour is a slot in NOTE_COLOURS, decoration only.
@@ -94,11 +96,10 @@ export function IdeasStep() {
   const notes = ideaNotes.useStored();
   const answers = detailAnswers.useStored();
   const [fields] = problemStatement.useStored();
-  const statement = fields ? howMightWe(fields) : "";
-  // The "Your question" stop only when there is a statement to point at.
+  const statement = fields ? problemStatementSentence(fields) : "";
   const highlights = statement
-    ? TOUR_HIGHLIGHTS
-    : TOUR_HIGHLIGHTS.filter((h) => h.target !== '[data-tour="problem-statement"]');
+    ? [TOUR_HIGHLIGHTS[0], STATEMENT_HIGHLIGHT, ...TOUR_HIGHLIGHTS.slice(1)]
+    : TOUR_HIGHLIGHTS;
   // Pointer and note position at the start of a drag, like Meme Stickers.
   const canvas = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; px: number; py: number; x: number; y: number } | null>(null);

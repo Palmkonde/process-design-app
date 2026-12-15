@@ -73,6 +73,17 @@ test("picking another note on step 1 changes what step 2 shows", async ({ page }
   await expect(chosen(page)).toContainText("long queues");
 });
 
+test("editing the chosen note's text on step 1 changes what step 2 shows", async ({ page }) => {
+  await seedPick(page);
+  await step(page, 1).click();
+  await page.getByRole("button", { name: "Back to adding" }).click();
+  await page.getByTestId("sticky-note").nth(1).dblclick();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" to fill in");
+  await step(page, 2).click();
+  await expect(chosen(page)).toContainText("too many forms to fill in");
+});
+
 test("with no pick, step 2 says to pick one in step 1, links there, and still works", async ({ page }) => {
   await expect(chosen(page)).toContainText("Pick a problem in step 1");
   await action(page).fill("cut the queue");

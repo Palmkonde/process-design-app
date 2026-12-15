@@ -1,5 +1,5 @@
 import { PROCESS_STEPS } from "@/lib/process-steps";
-import { howMightWe } from "@/lib/problem-statement";
+import { problemStatementSentence, type ProblemStatementFields } from "@/lib/problem-statement";
 
 // The Summary File: every step's Answer as one Markdown file, built when the
 // visitor presses Done on the last step. Pure, so it is easy to test.
@@ -12,7 +12,7 @@ export type SummaryData = {
   problems: Text[];
   /** Step 1: the Chosen Problem's note id, if any. */
   chosenProblemId?: string;
-  statement?: { action: string; audience: string; goal: string };
+  statement?: ProblemStatementFields;
   ideas: Text[];
   detailQuestions: string[];
   detailAnswers: { ideaId: string; question: number; text: string }[];
@@ -56,7 +56,7 @@ export function buildSummaryMarkdown(data: SummaryData): string {
 
   // Step 2
   out.push(heading(2), "");
-  const sentence = data.statement ? howMightWe(data.statement, (value) => `**${inline(value)}**`) : "";
+  const sentence = data.statement ? problemStatementSentence(data.statement, (value) => `**${inline(value)}**`) : "";
   out.push(sentence ? `${sentence}.` : NONE);
   out.push("");
 

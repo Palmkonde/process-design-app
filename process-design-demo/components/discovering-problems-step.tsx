@@ -95,6 +95,7 @@ export function DiscoveringProblemsStep() {
   // The note whose text has focus. Any other note is only dragged; double-click to edit.
   const [editing, setEditing] = useState<string | null>(null);
   const chosen = useChosenProblem();
+  const [chosenId] = chosenProblemId.useStored();
   // Until the visitor switches phase, step 1 opens in Picking when a pick is saved.
   const [phase, setPhase] = useState<"adding" | "picking">();
   const picking = (phase ?? (chosen ? "picking" : "adding")) === "picking";
@@ -116,7 +117,14 @@ export function DiscoveringProblemsStep() {
 
   const edit = (id: string, text: string) =>
     problemNotes.save(notes.map((n) => (n.id === id ? { ...n, text } : n)));
-  const remove = (id: string) => problemNotes.save(notes.filter((n) => n.id !== id));
+  const remove = (id: string) => {
+    if (id === chosenId) {
+      // Pin the phase first: with the pick gone, the derived phase would fall back to Adding.
+      setPhase(picking ? "picking" : "adding");
+      chosenProblemId.save([]);
+    }
+    problemNotes.save(notes.filter((n) => n.id !== id));
+  };
 
   return (
     <div className="flex flex-col items-start gap-4">
@@ -147,13 +155,15 @@ export function DiscoveringProblemsStep() {
             </div>
           ))}
         </div>
-        <Button
-          aria-label="Add Sticky Note"
-          onClick={addNote}
-          className="absolute top-3 right-3 z-10 size-10 rounded-full border-2 border-outline shadow-hard-sm"
-        >
-          <Plus />
-        </Button>
+        {!picking && (
+          <Button
+            aria-label="Add Sticky Note"
+            onClick={addNote}
+            className="absolute top-3 right-3 z-10 size-10 rounded-full border-2 border-outline shadow-hard-sm"
+          >
+            <Plus />
+          </Button>
+        )}
         {notes.map((note) => (
           <div
             key={note.id}

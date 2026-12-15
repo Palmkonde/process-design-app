@@ -164,7 +164,41 @@ test("Back to adding keeps the pick; a reload keeps it and opens step 1 in picki
 
   await page.reload();
   await expect(chosenBadge(page)).toBeVisible();
+  await expect(backToAdding(page)).toBeVisible();
+  await expect(page.getByText("Click the one problem your team wants to carry into step 2.")).toBeVisible();
   await expect(done(page)).toBeEnabled();
+});
+
+test("after a reload, deleting the chosen note stays in picking with Done disabled", async ({ page }) => {
+  await addNote(page, "one");
+  await addNote(page, "two");
+  await nextPick(page).click();
+  await note(page, 0).click();
+  await page.reload();
+  await note(page, 0).getByRole("button", { name: "Delete Sticky Note" }).click();
+  await expect(backToAdding(page)).toBeVisible();
+  await expect(done(page)).toBeDisabled();
+});
+
+test("picking has no Add Sticky Note button", async ({ page }) => {
+  await addNote(page, "one");
+  await nextPick(page).click();
+  await expect(add(page)).toHaveCount(0);
+});
+
+test("emptying the chosen note's text clears the pick, even once it has text again", async ({ page }) => {
+  await addNote(page, "one");
+  await nextPick(page).click();
+  await note(page, 0).click();
+  await backToAdding(page).click();
+  await note(page, 0).dblclick();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  await heading(page).click(); // an emptied note is deleted when it loses focus
+  await addNote(page, "one");
+  await nextPick(page).click();
+  await expect(chosenBadge(page)).toHaveCount(0);
+  await expect(done(page)).toBeDisabled();
 });
 
 test("deleting the chosen note clears the pick and disables Done", async ({ page }) => {
