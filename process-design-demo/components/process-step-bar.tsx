@@ -12,11 +12,11 @@ type ProcessStepBarProps = {
 
 const NOTE = ["bg-note-1", "bg-note-2", "bg-note-3"];
 
-// A step is clickable once reached, plus the very next one; later steps stay locked.
+// A step is clickable once reached (the next one opens through its "Done"); later steps stay locked.
 function stateOf(i: number, current: number, reached: number) {
   if (i === current) return "current";
   if (i < reached) return "done";
-  return i <= reached + 1 ? "open" : "locked";
+  return i <= reached ? "open" : "locked";
 }
 
 export function ProcessStepBar({ steps, current, reached, onSelect }: ProcessStepBarProps) {
