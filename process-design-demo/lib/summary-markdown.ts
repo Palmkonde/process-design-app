@@ -9,6 +9,8 @@ type Level = "high" | "mid" | "low";
 export type SummaryData = {
   date: Date;
   problems: Text[];
+  /** Step 1: the Chosen Problem's note id, if any. */
+  chosenProblemId?: string;
   statement?: { action: string; audience: string; goal: string };
   ideas: Text[];
   detailQuestions: string[];
@@ -48,7 +50,8 @@ export function buildSummaryMarkdown(data: SummaryData): string {
   // Step 1
   out.push(heading(1), "");
   const problems = filled(data.problems);
-  out.push(...(problems.length ? problems.map((n) => item(n.text)) : [NONE]), "");
+  const problemItem = (n: Text) => item(n.id === data.chosenProblemId ? `${n.text.trim()} **(chosen)**` : n.text);
+  out.push(...(problems.length ? problems.map(problemItem) : [NONE]), "");
 
   // Step 2
   out.push(heading(2), "");

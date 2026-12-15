@@ -13,7 +13,7 @@ import {
 } from "@/components/kibo-ui/kanban";
 import { problemStatement } from "@/components/defining-the-problem-step";
 import { DETAIL_QUESTIONS } from "@/components/detail-ideas-step";
-import { problemNotes } from "@/components/discovering-problems-step";
+import { problemNotes, useChosenProblem } from "@/components/discovering-problems-step";
 import { ideaNotes } from "@/components/ideas-step";
 import { usePriorityNotes } from "@/components/steps/step-5-prioritise";
 import { useProcessProgress } from "@/components/process/process-shell";
@@ -116,6 +116,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
   const [draft, setDraft] = useState("");
   // Every step's Answer, for the Summary File that Done downloads.
   const problems = problemNotes.useStored();
+  const chosenProblem = useChosenProblem();
   const statement = problemStatement.useStored();
   const ideas = ideaNotes.useStored();
   const answers = detailAnswers.useStored();
@@ -184,6 +185,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
     const markdown = buildSummaryMarkdown({
       date,
       problems,
+      chosenProblemId: chosenProblem?.id,
       statement: statement[0],
       ideas,
       detailQuestions: DETAIL_QUESTIONS,

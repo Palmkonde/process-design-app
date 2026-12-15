@@ -27,8 +27,9 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   },
   {
     target: '[data-tour="done-button"]',
-    title: "When you're done",
-    content: "Click Done once you've added at least one note, to move on to the next step.",
+    title: "Then pick one",
+    content:
+      "When everyone has added their notes, click Next: pick one, then click the note your team wants to carry into step 2.",
   },
 ];
 
@@ -48,6 +49,16 @@ export type ProblemNote = {
 // Step 1's Answer: later steps can read the notes with `problemNotes.useStored()`.
 // Kept apart from step 3's notes (ADR-0002).
 export const problemNotes = createLocalStore<ProblemNote>("process-step-1:sticky-notes");
+
+// The Chosen Problem's note id, as a 0-or-1-item list (ADR-0002), part of step 1's Answer.
+export const chosenProblemId = createLocalStore<string>("process-step-1:chosen-problem");
+
+// The Chosen Problem, for step 1 and later steps. A deleted or emptied note is no pick.
+export function useChosenProblem(): ProblemNote | undefined {
+  const notes = problemNotes.useStored();
+  const [id] = chosenProblemId.useStored();
+  return notes.find((n) => n.id === id && n.text.trim());
+}
 
 const NOTE_COLOURS = ["bg-note-1 -rotate-1", "bg-note-2 rotate-1", "bg-note-3 -rotate-1"];
 
@@ -83,6 +94,11 @@ export function DiscoveringProblemsStep() {
   const drag = useRef<{ id: string; px: number; py: number; x: number; y: number } | null>(null);
   // The note whose text has focus. Any other note is only dragged; double-click to edit.
   const [editing, setEditing] = useState<string | null>(null);
+  const chosen = useChosenProblem();
+  // Until the visitor switches phase, step 1 opens in Picking when a pick is saved.
+  const [phase, setPhase] = useState<"adding" | "picking">();
+  const picking = (phase ?? (chosen ? "picking" : "adding")) === "picking";
+  const pick = (id: string) => chosenProblemId.save(chosen?.id === id ? [] : [id]);
 
   function addNote() {
     const last = notes.at(-1);
@@ -114,6 +130,11 @@ export function DiscoveringProblemsStep() {
       <p className="text-sm font-medium text-muted-foreground">
         Once you've added your notes, pick just one to carry into the next step.
       </p>
+      {picking && (
+        <p className="w-full rounded-xl border-2 border-outline bg-note-1 p-3 font-heading font-bold shadow-hard-sm">
+          Click the one problem your team wants to carry into step 2.
+        </p>
+      )}
       <div ref={canvas} className="relative min-h-[28rem] w-full rounded-2xl border-2 border-dashed border-outline bg-white/50">
         <div
           data-tour="quadrants"
@@ -139,6 +160,10 @@ export function DiscoveringProblemsStep() {
             data-testid="sticky-note"
             style={{ left: note.x, top: note.y }}
             onPointerDown={(e) => {
+              if (picking) {
+                if (note.text.trim()) pick(note.id);
+                return;
+              }
               // A press on the text being edited is for the caret and text selection, not a drag.
               if (e.target === document.activeElement) return;
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -154,9 +179,14 @@ export function DiscoveringProblemsStep() {
               problemNotes.save(notes.map((n) => (n.id === note.id ? { ...n, x, y } : n)));
             }}
             onPointerUp={() => (drag.current = null)}
-            onDoubleClick={(e) => e.currentTarget.querySelector("textarea")!.focus()}
-            className={`absolute cursor-grab touch-none active:cursor-grabbing ${editing === note.id ? "" : "select-none"} flex w-44 flex-col gap-1 rounded-sm border-2 border-outline p-2 shadow-hard ${NOTE_COLOURS[note.colour]}`}
+            onDoubleClick={(e) => !picking && e.currentTarget.querySelector("textarea")!.focus()}
+            className={`absolute ${picking ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"} touch-none ${editing === note.id ? "" : "select-none"} flex w-44 flex-col gap-1 rounded-sm border-2 border-outline p-2 shadow-hard transition ${NOTE_COLOURS[note.colour]} ${chosen?.id === note.id ? "z-20 scale-105 ring-4 ring-outline ring-offset-2" : chosen ? "opacity-50" : ""}`}
           >
+            {chosen?.id === note.id && (
+              <span className="absolute -top-3 left-2 rounded-full border-2 border-outline bg-white px-2 text-xs font-bold">
+                ✓ Carrying to step 2
+              </span>
+            )}
             <button
               type="button"
               aria-label="Delete Sticky Note"
@@ -183,9 +213,23 @@ export function DiscoveringProblemsStep() {
           </div>
         ))}
       </div>
-      <Button data-tour="done-button" onClick={finishStep} disabled={!notes.some((n) => n.text.trim())}>
-        Done
-      </Button>
+      {picking ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="outline" onClick={() => setPhase("adding")}>
+            Back to adding
+          </Button>
+          <Button data-tour="done-button" onClick={finishStep} disabled={!chosen}>
+            Done
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            {chosen ? `Carrying: “${chosen.text}”` : "Pick one problem to carry."}
+          </span>
+        </div>
+      ) : (
+        <Button data-tour="done-button" onClick={() => setPhase("picking")} disabled={!notes.some((n) => n.text.trim())}>
+          Next: pick one
+        </Button>
+      )}
     </div>
   );
 }

@@ -224,7 +224,11 @@ test("an idea written on step 3 goes through step 4 into step 5's tray", async (
 
 test("Done on step 6 downloads a Markdown summary of every step", async ({ page }) => {
   await seed(page, "/process/6", {
-    "process-step-1:sticky-notes": [{ ...idea("p1", "Queue at the desk"), text: "Queue at the desk" }],
+    "process-step-1:sticky-notes": [
+      { ...idea("p1", "Queue at the desk"), text: "Queue at the desk" },
+      { ...idea("p2", "Too many forms"), text: "Too many forms" },
+    ],
+    "process-step-1:chosen-problem": ["p2"],
     "process-step-2:problem-statement": [
       { action: "cut the queue", audience: "students", goal: "borrow in one minute" },
     ],
@@ -246,7 +250,7 @@ test("Done on step 6 downloads a Markdown summary of every step", async ({ page 
   const text = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c).toString());
 
   expect(text).toContain("# Workshop summary");
-  expect(text).toContain("## Step 1: Discovering Problems\n\n- Queue at the desk");
+  expect(text).toContain("## Step 1: Discovering Problems\n\n- Queue at the desk\n- Too many forms **(chosen)**\n");
   expect(text).toContain("How might we **cut the queue** for **students** to **borrow in one minute**.");
   expect(text).toContain("- **What is this?** A scanner by the door");
   expect(text).toContain("- **How does it solve the problem?** _No answer._");

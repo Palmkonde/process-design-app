@@ -105,18 +105,81 @@ test("a note drags by its text every time; a single click only selects, a double
   await expect(notes(page)).toHaveValue("one!");
 });
 
-test("Done is disabled until the board has a note", async ({ page }) => {
-  await expect(done(page)).toBeDisabled();
+const nextPick = (page: Page) => page.getByRole("button", { name: "Next: pick one" });
+const backToAdding = (page: Page) => page.getByRole("button", { name: "Back to adding" });
+const chosenBadge = (page: Page) => page.getByText("✓ Carrying to step 2");
+
+async function addNote(page: Page, text: string) {
   await add(page).click();
-  await page.keyboard.type("a problem");
+  await page.keyboard.type(text);
+  await heading(page).click();
+}
+
+test("Next: pick one is disabled until a note has text, and Done is not shown while adding", async ({ page }) => {
+  await expect(nextPick(page)).toBeDisabled();
+  await expect(done(page)).toHaveCount(0);
+  await addNote(page, "a problem");
+  await expect(nextPick(page)).toBeEnabled();
+  await expect(done(page)).toHaveCount(0);
+});
+
+test("picking: a click picks a note, again un-picks it, another moves it; never drags or edits", async ({ page }) => {
+  await addNote(page, "one");
+  await addNote(page, "two");
+  await nextPick(page).click();
+  await expect(page.getByText("Click the one problem your team wants to carry into step 2.")).toBeVisible();
+  await expect(done(page)).toBeDisabled();
+  await expect(page.getByText("Pick one problem to carry.")).toBeVisible();
+
+  await note(page, 0).click();
+  await expect(note(page, 0).getByText("✓ Carrying to step 2")).toBeVisible();
+  await expect(page.getByText("Carrying: “one”")).toBeVisible();
+  await expect(done(page)).toBeEnabled();
+
+  await note(page, 1).click();
+  await expect(note(page, 1).getByText("✓ Carrying to step 2")).toBeVisible();
+  await expect(chosenBadge(page)).toHaveCount(1);
+
+  await note(page, 1).click();
+  await expect(chosenBadge(page)).toHaveCount(0);
+  await expect(done(page)).toBeDisabled();
+
+  // The press picks the note (which scales it up), so compare its position, not its box.
+  const position = () => note(page, 0).evaluate((el) => `${el.style.left},${el.style.top}`);
+  const before = await position();
+  await dragBy(page, 0, 80, 60);
+  expect(await position()).toBe(before);
+  await note(page, 0).dblclick();
+  await expect(notes(page).nth(0)).not.toBeFocused();
+});
+
+test("Back to adding keeps the pick; a reload keeps it and opens step 1 in picking", async ({ page }) => {
+  await addNote(page, "one");
+  await nextPick(page).click();
+  await note(page, 0).click();
+  await backToAdding(page).click();
+  await expect(nextPick(page)).toBeVisible();
+  await nextPick(page).click();
+  await expect(chosenBadge(page)).toBeVisible();
+
+  await page.reload();
+  await expect(chosenBadge(page)).toBeVisible();
+  await expect(done(page)).toBeEnabled();
+});
+
+test("deleting the chosen note clears the pick and disables Done", async ({ page }) => {
+  await addNote(page, "one");
+  await nextPick(page).click();
+  await note(page, 0).click();
   await expect(done(page)).toBeEnabled();
   await page.getByRole("button", { name: "Delete Sticky Note" }).click();
   await expect(done(page)).toBeDisabled();
 });
 
-test("Done marks step 1 done and opens step 2", async ({ page }) => {
-  await add(page).click();
-  await page.keyboard.type("long queues");
+test("Done with a pick marks step 1 done and opens step 2", async ({ page }) => {
+  await addNote(page, "long queues");
+  await nextPick(page).click();
+  await note(page, 0).click();
   await done(page).click();
   await expect(page).toHaveURL(/\/process\/2$/);
   await expect(step(page, 1).locator("svg")).toBeVisible();

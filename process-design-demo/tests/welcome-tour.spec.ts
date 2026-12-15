@@ -54,7 +54,7 @@ test("finishing the tour on the last highlight stops it and a reload does not re
   await next(page).click(); // prompt
   await next(page).click(); // quadrants
   await next(page).click(); // done button
-  await expect(page.getByText("When you're done")).toBeVisible();
+  await expect(page.getByText("Then pick one")).toBeVisible();
   await tourDone(page).click();
   await expect(overlay(page)).toBeHidden();
 
