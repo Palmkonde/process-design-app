@@ -11,7 +11,8 @@ export type InkStroke = { id: string; points: Point[] };
 // (ADR-0002) and is never part of the notes later steps read.
 const ink = createLocalStore<InkStroke>("process-step-3:ink");
 
-const RED = "#e11d48";
+// Same outline and hard shadow as the "+" button beside them (ADR-0003).
+const INK_BUTTON = "border-2 border-outline shadow-hard-sm";
 const MIN_GAP = 2; // px; closer points are dropped to avoid jitter
 
 // Smooth curve through the midpoints between points, so it never overshoots.
@@ -59,6 +60,7 @@ export function InkLayer() {
         data-testid="ink-canvas"
         className="absolute inset-0 cursor-crosshair touch-none"
         onPointerDown={(e) => {
+          if (e.button !== 0) return; // only left mouse, touch or pen contact draws
           e.currentTarget.setPointerCapture(e.pointerId);
           points.current = [];
           extend(e);
@@ -74,7 +76,7 @@ export function InkLayer() {
             data-testid="ink-stroke"
             d={curve(s.points)}
             fill="none"
-            stroke={RED}
+            className="stroke-ink"
             strokeWidth={5}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -82,10 +84,10 @@ export function InkLayer() {
         ))}
       </svg>
       <div className="absolute top-3 right-16 z-10 flex gap-2">
-        <Button variant="outline" disabled={!saved.length} onClick={() => ink.save(saved.slice(0, -1))}>
+        <Button variant="outline" disabled={!saved.length} onClick={() => ink.save(saved.slice(0, -1))} className={INK_BUTTON}>
           Undo
         </Button>
-        <Button variant="outline" disabled={!saved.length} onClick={() => ink.save([])}>
+        <Button variant="outline" disabled={!saved.length} onClick={() => ink.save([])} className={INK_BUTTON}>
           Clear ink
         </Button>
       </div>
