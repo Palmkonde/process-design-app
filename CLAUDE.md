@@ -11,3 +11,7 @@ Default five-label vocabulary (needs-triage, needs-info, ready-for-agent, ready-
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` + `docs/adr/` at the root. See `docs/agents/domain.md`.
+
+### Step ownership
+
+The 7 Process Steps are split across 3 people who write their glossary entries and implement independently. See `docs/agents/ownership.md`.
