@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: "Fredoka", var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -127,4 +127,10 @@
   html {
     @apply font-sans;
   }
+}
+/* PROTOTYPE variant D: hard outline + shadow on every shared Button and Card. */
+[data-hard-ui] [data-slot="button"],
+[data-hard-ui] [data-slot="card"] {
+  border: 2px solid #292524;
+  box-shadow: 3px 3px 0 0 #292524;
 }
