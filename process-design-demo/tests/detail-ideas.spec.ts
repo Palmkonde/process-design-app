@@ -10,6 +10,11 @@ const answer = (page: Page, question: string) => page.getByRole("textbox", { nam
 const WHAT = "What is this?";
 const HOW = "How does it solve the problem?";
 
+// Some tests go on to step 5, whose Welcome Tour would cover the page: mark it seen.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("welcome-tour:step-5:seen", "1"));
+});
+
 // Reach step 4 the way a visitor does: write ideas on step 3, then click Done.
 async function reachStep4(page: Page, ...ideas: string[]) {
   await page.goto("/process/3");

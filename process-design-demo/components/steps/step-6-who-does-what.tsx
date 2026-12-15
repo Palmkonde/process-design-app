@@ -17,6 +17,7 @@ import { problemNotes } from "@/components/discovering-problems-step";
 import { ideaNotes } from "@/components/ideas-step";
 import { usePriorityNotes } from "@/components/steps/step-5-prioritise";
 import { useProcessProgress } from "@/components/process/process-shell";
+import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 import { Button } from "@/components/ui/button";
 import { detailAnswers } from "@/lib/detail-answers";
 import { createLocalStore } from "@/lib/local-store";
@@ -43,6 +44,37 @@ const LANES = [
 const TILT = ["-rotate-1", "rotate-1"];
 
 const TRAY = "tray";
+
+// Step 6's Welcome Tour (ADR-0004). It only looks and explains.
+const TOUR_KEY = "step-6";
+const TOUR_HIGHLIGHTS: TourHighlight[] = [
+  {
+    target: '[data-tour="step-6-title"]',
+    title: "What you do here",
+    content: "Give every Now idea from Step 5 an owner, and say how you feel about your work.",
+  },
+  {
+    target: '[data-tour="add-person"]',
+    title: "Add your team",
+    content: "Type each person's name and click Add. Everyone gets their own lane.",
+  },
+  {
+    target: '[data-tour="owner-lanes"]',
+    title: "Drag each note to its owner",
+    content: "Notes wait in Not taken yet, most important first. Drag each one into the lane of the person who will do it.",
+  },
+  {
+    target: '[data-tour="owner-lanes"]',
+    title: "Stick a meme on it",
+    content:
+      "A note in a lane gets a Feeling button. Its owner picks a meme to show how they feel. Worried notes show up under Talk about these.",
+  },
+  {
+    target: '[data-tour="done-button"]',
+    title: "When you're done",
+    content: "Once everyone has their work, click Done. You get a summary file of every step.",
+  },
+];
 
 type Person = { id: string; name: string };
 
@@ -170,9 +202,15 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
 
   return (
     <section className="flex flex-col gap-5">
+      <WelcomeTour tourKey={TOUR_KEY} highlights={TOUR_HIGHLIGHTS} />
       <header>
         <p className="font-heading text-sm font-bold text-muted-foreground">Step 6</p>
-        <h2 className="font-heading text-3xl font-bold tracking-tight">{PROCESS_STEPS[6].name}</h2>
+        <div className="flex items-center gap-2">
+          <h2 data-tour="step-6-title" className="font-heading text-3xl font-bold tracking-tight">
+            {PROCESS_STEPS[6].name}
+          </h2>
+          <ReplayTourButton tourKey={TOUR_KEY} />
+        </div>
         <p className="text-sm text-muted-foreground">
           Drag each note to the person who will do it. Then stick a meme on it to show how you
           feel about it.
@@ -180,7 +218,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
-        <form onSubmit={addPerson} className="flex min-w-64 flex-1 gap-2">
+        <form data-tour="add-person" onSubmit={addPerson} className="flex min-w-64 flex-1 gap-2">
           <input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
@@ -218,67 +256,72 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
       </div>
 
       {nowNotes.length === 0 ? (
-        <p className="rounded-2xl border-2 border-dashed border-outline/40 bg-muted/60 p-6 text-center text-sm text-muted-foreground">
+        <p
+          data-tour="owner-lanes"
+          className="rounded-2xl border-2 border-dashed border-outline/40 bg-muted/60 p-6 text-center text-sm text-muted-foreground"
+        >
           No Now notes yet. Go back to Step 5 and put some notes in a Now box.
         </p>
       ) : (
-        <KanbanProvider
-          columns={columns}
-          data={notes}
-          onDataChange={store.save}
-          className="grid-flow-row grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]"
-        >
-          {(column) => {
-            const lane = people.findIndex((p) => p.id === column.id);
-            return (
-              <KanbanBoard
-                key={column.id}
-                id={column.id}
-                className={cn(
-                  "min-h-40 divide-y-0 rounded-2xl border-2 shadow-none",
-                  column.id === TRAY
-                    ? "col-span-full min-h-24 border-dashed border-outline/40 bg-muted/60"
-                    : LANES[lane % LANES.length],
-                )}
-              >
-                <KanbanHeader className="font-heading text-lg font-bold">
-                  {column.name}{" "}
-                  <span className="ml-1 rounded-full bg-muted px-2 py-0.5 font-sans text-xs">
-                    {notes.filter((n) => n.column === column.id).length}
-                  </span>
-                </KanbanHeader>
-                <KanbanCards<OwnedNote>
+        <div data-tour="owner-lanes">
+          <KanbanProvider
+            columns={columns}
+            data={notes}
+            onDataChange={store.save}
+            className="grid-flow-row grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]"
+          >
+            {(column) => {
+              const lane = people.findIndex((p) => p.id === column.id);
+              return (
+                <KanbanBoard
+                  key={column.id}
                   id={column.id}
-                  className={column.id === TRAY ? "flex-row flex-wrap" : undefined}
-                >
-                  {(note) => (
-                    <KanbanCard
-                      key={note.id}
-                      {...note}
-                      className={cn(
-                        "rounded-sm border-2 border-outline shadow-hard ring-0",
-                        LEVELS[note.level].note,
-                        TILT[note.name.length % TILT.length],
-                        column.id === TRAY && "w-48",
-                      )}
-                    >
-                      <span className="w-fit rounded-full border border-outline/40 bg-white/70 px-2 text-[10px] font-bold uppercase tracking-wide">
-                        {LEVELS[note.level].name}
-                      </span>
-                      <p className="text-sm font-semibold whitespace-pre-line">{note.name}</p>
-                      {note.column !== TRAY && (
-                        <FeelingPicker
-                          note={note}
-                          onPick={(meme) => setFeeling(note.id, meme)}
-                        />
-                      )}
-                    </KanbanCard>
+                  className={cn(
+                    "min-h-40 divide-y-0 rounded-2xl border-2 shadow-none",
+                    column.id === TRAY
+                      ? "col-span-full min-h-24 border-dashed border-outline/40 bg-muted/60"
+                      : LANES[lane % LANES.length],
                   )}
-                </KanbanCards>
-              </KanbanBoard>
-            );
-          }}
-        </KanbanProvider>
+                >
+                  <KanbanHeader className="font-heading text-lg font-bold">
+                    {column.name}{" "}
+                    <span className="ml-1 rounded-full bg-muted px-2 py-0.5 font-sans text-xs">
+                      {notes.filter((n) => n.column === column.id).length}
+                    </span>
+                  </KanbanHeader>
+                  <KanbanCards<OwnedNote>
+                    id={column.id}
+                    className={column.id === TRAY ? "flex-row flex-wrap" : undefined}
+                  >
+                    {(note) => (
+                      <KanbanCard
+                        key={note.id}
+                        {...note}
+                        className={cn(
+                          "rounded-sm border-2 border-outline shadow-hard ring-0",
+                          LEVELS[note.level].note,
+                          TILT[note.name.length % TILT.length],
+                          column.id === TRAY && "w-48",
+                        )}
+                      >
+                        <span className="w-fit rounded-full border border-outline/40 bg-white/70 px-2 text-[10px] font-bold uppercase tracking-wide">
+                          {LEVELS[note.level].name}
+                        </span>
+                        <p className="text-sm font-semibold whitespace-pre-line">{note.name}</p>
+                        {note.column !== TRAY && (
+                          <FeelingPicker
+                            note={note}
+                            onPick={(meme) => setFeeling(note.id, meme)}
+                          />
+                        )}
+                      </KanbanCard>
+                    )}
+                  </KanbanCards>
+                </KanbanBoard>
+              );
+            }}
+          </KanbanProvider>
+        </div>
       )}
 
       {laterNotes.length > 0 && (
@@ -330,6 +373,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
         <Button
           type="button"
           disabled={!canFinish}
+          data-tour="done-button"
           onClick={finish}
           className="h-10 rounded-xl border-2 border-outline px-6 font-bold shadow-hard-sm"
         >
