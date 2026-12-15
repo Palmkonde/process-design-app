@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { InkLayer } from "@/components/ink-layer";
 import { createLocalStore } from "@/lib/local-store";
+import { HINTS } from "@/lib/ideas-hints";
 import type { ProcessStepProps } from "@/components/process-steps";
 
 // A Sticky Note on step 3's canvas. x and y are canvas coordinates, ready for
@@ -22,15 +23,6 @@ export type IdeaNote = {
 // Step 3's Answer: later steps read the notes with `ideaNotes.useStored()`.
 // Kept apart from the Sprint Board's notes (ADR-0002).
 export const ideaNotes = createLocalStore<IdeaNote>("process-step-3:sticky-notes");
-
-// Hints for step 3: one is picked at random each time the step opens.
-const HINTS = [
-  "What should the idea solve?",
-  "Who would use this idea?",
-  "What is the smallest version you could try?",
-  "What would make this idea fail?",
-  "What do you wish already existed?",
-];
 
 const NOTE_COLOURS = ["bg-note-1 -rotate-1", "bg-note-2 rotate-1", "bg-note-3 -rotate-1"];
 

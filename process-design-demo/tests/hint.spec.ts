@@ -1,13 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Kept in step with the fixed list in components/ideas-step.tsx.
-const HINTS = [
-  "What should the idea solve?",
-  "Who would use this idea?",
-  "What is the smallest version you could try?",
-  "What would make this idea fail?",
-  "What do you wish already existed?",
-];
+import { HINTS } from "../lib/ideas-hints";
 
 test("step 3 shows one known Hint as plain text and hydrates cleanly", async ({ page }) => {
   const problems: string[] = [];
