@@ -1,6 +1,8 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import { MemeStickers } from "@/components/meme-stickers";
 import { SprintBoard } from "@/components/sprint-board";
+import { ReplayTourButton, WelcomeTourPrototype } from "@/components/welcome-tour-prototype";
 
 export default function Home() {
   return (
@@ -15,14 +17,20 @@ export default function Home() {
           className="size-20 rotate-3 rounded-2xl border-2 border-outline shadow-hard"
         />
         <div className="flex-1">
-          <h1 className="font-heading text-4xl font-bold tracking-tight">Sprint Board</h1>
+          <h1 data-tour="title" className="font-heading text-4xl font-bold tracking-tight">Sprint Board</h1>
           <p className="text-sm text-muted-foreground">
             plan the sprint, one sticky note at a time
           </p>
         </div>
-        <MemeStickers />
+        <ReplayTourButton />
+        <div data-tour="memes">
+          <MemeStickers />
+        </div>
       </header>
       <SprintBoard />
+      <Suspense>
+        <WelcomeTourPrototype />
+      </Suspense>
     </main>
   );
 }

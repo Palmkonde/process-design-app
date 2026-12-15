@@ -48,7 +48,7 @@ export function SprintBoard() {
 
   return (
     <div className="flex flex-col gap-4">
-      <form onSubmit={addNote} className="flex gap-2">
+      <form data-tour="add" onSubmit={addNote} className="flex gap-2">
         <input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -62,6 +62,7 @@ export function SprintBoard() {
           Add
         </Button>
       </form>
+      <div data-tour="columns">
       <KanbanProvider columns={COLUMNS} data={notes} onDataChange={store.save}>
         {(column) => (
           <KanbanBoard
@@ -95,6 +96,7 @@ export function SprintBoard() {
           </KanbanBoard>
         )}
       </KanbanProvider>
+      </div>
     </div>
   );
 }
