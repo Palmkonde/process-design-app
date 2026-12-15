@@ -175,7 +175,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
         : untaken
           ? `${plural(untaken)} not taken yet.`
           : noFeeling
-            ? `${plural(noFeeling)} still need${noFeeling === 1 ? "s" : ""} a meme.`
+            ? `${plural(noFeeling)} still need${noFeeling === 1 ? "s" : ""} a feeling.`
             : "Everyone has their work. Done saves a summary of every step.";
 
   // Done on the last step downloads the Summary File, then hands on as usual.
