@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { IdeasStep } from "@/components/ideas-step";
 
 export type ProcessStepProps = { onDone: () => void };
 
@@ -11,7 +12,7 @@ type ProcessStepDef = {
 export const PROCESS_STEPS: ProcessStepDef[] = [
   { label: "Problem" },
   { label: "Goal" },
-  { label: "Ideas" },
+  { label: "Ideas", Step: IdeasStep },
   { label: "Merge" },
   { label: "Plan" },
   { label: "Review" },

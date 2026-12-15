@@ -1,0 +1,93 @@
+"use client";
+
+import { Plus, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { createLocalStore } from "@/lib/local-store";
+import type { ProcessStepProps } from "@/components/process-steps";
+
+// A Sticky Note on step 3's canvas. x and y are canvas coordinates, ready for
+// dragging; colour is a slot in NOTE_COLOURS, decoration only.
+export type IdeaNote = {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  colour: number;
+  createdAt: string;
+};
+
+// Step 3's Answer: later steps read the notes with `ideaNotes.useStored()`.
+// Kept apart from the Sprint Board's notes (ADR-0002).
+export const ideaNotes = createLocalStore<IdeaNote>("process-step-3:sticky-notes");
+
+const NOTE_COLOURS = ["bg-note-1 -rotate-1", "bg-note-2 rotate-1", "bg-note-3 -rotate-1"];
+
+// New notes fill the canvas in a grid so they do not land on top of each other.
+const spotFor = (index: number) => ({ x: 16 + (index % 4) * 200, y: 16 + Math.floor(index / 4) * 190 });
+
+const day = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+export function IdeasStep({ onDone }: ProcessStepProps) {
+  const notes = ideaNotes.useStored();
+
+  function addNote() {
+    const last = notes.at(-1);
+    ideaNotes.save([
+      ...notes,
+      {
+        id: crypto.randomUUID(),
+        text: "",
+        ...spotFor(notes.length),
+        colour: last ? (last.colour + 1) % NOTE_COLOURS.length : 0,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+  }
+
+  const edit = (id: string, text: string) =>
+    ideaNotes.save(notes.map((n) => (n.id === id ? { ...n, text } : n)));
+  const remove = (id: string) => ideaNotes.save(notes.filter((n) => n.id !== id));
+
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <h2 className="font-heading text-2xl font-bold">Give us some Ideas</h2>
+      <div className="relative min-h-[28rem] w-full rounded-2xl border-2 border-dashed border-outline bg-white/50">
+        <Button
+          aria-label="Add Sticky Note"
+          onClick={addNote}
+          className="absolute top-3 right-3 z-10 size-10 rounded-full border-2 border-outline shadow-hard-sm"
+        >
+          <Plus />
+        </Button>
+        {notes.map((note) => (
+          <div
+            key={note.id}
+            data-testid="sticky-note"
+            style={{ left: note.x, top: note.y }}
+            className={`absolute flex w-44 flex-col gap-1 rounded-sm border-2 border-outline p-2 shadow-hard ${NOTE_COLOURS[note.colour]}`}
+          >
+            <button
+              type="button"
+              aria-label="Delete Sticky Note"
+              onClick={() => remove(note.id)}
+              className="absolute top-1 right-1"
+            >
+              <X className="size-4" />
+            </button>
+            <textarea
+              aria-label="Sticky Note"
+              autoFocus={note.text === ""}
+              value={note.text}
+              onChange={(e) => edit(note.id, e.target.value)}
+              onBlur={() => note.text.trim() === "" && remove(note.id)}
+              className="field-sizing-content min-h-20 w-full resize-none bg-transparent pr-5 text-sm font-semibold outline-none"
+            />
+            <span className="self-end text-xs text-muted-foreground">{day(note.createdAt)}</span>
+          </div>
+        ))}
+      </div>
+      <Button onClick={onDone}>Done</Button>
+    </div>
+  );
+}
