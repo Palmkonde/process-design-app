@@ -94,3 +94,14 @@ test("ink is not carried to step 4", async ({ page }) => {
   await expect(page.locator("main ul.list-disc li")).toHaveCount(1);
   await expect(strokes(page)).toHaveCount(0);
 });
+
+test("a right-click drag draws nothing, and drawing still works afterwards", async ({ page }) => {
+  const box = (await canvas(page).boundingBox())!;
+  await page.mouse.move(box.x + 80, box.y + 300);
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(box.x + 200, box.y + 360, { steps: 6 });
+  await page.mouse.up({ button: "right" });
+  await expect(strokes(page)).toHaveCount(0);
+  await draw(page);
+  await expect(strokes(page)).toHaveCount(1);
+});

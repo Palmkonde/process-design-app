@@ -178,3 +178,73 @@ test("editing or deleting notes after Done leaves step 3 done and updates step 4
   await expect(page.getByText("plant trees")).toHaveCount(0);
   await expect(page.getByText("fix the bus now")).toBeVisible();
 });
+
+test("in a note being edited, a press places the caret and drag-selects text without moving the note", async ({ page }) => {
+  await add(page).click();
+  await page.keyboard.type("hello brave new world");
+  const before = (await note(page, 0).boundingBox())!;
+  const box = (await notes(page).boundingBox())!;
+  const sel = () =>
+    notes(page).evaluate((el) => {
+      const t = el as HTMLTextAreaElement;
+      return [t.selectionStart, t.selectionEnd];
+    });
+
+  await page.mouse.click(box.x + 40, box.y + 12);
+  const [caret, caretEnd] = await sel();
+  expect(caret).toBe(caretEnd);
+  expect(caret).toBeGreaterThan(0);
+  expect(caret).toBeLessThan("hello brave new world".length);
+
+  await page.mouse.move(box.x + 6, box.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 100, box.y + 12, { steps: 6 });
+  await page.mouse.up();
+  const [start, end] = await sel();
+  expect(end - start).toBeGreaterThan(3);
+  expect(await note(page, 0).boundingBox()).toEqual(before);
+});
+
+test("a focused note can still be dragged by its non-text area", async ({ page }) => {
+  await add(page).click();
+  await page.keyboard.type("grab me");
+  const box = (await note(page, 0).boundingBox())!;
+  const x = box.x + box.width - 20;
+  const y = box.y + box.height - 10; // the date row, below the text
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y + 40, { steps: 5 });
+  await page.mouse.up();
+  const after = (await note(page, 0).boundingBox())!;
+  expect(after.y - box.y).toBeCloseTo(40, 0);
+});
+
+test("new notes land inside the canvas, past eight notes and after a deletion, never on another note", async ({ page }) => {
+  const canvas = (await page.getByTestId("ink-canvas").boundingBox())!;
+  const starts = async () => {
+    const boxes = await page.getByTestId("sticky-note").evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
+      }),
+    );
+    for (const b of boxes) {
+      expect(b.x).toBeGreaterThanOrEqual(canvas.x - 6);
+      expect(b.y).toBeGreaterThanOrEqual(canvas.y - 6);
+      expect(b.right).toBeLessThanOrEqual(canvas.x + canvas.width + 6);
+      expect(b.bottom).toBeLessThanOrEqual(canvas.y + canvas.height + 6);
+    }
+    return boxes.map((b) => `${Math.round(b.x)},${Math.round(b.y)}`);
+  };
+  for (let i = 0; i < 12; i++) {
+    await add(page).click();
+    await page.keyboard.type(`n${i}`);
+  }
+  expect(new Set(await starts()).size).toBe(12);
+
+  await page.getByRole("button", { name: "Delete Sticky Note" }).nth(2).click();
+  await add(page).click();
+  await page.keyboard.type("again");
+  await expect(page.getByTestId("sticky-note")).toHaveCount(12);
+  expect(new Set(await starts()).size).toBe(12);
+});
