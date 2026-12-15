@@ -69,5 +69,13 @@ The board that holds **Sticky Notes** arranged in columns, where people drag a *
 _Avoid_: Kanban, task board
 
 **Priority Grid**:
-The board on step 5's page: two rows, Now and Later, by three columns, High, Mid and Low. The visitor drags each **Sticky Note** from step 4 into one of the six boxes. Notes not placed yet wait in a tray above the grid. The step 5 **Answer** is which box every note sits in.
+The board on step 5's page: three rows, High, Mid and Low, by two columns, Now and Later. The visitor drags each **Sticky Note** from step 4 into one of the six boxes. The notes come only from step 4: the visitor cannot add or delete one here. Notes not placed yet wait in a tray above the grid. The step 5 **Answer** is which box every note sits in.
 _Avoid_: Matrix, quadrant, priority board
+
+**Owner Lane**:
+A column on step 6's page for one person, named when the team types them in. A **Sticky Note** dragged into it belongs to that person. Only the Now notes from the **Priority Grid** come to step 6; they wait in a tray until someone takes them.
+_Avoid_: Assignee column, swimlane, person column
+
+**Feeling**:
+A meme picture the owner sticks on their **Sticky Note** on step 6 to show how they feel about that work, such as "Can't wait" or "Worried". Moving the note to another person clears it. Notes with a worried or unsure Feeling are listed under "Talk about these". Unlike a **Meme Sticker**, it belongs to one note.
+_Avoid_: Mood, reaction, emoji, Meme Sticker

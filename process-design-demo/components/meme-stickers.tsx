@@ -4,15 +4,7 @@ import { X } from "lucide-react";
 import Image from "next/image";
 import { useRef } from "react";
 import { createLocalStore } from "@/lib/local-store";
-
-// The team's meme pictures live in public/memes/. To add one, drop the file
-// there and add a line here.
-const MEMES = [
-  { id: "frog", label: "Frog", src: "/memes/frog.svg" },
-  { id: "this-is-fine", label: "This is fine", src: "/memes/this-is-fine.svg" },
-  { id: "cat", label: "Cat", src: "/memes/cat.svg" },
-  { id: "ship-it", label: "Ship it", src: "/memes/ship-it.svg" },
-];
+import { MEMES } from "@/lib/memes";
 
 type MemeSticker = { id: string; meme: string; x: number; y: number };
 
