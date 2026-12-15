@@ -18,7 +18,7 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
     target: '[data-tour="ideas-canvas"]',
     placement: "center",
     title: "This is your canvas",
-    content: "Every idea you write lands here. Take your time, nothing is wrong.",
+    content: "Your ideas go here. Write as many as you like, there are no wrong ones.",
   },
   {
     target: '[data-tour="hint"]',
