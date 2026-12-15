@@ -25,7 +25,7 @@ One of 4 labeled zones on the **Discovering Problems** board: Bottleneck, Annoya
 _Avoid_: Zone, bucket, category
 
 **Defining the Problem**:
-Step 2 on the **Process Step Bar**: the visitor fills in up to 3 fixed boxes — Action ("How might we"), Audience ("for") and Goal ("to"). Each box is a plain text box, not a **Sticky Note**: it cannot be dragged or added to, and any of the 3 can be left blank. Read together, they form "How might we [Action] for [Audience] to [Goal]", but this is not written out anywhere on the page.
+Step 2 on the **Process Step Bar**: the visitor fills in up to 3 fixed boxes — Action ("How might we"), Audience ("for") and Goal ("to"). Each box is a plain text box, not a **Sticky Note**: it cannot be dragged or added to, and any of the 3 can be left blank. Above the boxes, the page shows the **Chosen Problem** from step 1, read-only and always the current pick. With no pick, it says to pick one in step 1 and links there, and the boxes still work. Read together, they form "How might we [Action] for [Audience] to [Goal]", but this is not written out anywhere on the page.
 _Avoid_: Problem definition, HMW builder
 
 **Meme Sticker**:
