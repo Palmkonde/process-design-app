@@ -41,7 +41,7 @@ One numbered stop on the **Process Step Bar**, with its own page and its own sha
 _Avoid_: Stage, milestone, phase, column
 
 **Timer**:
-A single countdown, shown once across the whole tool rather than once per **Process Step**, that floats near the top-right corner and can be dragged to any edge of the screen, where it snaps flush against it. It shows minutes:seconds, which the visitor can click and type over directly, and has 4 controls: Stop/Resume, +1 minute, +5 minutes, and one that resets it to the current **Process Step**'s default length. Each **Process Step**, including step 0, defaults to 5 minutes the first time the visitor opens it; after that its remaining time and whether it is running are kept like an **Answer**, so leaving the step and coming back shows it exactly as it was left.
+A single countdown, shown once across the whole tool rather than once per **Process Step**, that floats near the top-right corner and can be dragged to any edge of the screen, where it snaps flush against it. It shows minutes:seconds, which the visitor can click and type over directly, and has 4 controls: Stop/Resume, +1 minute, +5 minutes, and one that resets it to the current **Process Step**'s default length. Each **Process Step**, including step 0, defaults to 5 minutes and stopped the first time the visitor opens it; after that its remaining time and whether it is running are kept like an **Answer**, so leaving the step and coming back shows it exactly as it was left.
 _Avoid_: Countdown, clock, stopwatch
 
 **Answer**:
