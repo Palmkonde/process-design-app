@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus, RefreshCw, X } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { InkLayer } from "@/components/ink-layer";
 import { createLocalStore } from "@/lib/local-store";
 import { detailAnswers } from "@/lib/detail-answers";
-import { HINTS } from "@/lib/ideas-hints";
+import { HINTS, otherHint } from "@/lib/ideas-hints";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
@@ -23,7 +23,7 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
     target: '[data-tour="hint"]',
     title: "Need a spark?",
-    content: "Stuck? Read this hint and see where it takes you.",
+    content: "Stuck? Read this hint. Click it to get another one, as many times as you like.",
   },
   {
     target: '[data-tour="add-note"]',
@@ -96,7 +96,10 @@ export function IdeasStep() {
     let hint = "";
     return () => (hint ||= HINTS[Math.floor(Math.random() * HINTS.length)]);
   });
-  const hint = useSyncExternalStore(() => () => {}, pick, () => "");
+  const firstHint = useSyncExternalStore(() => () => {}, pick, () => "");
+  // The Hint a click picked; until then, the one picked on open.
+  const [clicked, setClicked] = useState<string>();
+  const hint = clicked ?? firstHint;
 
   function addNote() {
     const last = notes.at(-1);
@@ -127,7 +130,16 @@ export function IdeasStep() {
         <h2 className="font-heading text-2xl font-bold">Give us some Ideas</h2>
         <ReplayTourButton tourKey={TOUR_KEY} />
       </div>
-      <p data-testid="hint" data-tour="hint" className="min-h-6 font-semibold text-muted-foreground">{hint}</p>
+      <button
+        type="button"
+        data-testid="hint"
+        data-tour="hint"
+        onClick={() => setClicked(otherHint(hint))}
+        className="flex min-h-6 max-w-full items-center gap-2 text-left font-semibold text-muted-foreground"
+      >
+        {hint}
+        <RefreshCw aria-hidden className="size-4 shrink-0" />
+      </button>
       <div
         ref={canvas}
         data-tour="ideas-canvas"
