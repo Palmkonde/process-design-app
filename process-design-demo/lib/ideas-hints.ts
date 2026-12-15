@@ -6,3 +6,9 @@ export const HINTS = [
   "What would make this idea fail?",
   "What do you wish already existed?",
 ];
+
+// A random Hint other than `current`; the same one only if it is the only one.
+export function otherHint(current: string): string {
+  const others = HINTS.filter((h) => h !== current);
+  return others[Math.floor(Math.random() * others.length)] ?? current;
+}
