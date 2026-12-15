@@ -36,21 +36,6 @@ export function DefiningTheProblemStep() {
     <div className="flex flex-col gap-6">
       <h2 className="font-heading text-2xl font-bold">Defining the Problem</h2>
 
-      <p data-testid="problem-statement" className="text-lg">
-        How we might{" "}
-        <span className={fields.action.trim() ? "font-semibold" : "text-muted-foreground"}>
-          {fields.action.trim() || "…"}
-        </span>{" "}
-        for{" "}
-        <span className={fields.audience.trim() ? "font-semibold" : "text-muted-foreground"}>
-          {fields.audience.trim() || "…"}
-        </span>{" "}
-        to{" "}
-        <span className={fields.goal.trim() ? "font-semibold" : "text-muted-foreground"}>
-          {fields.goal.trim() || "…"}
-        </span>
-      </p>
-
       <div className="flex flex-col gap-4 sm:flex-row">
         {BOXES.map((box) => (
           <div

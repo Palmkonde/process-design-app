@@ -17,12 +17,8 @@ One of 4 labeled zones on the **Discovering Problems** board: Bottleneck, Annoya
 _Avoid_: Zone, bucket, category
 
 **Defining the Problem**:
-Step 2 on the **Process Step Bar**: the visitor fills in up to 3 fixed boxes — Action ("How we might"), Audience ("for") and Goal ("to"). Each box is a plain text box, not a **Sticky Note**: it cannot be dragged or added to, and any of the 3 can be left blank. The 3 answers assemble live into the **Problem Statement**.
+Step 2 on the **Process Step Bar**: the visitor fills in up to 3 fixed boxes — Action ("How we might"), Audience ("for") and Goal ("to"). Each box is a plain text box, not a **Sticky Note**: it cannot be dragged or added to, and any of the 3 can be left blank. Read together, they form "How we might [Action] for [Audience] to [Goal]", but this is not written out anywhere on the page.
 _Avoid_: Problem definition, HMW builder
-
-**Problem Statement**:
-The sentence "How we might [Action] for [Audience] to [Goal]", assembled live from **Defining the Problem**'s 3 boxes as the visitor types, with a blank box left empty in the sentence.
-_Avoid_: HMW statement, How Might We statement
 
 **Meme Sticker**:
 A team picture placed freely on screen that people drag anywhere and delete. It is decoration, not work: it belongs to no column.
