@@ -3,6 +3,7 @@
 import { Plus, X } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { InkLayer } from "@/components/ink-layer";
 import { createLocalStore } from "@/lib/local-store";
 import type { ProcessStepProps } from "@/components/process-steps";
 
@@ -63,6 +64,7 @@ export function IdeasStep({ onDone }: ProcessStepProps) {
         >
           <Plus />
         </Button>
+        <InkLayer />
         {notes.map((note) => (
           <div
             key={note.id}
