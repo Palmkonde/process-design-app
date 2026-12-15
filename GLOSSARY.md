@@ -29,7 +29,7 @@ A team picture placed freely on screen that people drag anywhere and delete. It 
 _Avoid_: Sticker, emoji, image, decoration
 
 **Welcome Tour**:
-A guided walkthrough of a page, shown to a first-time visitor: the rest of the screen dims while one part at a time is highlighted and explained in a short message. It only looks and explains; it never changes an **Answer**. A visitor can step forward and back between parts, see how far along they are, and skip it at any time with "Skip tour". Finishing or skipping is remembered for that page only, per browser, so it does not start there again but does not affect any other page's tour. A **?** button next to the page's title replays it from its first part regardless. Originally for the **Sprint Board**; **Discovering Problems** (step 1) and **Defining the Problem** (step 2) are the first **Process Steps** to have one; **Prioritise** (step 5) and **Assign Task** (step 6) each have their own.
+A guided walkthrough of a page, shown to a first-time visitor: the rest of the screen dims while one part at a time is highlighted and explained in a short message. It only looks and explains; it never changes an **Answer**. A visitor can step forward and back between parts, see how far along they are, and skip it at any time with "Skip tour". Finishing or skipping is remembered for that page only, per browser, so it does not start there again but does not affect any other page's tour. A **?** button next to the page's title replays it from its first part regardless. Originally for the **Sprint Board**; **Discovering Problems** (step 1) and **Defining the Problem** (step 2) were the first **Process Steps** to have one; **Ideate** (step 3), **Detail the Ideas** (step 4), **Prioritise** (step 5) and **Assign Task** (step 6) each have their own too. Step 4's is shorter when no ideas were carried in from step 3, since there are no chips or **Ghost Notes** to point at.
 _Avoid_: Onboarding, tutorial, intro, walkthrough
 
 **Process Step Bar**:
@@ -47,6 +47,10 @@ _Avoid_: Countdown, clock, stopwatch
 **Answer**:
 What a visitor gives on a **Process Step**'s page. A visitor who goes back to an earlier step sees their **Answer** and can change it. Changing it does not erase the **Answers** on later steps.
 _Avoid_: Response, input, submission
+
+**Mission**:
+A short sentence under a **Process Step**'s title saying what the step is for and what the visitor should do. It tells; the visitor does not type into it. Step 4 has one, asking the team to discuss each idea through its **Detail Questions**.
+_Avoid_: Instructions, goal, description
 
 **Hint**:
 A short question on a **Process Step**'s page, picked at random each time the visitor opens it, that helps them think of an **Answer**, such as "What should the idea solve?". The visitor does not type into it.

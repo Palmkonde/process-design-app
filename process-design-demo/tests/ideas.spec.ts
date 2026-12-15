@@ -7,6 +7,7 @@ const notes = (page: Page) => page.getByRole("textbox", { name: "Sticky Note" })
 
 // Open step 3 directly.
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("welcome-tour:step-3:seen", "1"));
   await page.goto("/process/3");
 });
 

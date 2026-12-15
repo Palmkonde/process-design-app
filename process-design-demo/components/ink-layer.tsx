@@ -83,7 +83,7 @@ export function InkLayer() {
           />
         ))}
       </svg>
-      <div className="absolute top-3 right-16 z-10 flex gap-2">
+      <div data-tour="ink-tools" className="absolute top-3 right-16 z-10 flex gap-2">
         <Button variant="outline" disabled={!saved.length} onClick={() => ink.save(saved.slice(0, -1))} className={INK_BUTTON}>
           Undo
         </Button>

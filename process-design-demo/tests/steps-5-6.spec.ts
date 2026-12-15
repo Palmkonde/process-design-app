@@ -210,7 +210,8 @@ test.describe("step 6: Owner Lanes", () => {
 });
 
 test("an idea written on step 3 goes through step 4 into step 5's tray", async ({ page }) => {
-  await seed(page, "/process/3", {});
+  // Tours marked seen: this test is about the data flowing through the steps.
+  await seed(page, "/process/3", { "welcome-tour:step-3:seen": 1, "welcome-tour:step-4:seen": 1 });
   await page.getByRole("button", { name: "Add Sticky Note" }).click();
   await page.keyboard.type("Add self-checkout");
   await done(page).click();

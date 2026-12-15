@@ -8,6 +8,7 @@ const canvas = (page: Page) => page.getByTestId("ink-canvas");
 
 // Open step 3 directly.
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("welcome-tour:step-3:seen", "1"));
   await page.goto("/process/3");
 });
 

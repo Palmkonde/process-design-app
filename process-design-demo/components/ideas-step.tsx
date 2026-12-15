@@ -9,6 +9,44 @@ import { createLocalStore } from "@/lib/local-store";
 import { detailAnswers } from "@/lib/detail-answers";
 import { HINTS } from "@/lib/ideas-hints";
 import { useProcessProgress } from "@/components/process/process-shell";
+import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
+
+// The tour only explains: it never adds a note, so dragging is shown on the canvas.
+const TOUR_KEY = "step-3";
+const TOUR_HIGHLIGHTS: TourHighlight[] = [
+  {
+    target: '[data-tour="ideas-canvas"]',
+    placement: "center",
+    title: "This is your canvas",
+    content: "Your ideas go here. Write as many as you like, there are no wrong ones.",
+  },
+  {
+    target: '[data-tour="hint"]',
+    title: "Need a spark?",
+    content: "Stuck? Read this hint and see where it takes you.",
+  },
+  {
+    target: '[data-tour="add-note"]',
+    title: "Write an idea",
+    content: "Click the + and type one idea. Click anywhere else to save it.",
+  },
+  {
+    target: '[data-tour="ideas-canvas"]',
+    placement: "center",
+    title: "Move it around",
+    content: "Press a note and drag it where you like. Double-click it to edit.",
+  },
+  {
+    target: '[data-tour="ink-tools"]',
+    title: "Draw on it",
+    content: "Press on empty canvas to draw with the marker. Made a mess? Use Undo or Clear ink.",
+  },
+  {
+    target: '[data-tour="done-button"]',
+    title: "Ready to move on?",
+    content: "Once you've written at least one idea, click Done.",
+  },
+];
 
 // A Sticky Note on step 3's canvas. x and y are canvas coordinates, ready for
 // dragging; colour is a slot in NOTE_COLOURS, decoration only.
@@ -84,11 +122,20 @@ export function IdeasStep() {
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <h2 className="font-heading text-2xl font-bold">Give us some Ideas</h2>
-      <p data-testid="hint" className="min-h-6 font-semibold text-muted-foreground">{hint}</p>
-      <div ref={canvas} className="relative min-h-[28rem] w-full rounded-2xl border-2 border-dashed border-outline bg-white/50">
+      <WelcomeTour tourKey={TOUR_KEY} highlights={TOUR_HIGHLIGHTS} />
+      <div className="flex items-center gap-2">
+        <h2 className="font-heading text-2xl font-bold">Give us some Ideas</h2>
+        <ReplayTourButton tourKey={TOUR_KEY} />
+      </div>
+      <p data-testid="hint" data-tour="hint" className="min-h-6 font-semibold text-muted-foreground">{hint}</p>
+      <div
+        ref={canvas}
+        data-tour="ideas-canvas"
+        className="relative min-h-[28rem] w-full rounded-2xl border-2 border-dashed border-outline bg-white/50"
+      >
         <Button
           aria-label="Add Sticky Note"
+          data-tour="add-note"
           onClick={addNote}
           className="absolute top-3 right-3 z-10 size-10 rounded-full border-2 border-outline shadow-hard-sm"
         >
@@ -145,7 +192,7 @@ export function IdeasStep() {
           </div>
         ))}
       </div>
-      <Button onClick={finishStep} disabled={!notes.some((n) => n.text.trim())}>
+      <Button data-tour="done-button" onClick={finishStep} disabled={!notes.some((n) => n.text.trim())}>
         Done
       </Button>
     </div>

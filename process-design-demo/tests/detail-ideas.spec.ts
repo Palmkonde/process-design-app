@@ -10,9 +10,12 @@ const answer = (page: Page, question: string) => page.getByRole("textbox", { nam
 const WHAT = "What is this?";
 const HOW = "How does it solve the problem?";
 
-// Some tests go on to step 5, whose Welcome Tour would cover the page: mark it seen.
+// These tests are about the Ghost Notes, not the tours (see welcome-tour-steps-3-4.spec.ts).
+// Step 5 is marked seen too, since some tests go on to it.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("welcome-tour:step-5:seen", "1"));
+  await page.addInitScript(() => {
+    for (const n of [3, 4, 5]) localStorage.setItem(`welcome-tour:step-${n}:seen`, "1");
+  });
 });
 
 // Reach step 4 the way a visitor does: write ideas on step 3, then click Done.
@@ -35,6 +38,13 @@ test("shows the title, a chip per idea in step 3's order, the first idea big and
   await expect(chips(page).last()).not.toHaveAttribute("aria-current", "true");
   await expect(page.getByTestId("big-note")).toHaveText("plant trees");
   await expect(ghosts(page)).toHaveText([/What is this\?/, /How does it solve the problem\?/]);
+});
+
+test("a Mission under the title says what the step is for, with or without ideas", async ({ page }) => {
+  await page.goto("/process/4");
+  await expect(page.getByTestId("mission")).toContainText("discuss the two questions");
+  await reachStep4(page, "plant trees");
+  await expect(page.getByTestId("mission")).toContainText("discuss the two questions");
 });
 
 test("clicking a chip shows that idea with the same two Ghost Notes", async ({ page }) => {
