@@ -1,0 +1,102 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const step = (page: Page, n: number) => page.getByRole("button", { name: new RegExp(`^${n}`) });
+const done = (page: Page) => page.getByRole("button", { name: "Done" });
+const add = (page: Page) => page.getByRole("button", { name: "Add Sticky Note" });
+const notes = (page: Page) => page.getByRole("textbox", { name: "Sticky Note" });
+const heading = (page: Page) => page.getByRole("heading", { name: "The thing I feel ..., in my daily life." });
+
+// Open step 1 directly.
+test.beforeEach(async ({ page }) => {
+  await page.goto("/process/1");
+});
+
+test("shows the prompt and the 4 Quadrants", async ({ page }) => {
+  await expect(heading(page)).toBeVisible();
+  for (const name of ["Bottleneck", "Annoyance", "Discomfort", "Complication"]) {
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+  }
+});
+
+test("has no Hint and no drawing layer, unlike step 3", async ({ page }) => {
+  await expect(page.getByTestId("hint")).toHaveCount(0);
+  await expect(page.getByTestId("ink-canvas")).toHaveCount(0);
+});
+
+test("adds a note with the cursor in it", async ({ page }) => {
+  await add(page).click();
+  await expect(notes(page)).toHaveCount(1);
+  await expect(notes(page)).toBeFocused();
+  await page.keyboard.type("meetings run long");
+  await expect(notes(page)).toHaveValue("meetings run long");
+});
+
+test("a note left empty disappears when focus leaves it", async ({ page }) => {
+  await add(page).click();
+  await expect(notes(page)).toHaveCount(1);
+  await heading(page).click();
+  await expect(notes(page)).toHaveCount(0);
+});
+
+test("X deletes a note permanently", async ({ page }) => {
+  await add(page).click();
+  await page.keyboard.type("nobody wants this");
+  await page.getByRole("button", { name: "Delete Sticky Note" }).click();
+  await expect(notes(page)).toHaveCount(0);
+  await page.reload();
+  await expect(notes(page)).toHaveCount(0);
+});
+
+test("notes survive a reload and leaving and returning to step 1", async ({ page }) => {
+  await add(page).click();
+  await page.keyboard.type("keep me");
+  await heading(page).click();
+  await step(page, 0).click();
+  await step(page, 1).click();
+  await expect(notes(page)).toHaveValue("keep me");
+  await page.reload();
+  await expect(notes(page)).toHaveValue("keep me");
+});
+
+const note = (page: Page, n: number) => page.getByTestId("sticky-note").nth(n);
+
+async function dragBy(page: Page, n: number, dx: number, dy: number) {
+  const box = (await note(page, n).boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 });
+  await page.mouse.move(x + dx, y + dy, { steps: 4 });
+  await page.mouse.up();
+}
+
+test("a note can be dragged freely across the whole board, between Quadrants", async ({ page }) => {
+  await add(page).click();
+  await page.keyboard.type("one");
+  await heading(page).click();
+  const before = (await note(page, 0).boundingBox())!;
+  // Drag from wherever it landed toward the far corner, crossing quadrant boundaries.
+  await dragBy(page, 0, 220, 160);
+  const after = (await note(page, 0).boundingBox())!;
+  expect(after.x - before.x).toBeCloseTo(220, 0);
+  expect(after.y - before.y).toBeCloseTo(160, 0);
+  await expect(notes(page).nth(0)).toHaveValue("one");
+});
+
+test("Done is disabled until the board has a note", async ({ page }) => {
+  await expect(done(page)).toBeDisabled();
+  await add(page).click();
+  await page.keyboard.type("a problem");
+  await expect(done(page)).toBeEnabled();
+  await page.getByRole("button", { name: "Delete Sticky Note" }).click();
+  await expect(done(page)).toBeDisabled();
+});
+
+test("Done marks step 1 done and opens step 2", async ({ page }) => {
+  await add(page).click();
+  await page.keyboard.type("long queues");
+  await done(page).click();
+  await expect(page).toHaveURL(/\/process\/2$/);
+  await expect(step(page, 1).locator("svg")).toBeVisible();
+});

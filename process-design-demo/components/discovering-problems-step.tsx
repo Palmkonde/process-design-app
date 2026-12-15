@@ -1,0 +1,145 @@
+"use client";
+
+import { useRef } from "react";
+import { Plus, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { createLocalStore } from "@/lib/local-store";
+import { useProcessProgress } from "@/components/process/process-shell";
+
+// A Sticky Note on step 1's board. x and y are canvas coordinates, ready for
+// dragging; colour is a slot in NOTE_COLOURS, decoration only. A note's
+// Quadrant is whichever zone it currently sits over — nothing is stored
+// about that beyond the position itself.
+export type ProblemNote = {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  colour: number;
+  createdAt: string;
+};
+
+// Step 1's Answer: later steps can read the notes with `problemNotes.useStored()`.
+// Kept apart from step 3's notes (ADR-0002).
+export const problemNotes = createLocalStore<ProblemNote>("process-step-1:sticky-notes");
+
+const NOTE_COLOURS = ["bg-note-1 -rotate-1", "bg-note-2 rotate-1", "bg-note-3 -rotate-1"];
+
+const QUADRANTS = [
+  { name: "Bottleneck", blurb: "Slows the whole process down." },
+  { name: "Annoyance", blurb: "Fine, but it wears you down." },
+  { name: "Discomfort", blurb: "Makes you uneasy — mind or body." },
+  { name: "Complication", blurb: "Extra steps, approvals, red tape." },
+];
+
+// A new note takes the first spot, scanned row by row, that is inside the canvas and
+// clear of every note. When the canvas is full it takes the first spot where no note
+// starts, so notes overlap but never sit exactly on top of each other.
+const NOTE_W = 176;
+const NOTE_H = 130; // a little over a one-line note, so it still fits inside the canvas
+function spotFor(canvas: HTMLElement, notes: ProblemNote[]) {
+  const spots: { x: number; y: number }[] = [];
+  for (let y = 16; y <= canvas.clientHeight - NOTE_H; y += 24)
+    for (let x = 16; x <= canvas.clientWidth - NOTE_W; x += 24) spots.push({ x, y });
+  const apart = (s: { x: number; y: number }, w: number, h: number) =>
+    notes.every((n) => Math.abs(n.x - s.x) >= w || Math.abs(n.y - s.y) >= h);
+  return spots.find((s) => apart(s, NOTE_W, NOTE_H)) ?? spots.find((s) => apart(s, 12, 12)) ?? { x: 16, y: 16 };
+}
+
+const day = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+export function DiscoveringProblemsStep() {
+  const { finishStep } = useProcessProgress();
+  const notes = problemNotes.useStored();
+  // Pointer and note position at the start of a drag, like step 3.
+  const canvas = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: string; px: number; py: number; x: number; y: number } | null>(null);
+
+  function addNote() {
+    const last = notes.at(-1);
+    problemNotes.save([
+      ...notes,
+      {
+        id: crypto.randomUUID(),
+        text: "",
+        ...spotFor(canvas.current!, notes),
+        colour: last ? (last.colour + 1) % NOTE_COLOURS.length : 0,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+  }
+
+  const edit = (id: string, text: string) =>
+    problemNotes.save(notes.map((n) => (n.id === id ? { ...n, text } : n)));
+  const remove = (id: string) => problemNotes.save(notes.filter((n) => n.id !== id));
+
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <h2 className="font-heading text-2xl font-bold">The thing I feel ..., in my daily life.</h2>
+      <div ref={canvas} className="relative min-h-[28rem] w-full rounded-2xl border-2 border-dashed border-outline bg-white/50">
+        <div className="pointer-events-none absolute inset-0 grid grid-cols-2 grid-rows-2 divide-x-2 divide-y-2 divide-dashed divide-outline/30">
+          {QUADRANTS.map((q) => (
+            <div key={q.name} className="p-3">
+              <p className="font-heading text-sm font-bold">{q.name}</p>
+              <p className="text-xs text-muted-foreground">{q.blurb}</p>
+            </div>
+          ))}
+        </div>
+        <Button
+          aria-label="Add Sticky Note"
+          onClick={addNote}
+          className="absolute top-3 right-3 z-10 size-10 rounded-full border-2 border-outline shadow-hard-sm"
+        >
+          <Plus />
+        </Button>
+        {notes.map((note) => (
+          <div
+            key={note.id}
+            data-testid="sticky-note"
+            style={{ left: note.x, top: note.y }}
+            onPointerDown={(e) => {
+              // A press on the text being edited is for the caret and text selection, not a drag.
+              if (e.target === document.activeElement) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              drag.current = { id: note.id, px: e.clientX, py: e.clientY, x: note.x, y: note.y };
+            }}
+            onPointerMove={(e) => {
+              const d = drag.current;
+              if (d?.id !== note.id) return;
+              const canvas = e.currentTarget.parentElement!;
+              // Keep the note inside the canvas.
+              const x = Math.min(Math.max(0, d.x + e.clientX - d.px), canvas.clientWidth - e.currentTarget.offsetWidth);
+              const y = Math.min(Math.max(0, d.y + e.clientY - d.py), canvas.clientHeight - e.currentTarget.offsetHeight);
+              problemNotes.save(notes.map((n) => (n.id === note.id ? { ...n, x, y } : n)));
+            }}
+            onPointerUp={() => (drag.current = null)}
+            className={`absolute cursor-grab touch-none active:cursor-grabbing flex w-44 flex-col gap-1 rounded-sm border-2 border-outline p-2 shadow-hard ${NOTE_COLOURS[note.colour]}`}
+          >
+            <button
+              type="button"
+              aria-label="Delete Sticky Note"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => remove(note.id)}
+              className="absolute top-1 right-1"
+            >
+              <X className="size-4" />
+            </button>
+            <textarea
+              aria-label="Sticky Note"
+              autoFocus={note.text === ""}
+              value={note.text}
+              onChange={(e) => edit(note.id, e.target.value)}
+              onBlur={() => note.text.trim() === "" && remove(note.id)}
+              className="field-sizing-content min-h-20 w-full resize-none bg-transparent pr-5 text-sm font-semibold outline-none"
+            />
+            <span className="self-end text-xs text-muted-foreground">{day(note.createdAt)}</span>
+          </div>
+        ))}
+      </div>
+      <Button onClick={finishStep} disabled={!notes.some((n) => n.text.trim())}>
+        Done
+      </Button>
+    </div>
+  );
+}
