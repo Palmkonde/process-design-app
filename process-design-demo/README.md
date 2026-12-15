@@ -16,7 +16,7 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-Before running the browser tests (`npx playwright test`), run `npx playwright install chromium` once; `PLAYWRIGHT_CHROMIUM_PATH` and `PLAYWRIGHT_PORT` override the browser and the port.
+Before running the browser tests (`npx playwright test`), run `npx playwright install chromium` once; `PLAYWRIGHT_CHROMIUM_PATH` and `PLAYWRIGHT_PORT` override the browser and the port. On Nix, `nix develop` already sets `PLAYWRIGHT_CHROMIUM_PATH`, so skip the install step.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
