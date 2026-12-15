@@ -15,7 +15,7 @@ const seenKey = (tourKey: string) => `welcome-tour:${tourKey}:seen`;
 // Forgets every tour's "seen" flag, so each page's tour runs again.
 export function clearSeenTours() {
   for (const key of Object.keys(localStorage)) {
-    if (key === seenKey(key.split(":")[1])) localStorage.removeItem(key);
+    if (key.startsWith("welcome-tour:") && key.endsWith(":seen")) localStorage.removeItem(key);
   }
 }
 

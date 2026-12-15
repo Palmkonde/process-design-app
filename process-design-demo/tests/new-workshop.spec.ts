@@ -109,3 +109,29 @@ test("the Summary's Start new workshop button does the same", async ({ page }) =
   await expect(page).toHaveURL(/\/process\/0$/);
   expect(await stored(page, "process-step-1:sticky-notes")).toBeNull();
 });
+
+test("a step 2 box typed into and cleared again is not an unfinished workshop", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    localStorage.setItem("process-step-2:problem-statement", JSON.stringify([{ action: "", audience: " ", goal: "" }])),
+  );
+  await page.reload();
+  await expect(startLink(page)).toBeVisible();
+  await expect(continueLink(page)).toHaveCount(0);
+});
+
+test("a store saved on a page the Landing Page never imports is found and cleared: the Sprint Board", async ({
+  page,
+}) => {
+  await page.goto("/");
+  // As the Sprint Board's own save() leaves it: its items, and its key in createLocalStore's index.
+  await page.evaluate(() => {
+    localStorage.setItem("sprint-board:sticky-notes", JSON.stringify([{ id: "s", text: "fix login", column: "todo" }]));
+    localStorage.setItem("local-store:keys", JSON.stringify(["sprint-board:sticky-notes"]));
+  });
+  await page.reload();
+  await startNew(page).click();
+  await confirm(page).click();
+  await expect(page).toHaveURL(/\/process\/0$/);
+  expect(await stored(page, "sprint-board:sticky-notes")).toBeNull();
+});

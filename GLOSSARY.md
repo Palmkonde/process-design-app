@@ -29,7 +29,7 @@ Step 2 on the **Process Step Bar**: the visitor fills in up to 3 fixed boxes —
 _Avoid_: Problem definition, HMW builder
 
 **Problem Statement**:
-Step 2's **Answer** written out as one sentence: "How might we [Action] for [Audience] to [Goal]". A blank part is left out with its linking word; with all 3 blank there is no Problem Statement. **Ideate** (step 3) and **Detail the Ideas** (step 4) show it read-only, as a question, near their titles, so the team keeps the problem in view. The **Summary File** writes it in step 2's section. All three use the same wording.
+Step 2's **Answer** written out as one sentence: "How might we [Action] for [Audience] to [Goal]". A blank part is left out with its linking word; with all 3 blank there is no Problem Statement. **Ideate** (step 3) and **Detail the Ideas** (step 4) show it read-only, as a question, near their titles, so the team keeps the problem in view. The **Summary File** writes it in step 2's section. All three use the same wording. ADR-0005 replaces it with the **Sprint Goal**; until step 2's Sprint Goal ticket lands, steps 3 and 4 and the **Summary File** still show the Problem Statement, from the one shared builder, so the switch happens in one place.
 _Avoid_: HMW, How-might-we sentence
 
 **Meme Sticker**:

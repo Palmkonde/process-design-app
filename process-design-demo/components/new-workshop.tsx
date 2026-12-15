@@ -6,16 +6,18 @@ import { useSyncExternalStore } from "react";
 import { clearSeenTours } from "@/components/process/welcome-tour";
 import { downloadSummaryFile, useSummaryData } from "@/components/summary-data";
 import { Button } from "@/components/ui/button";
-import { clearAllStores, storeKeys } from "@/lib/local-store";
+import { clearAllStores, savedItems, storeKeys } from "@/lib/local-store";
 import { timerPositionStore, timerStore } from "@/lib/timer";
 
 // The Timer and its position are not an Answer: on their own they don't make a workshop unfinished.
 const NOT_ANSWERS = new Set([timerStore.key, timerPositionStore.key]);
 
+// Any non-blank string in an item, text or id. A step 2 box typed into and cleared again saves "", which is not an Answer.
+const hasText = (value: unknown): boolean =>
+  typeof value === "string" ? value.trim() !== "" : !!value && typeof value === "object" && Object.values(value).some(hasText);
+
 function hasUnfinishedWorkshop() {
-  return storeKeys().some(
-    (key) => !NOT_ANSWERS.has(key) && JSON.parse(localStorage.getItem(key) ?? "[]").length > 0,
-  );
+  return storeKeys().some((key) => !NOT_ANSWERS.has(key) && savedItems(key).some(hasText));
 }
 
 // False on the server and first paint (localStorage is browser-only, ADR-0002).
@@ -43,7 +45,7 @@ export function NewWorkshopButton({ className }: { className?: string }) {
         <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-50 flex w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl border-2 border-outline bg-card p-6 shadow-hard">
           <AlertDialog.Title className="font-heading text-2xl font-bold">Start a new workshop?</AlertDialog.Title>
           <AlertDialog.Description className="text-sm">
-            This removes the last team's work from this browser: every step's answers and the Timer.
+            This removes the last team's work from this browser: every step's answers and the Timer, and the Welcome Tours start over.
             Download the Summary File first if you want to keep it.
           </AlertDialog.Description>
           <div className="flex flex-wrap justify-end gap-2">

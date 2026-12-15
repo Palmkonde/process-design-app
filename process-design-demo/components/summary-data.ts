@@ -14,8 +14,11 @@ import {
   type SummaryData,
 } from "@/lib/summary-markdown";
 
+// Every step's Answer: the Summary File's content without its date.
+export type SummaryAnswers = Omit<SummaryData, "date">;
+
 // Every step's Answer, collected in one place for the Summary page and the Summary File.
-export function useSummaryData(): Omit<SummaryData, "date"> {
+export function useSummaryData(): SummaryAnswers {
   const { people, owned } = useAssignTaskAnswer();
   return {
     problems: problemNotes.useStored(),
@@ -31,7 +34,7 @@ export function useSummaryData(): Omit<SummaryData, "date"> {
 }
 
 // Downloads the Summary File, dated today.
-export function downloadSummaryFile(data: Omit<SummaryData, "date">) {
+export function downloadSummaryFile(data: SummaryAnswers) {
   const date = new Date();
   downloadMarkdown(summaryFileName(date), buildSummaryMarkdown({ ...data, date }));
 }

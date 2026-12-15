@@ -73,10 +73,11 @@ test("with no step 3 notes, step 4 points back to step 3 and Done is still enabl
   await expect(page.getByText("Write some ideas in step 3 first.")).toBeVisible();
   await expect(chips(page)).toHaveCount(0);
   await expect(done(page)).toBeEnabled();
-  // A click before hydration does nothing, so retry until the page responds.
+  // A click before hydration does nothing, so retry until the page responds. Click only while
+  // still on step 4: a slow navigation must not turn the retry into a click on step 5's Done.
   await expect(async () => {
-    await done(page).click();
-    await expect(page).toHaveURL(/\/process\/5$/, { timeout: 500 });
+    if (page.url().endsWith("/process/4")) await done(page).click();
+    await expect(page).toHaveURL(/\/process\/5$/, { timeout: 2000 });
   }).toPass();
 });
 
@@ -240,6 +241,7 @@ test("an idea with no written notes is still on step 4 and still carried on to s
 const statement = (page: Page) => page.getByTestId("problem-statement");
 
 async function seedStatement(page: Page, fields: { action: string; audience: string; goal: string }) {
+  await page.goto("/process/4");
   await page.evaluate((f) => {
     localStorage.setItem("process-step-2:problem-statement", JSON.stringify([f]));
     localStorage.setItem("welcome-tour:step-2:seen", "1");

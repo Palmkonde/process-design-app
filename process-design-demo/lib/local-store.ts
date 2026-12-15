@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
 
-// Every store this page has created, so a reset reaches them all and tells
+// Every store this page has created, so Start New Workshop reaches them all and tells
 // the mounted ones to re-read. Nobody keeps a list of keys by hand.
 const created = new Map<string, () => void>();
 
@@ -42,7 +42,10 @@ export function createLocalStore<T>(key: string) {
 // The key of every store with anything saved in this browser, or created on this page.
 export const storeKeys = () => [...new Set([...created.keys(), ...savedKeys()])];
 
-// Empties every store. Mounted ones show empty at once, with no reload.
+// The items saved under this key, as stored.
+export const savedItems = (key: string): unknown[] => JSON.parse(localStorage.getItem(key) ?? "[]");
+
+// Empties every store, for Start New Workshop. Mounted ones show empty at once, with no reload.
 export function clearAllStores() {
   for (const key of storeKeys()) localStorage.removeItem(key);
   localStorage.removeItem(INDEX_KEY);
