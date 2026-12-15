@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createLocalStore } from "@/lib/local-store";
@@ -81,6 +81,8 @@ export function DiscoveringProblemsStep() {
   // Pointer and note position at the start of a drag, like step 3.
   const canvas = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; px: number; py: number; x: number; y: number } | null>(null);
+  // The note whose text has focus. Any other note is only dragged; double-click to edit.
+  const [editing, setEditing] = useState<string | null>(null);
 
   function addNote() {
     const last = notes.at(-1);
@@ -149,7 +151,8 @@ export function DiscoveringProblemsStep() {
               problemNotes.save(notes.map((n) => (n.id === note.id ? { ...n, x, y } : n)));
             }}
             onPointerUp={() => (drag.current = null)}
-            className={`absolute cursor-grab touch-none active:cursor-grabbing flex w-44 flex-col gap-1 rounded-sm border-2 border-outline p-2 shadow-hard ${NOTE_COLOURS[note.colour]}`}
+            onDoubleClick={(e) => e.currentTarget.querySelector("textarea")!.focus()}
+            className={`absolute cursor-grab touch-none active:cursor-grabbing ${editing === note.id ? "" : "select-none"} flex w-44 flex-col gap-1 rounded-sm border-2 border-outline p-2 shadow-hard ${NOTE_COLOURS[note.colour]}`}
           >
             <button
               type="button"
@@ -165,8 +168,13 @@ export function DiscoveringProblemsStep() {
               autoFocus={note.text === ""}
               value={note.text}
               onChange={(e) => edit(note.id, e.target.value)}
-              onBlur={() => note.text.trim() === "" && remove(note.id)}
-              className="field-sizing-content min-h-20 w-full resize-none bg-transparent pr-5 text-sm font-semibold outline-none"
+              onFocus={() => setEditing(note.id)}
+              onBlur={() => {
+                setEditing(null);
+                if (note.text.trim() === "") remove(note.id);
+              }}
+              readOnly={editing !== note.id}
+              className={`${editing === note.id ? "" : "pointer-events-none "}field-sizing-content min-h-20 w-full resize-none bg-transparent pr-5 text-sm font-semibold outline-none`}
             />
             <span className="self-end text-xs text-muted-foreground">{day(note.createdAt)}</span>
           </div>

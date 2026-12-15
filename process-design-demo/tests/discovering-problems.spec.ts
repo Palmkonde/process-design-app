@@ -86,6 +86,25 @@ test("a note can be dragged freely across the whole board, between Quadrants", a
   await expect(notes(page).nth(0)).toHaveValue("one");
 });
 
+test("a note drags by its text every time; a single click only selects, a double-click edits", async ({ page }) => {
+  await add(page).click();
+  await page.keyboard.type("one");
+  await heading(page).click();
+  const start = (await note(page, 0).boundingBox())!;
+  await dragBy(page, 0, 30, 50);
+  await dragBy(page, 0, 20, 40); // a second press on the same text still moves it
+  const end = (await note(page, 0).boundingBox())!;
+  expect(end.x - start.x).toBeCloseTo(50, 0);
+  expect(end.y - start.y).toBeCloseTo(90, 0);
+  await expect(notes(page)).not.toBeFocused();
+
+  await note(page, 0).dblclick();
+  await expect(notes(page)).toBeFocused();
+  await page.keyboard.press("End");
+  await page.keyboard.type("!");
+  await expect(notes(page)).toHaveValue("one!");
+});
+
 test("Done is disabled until the board has a note", async ({ page }) => {
   await expect(done(page)).toBeDisabled();
   await add(page).click();
