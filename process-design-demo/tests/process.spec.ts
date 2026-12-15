@@ -53,7 +53,9 @@ test("Done on the last step stays on it", async ({ page }) => {
   await page.goto("/process/6");
   await page.evaluate(() => {
     const set = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value));
-    set("process:step-4:answer", [{ id: "a", name: "Add self-checkout" }]);
+    set("process-step-3:sticky-notes", [
+      { id: "a", text: "Add self-checkout", x: 0, y: 0, colour: 0, createdAt: "" },
+    ]);
     set("process:step-5:answer", [{ id: "a", name: "Add self-checkout", column: "now-high" }]);
     set("process:step-6:people", [{ id: "p", name: "Ana" }]);
     set("process:step-6:answer", [

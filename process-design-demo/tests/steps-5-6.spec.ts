@@ -1,12 +1,14 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-// Steps 5 (Priority Grid) and 6 (Owner Lanes). Notes come only from step 4's
-// Answer, so each test seeds it in localStorage.
-const STEP4 = [
-  { id: "a", name: "Add self-checkout" },
-  { id: "b", name: "Barcode every book" },
-  { id: "c", name: "Late fee emails" },
-  { id: "d", name: "Reading app" },
+// Steps 5 (Priority Grid) and 6 (Owner Lanes). Their notes are the ideas that
+// step 4 details, which are step 3's Sticky Notes, so each test seeds those.
+const IDEAS_KEY = "process-step-3:sticky-notes";
+const idea = (id: string, text: string) => ({ id, text, x: 0, y: 0, colour: 0, createdAt: "" });
+const IDEAS = [
+  idea("a", "Add self-checkout"),
+  idea("b", "Barcode every book"),
+  idea("c", "Late fee emails"),
+  idea("d", "Reading app"),
 ];
 
 const done = (page: Page) => page.getByRole("button", { name: "Done", exact: true });
@@ -59,15 +61,15 @@ async function pickFeeling(page: Page, text: string, feeling: string) {
 }
 
 test.describe("step 5: Priority Grid", () => {
-  test("with no step 4 notes it says so and Done is off", async ({ page }) => {
+  test("with no ideas it says so and Done is off", async ({ page }) => {
     await seed(page, "/process/5", {});
-    await expect(page.getByText("No notes from Step 4 yet. Go back to Step 4")).toBeVisible();
+    await expect(page.getByText("No ideas yet. Write some in Step 3")).toBeVisible();
     await expect(done(page)).toBeDisabled();
   });
 
-  test("notes come only from step 4: no add box, no delete", async ({ page }) => {
+  test("notes come only from the ideas: no add box, no delete", async ({ page }) => {
     await seed(page, "/process/5", {
-      "process:step-4:answer": STEP4,
+      [IDEAS_KEY]: IDEAS,
       "process:step-5:answer": [{ id: "old", name: "Old typed note", column: "now-high" }],
     });
     await expect(page.getByText("4 notes still not sorted.")).toBeVisible();
@@ -79,7 +81,7 @@ test.describe("step 5: Priority Grid", () => {
   test("dragging every note into a box turns Done on, and boxes survive a reload", async ({
     page,
   }) => {
-    await seed(page, "/process/5", { "process:step-4:answer": STEP4 });
+    await seed(page, "/process/5", { [IDEAS_KEY]: IDEAS });
     await dropInGrid(page, "Add self-checkout", "Now", "High");
     await dropInGrid(page, "Barcode every book", "Now", "Mid");
     await dropInGrid(page, "Late fee emails", "Later", "Low");
@@ -101,12 +103,12 @@ test.describe("step 5: Priority Grid", () => {
     await expect(page).toHaveURL(/\/process\/6$/);
   });
 
-  test("a note renamed or removed in step 4 follows on step 5", async ({ page }) => {
-    await seed(page, "/process/5", { "process:step-4:answer": STEP4 });
-    await page.evaluate(() => {
-      const notes = [{ id: "a", name: "Self-checkout kiosk" }];
-      localStorage.setItem("process:step-4:answer", JSON.stringify(notes));
-    });
+  test("an idea edited or removed earlier follows on step 5", async ({ page }) => {
+    await seed(page, "/process/5", { [IDEAS_KEY]: IDEAS });
+    await page.evaluate(
+      ([key, notes]) => localStorage.setItem(key, JSON.stringify(notes)),
+      [IDEAS_KEY, [idea("a", "Self-checkout kiosk")]] as const,
+    );
     await page.reload();
     await expect(page.getByText("Self-checkout kiosk")).toBeVisible();
     await expect(page.getByText("Barcode every book")).toHaveCount(0);
@@ -115,7 +117,7 @@ test.describe("step 5: Priority Grid", () => {
 
 test.describe("step 6: Owner Lanes", () => {
   const sorted = {
-    "process:step-4:answer": STEP4,
+    [IDEAS_KEY]: IDEAS,
     "process:step-5:answer": [
       { id: "c", name: "Late fee emails", column: "now-low" },
       { id: "a", name: "Add self-checkout", column: "now-high" },
@@ -190,19 +192,28 @@ test.describe("step 6: Owner Lanes", () => {
     ).toBe(true);
   });
 
-  test("a step 4 change reaches step 6 without touching step 5", async ({ page }) => {
+  test("an idea change reaches step 6 without touching step 5", async ({ page }) => {
     await seed(page, "/process/6", sorted);
-    await page.evaluate(() => {
-      const notes = [
-        { id: "a", name: "Self-checkout kiosk" },
-        { id: "c", name: "Late fee emails" },
-      ];
-      localStorage.setItem("process:step-4:answer", JSON.stringify(notes));
-    });
+    await page.evaluate(
+      ([key, notes]) => localStorage.setItem(key, JSON.stringify(notes)),
+      [IDEAS_KEY, [idea("a", "Self-checkout kiosk"), idea("c", "Late fee emails")]] as const,
+    );
     await page.reload();
     await expect(page.locator("[data-slot=card] p")).toHaveText([
       "Self-checkout kiosk",
       "Late fee emails",
     ]);
   });
+});
+
+test("an idea written on step 3 goes through step 4 into step 5's tray", async ({ page }) => {
+  await seed(page, "/process/3", {});
+  await page.getByRole("button", { name: "Add Sticky Note" }).click();
+  await page.keyboard.type("Add self-checkout");
+  await done(page).click();
+  await expect(page).toHaveURL(/\/process\/4$/);
+  await done(page).click();
+  await expect(page).toHaveURL(/\/process\/5$/);
+  await expect(card(page, "Add self-checkout")).toBeVisible();
+  await expect(page.getByText("1 note still not sorted.")).toBeVisible();
 });

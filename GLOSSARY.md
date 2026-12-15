@@ -69,7 +69,7 @@ The board that holds **Sticky Notes** arranged in columns, where people drag a *
 _Avoid_: Kanban, task board
 
 **Priority Grid**:
-The board on step 5's page: three rows, High, Mid and Low, by two columns, Now and Later. The visitor drags each **Sticky Note** from step 4 into one of the six boxes. The notes come only from step 4: the visitor cannot add or delete one here. Notes not placed yet wait in a tray above the grid. The step 5 **Answer** is which box every note sits in.
+The board on step 5's page: three rows, High, Mid and Low, by two columns, Now and Later. The visitor drags each idea detailed in step 4 (a **Sticky Note** from step 3) into one of the six boxes. The visitor cannot add or delete a note here: that is done in step 3. Notes not placed yet wait in a tray above the grid. The step 5 **Answer** is which box every note sits in.
 _Avoid_: Matrix, quadrant, priority board
 
 **Owner Lane**:

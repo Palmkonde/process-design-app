@@ -10,6 +10,7 @@ import {
 } from "@/components/kibo-ui/kanban";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { Button } from "@/components/ui/button";
+import { ideaNotes } from "@/components/ideas-step";
 import { createLocalStore } from "@/lib/local-store";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 import { cn } from "@/lib/utils";
@@ -45,33 +46,34 @@ export type PriorityNote = {
   column: string;
 };
 
-// Step 4's Answer. Whoever builds step 4 writes its kept Sticky Notes here as
-// { id, name }[]. Step 5 only shows these notes: it never adds or deletes one.
-const step4Store = createLocalStore<{ id: string; name: string }>("process:step-4:answer");
 // Step 5's Answer: every note with the cell it sits in (ADR-0002).
 const store = createLocalStore<PriorityNote>("process:step-5:answer");
 
 const levelOf = (column: string) => COLUMNS.find((c) => c.id === column)?.level;
 const cellIds = new Set(COLUMNS.map((c) => c.id));
 
-// Step 5's notes as they stand: exactly step 4's notes, each in its saved box.
-// Saved ones keep their box and order; new ones go to the tray. The name always
-// comes from step 4. Step 6 reads the notes through this too, so a change made
-// in step 4 reaches step 6 even before anything is dragged on step 5.
+// Step 5's notes as they stand: exactly the ideas step 4 details (step 3's
+// Sticky Notes), each in its saved box. Step 5 never adds or deletes one.
+// Saved ones keep their box and order; new ones go to the tray. The text always
+// comes from step 3. Step 6 reads the notes through this too, so an idea edited
+// or deleted earlier reaches step 6 even before anything is dragged on step 5.
 export function usePriorityNotes(): PriorityNote[] {
   const stored = store.useStored();
-  const fromStep4 = step4Store.useStored();
-  const step4ById = new Map(fromStep4.map((n) => [n.id, n]));
+  const ideas = ideaNotes
+    .useStored()
+    .filter((n) => n.text.trim())
+    .map((n) => ({ id: n.id, name: n.text.trim() }));
+  const ideaById = new Map(ideas.map((n) => [n.id, n]));
   const storedIds = new Set(stored.map((n) => n.id));
   return [
     ...stored
-      .filter((n) => step4ById.has(n.id))
+      .filter((n) => ideaById.has(n.id))
       .map((n) => ({
         id: n.id,
-        name: step4ById.get(n.id)!.name,
+        name: ideaById.get(n.id)!.name,
         column: cellIds.has(n.column) ? n.column : TRAY,
       })),
-    ...fromStep4
+    ...ideas
       .filter((n) => !storedIds.has(n.id))
       .map((n) => ({ id: n.id, name: n.name, column: TRAY })),
   ];
@@ -96,7 +98,7 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
 
       {notes.length === 0 ? (
         <p className="rounded-2xl border-2 border-dashed border-outline/40 bg-muted/60 p-6 text-center text-sm text-muted-foreground">
-          No notes from Step 4 yet. Go back to Step 4 and keep some notes.
+          No ideas yet. Write some in Step 3, then detail them in Step 4.
         </p>
       ) : (
         <KanbanProvider
@@ -155,7 +157,7 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
                         cell.id === TRAY && "w-44",
                       )}
                     >
-                      <p className="text-sm font-semibold">{note.name}</p>
+                      <p className="text-sm font-semibold whitespace-pre-line">{note.name}</p>
                     </KanbanCard>
                   )}
                 </KanbanCards>
@@ -168,7 +170,7 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
       <div className="flex items-center justify-end gap-3">
         <span className="text-sm text-muted-foreground">
           {notes.length === 0
-            ? "No notes from Step 4 yet."
+            ? "No ideas yet."
             : unsorted
               ? `${unsorted} note${unsorted === 1 ? "" : "s"} still not sorted.`
               : "Every note has a box."}
