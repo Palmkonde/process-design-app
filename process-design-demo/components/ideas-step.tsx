@@ -134,8 +134,8 @@ export function IdeasStep() {
         type="button"
         data-testid="hint"
         data-tour="hint"
-        onClick={() => setClicked(otherHint(hint))}
-        className="flex min-h-6 max-w-full items-center gap-2 text-left font-semibold text-muted-foreground"
+        onClick={() => setClicked((c) => otherHint(c ?? firstHint))}
+        className="flex min-h-6 max-w-full cursor-pointer items-center gap-2 text-left font-semibold text-muted-foreground hover:text-foreground"
       >
         {hint}
         <RefreshCw aria-hidden className="size-4 shrink-0" />

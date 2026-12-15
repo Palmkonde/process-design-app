@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("welcome-tour:step-3:seen", "1"));
 });
 
-test("step 3 shows one known Hint as plain text and hydrates cleanly", async ({ page }) => {
+test("step 3 shows one known Hint and hydrates cleanly", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
   page.on("pageerror", (e) => problems.push(e.message));

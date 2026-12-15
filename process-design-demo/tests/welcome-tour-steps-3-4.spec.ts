@@ -180,3 +180,9 @@ for (const [path, name] of [
     }
   });
 }
+
+test("step 3's Hint stop says the Hint can be clicked for another", async ({ page }) => {
+  await page.goto("/process/3");
+  await next(page).click(); // canvas -> Hint
+  await expect(card(page)).toContainText("Click it to get another one");
+});
