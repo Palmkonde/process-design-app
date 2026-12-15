@@ -92,6 +92,53 @@ test("step 3 notes are not on the Sprint Board", async ({ page }) => {
   await expect(page.getByText("only for ideas")).toHaveCount(0);
 });
 
+const note = (page: Page, n: number) => page.getByTestId("sticky-note").nth(n);
+
+async function addTwoNotes(page: Page) {
+  for (const text of ["one", "two"]) {
+    await add(page).click();
+    await page.keyboard.type(text);
+  }
+  // Click the heading so the last note loses focus without being empty.
+  await page.getByRole("heading", { name: "Give us some Ideas" }).click();
+}
+
+async function dragBy(page: Page, n: number, dx: number, dy: number) {
+  const box = (await note(page, n).boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 });
+  await page.mouse.move(x + dx, y + dy, { steps: 4 });
+  await page.mouse.up();
+}
+
+test("dragging a note moves only that note and it stays where it was dropped", async ({ page }) => {
+  await addTwoNotes(page);
+  const before0 = (await note(page, 0).boundingBox())!;
+  const before1 = (await note(page, 1).boundingBox())!;
+  await dragBy(page, 0, 60, 90);
+  const after0 = (await note(page, 0).boundingBox())!;
+  expect(after0.x - before0.x).toBeCloseTo(60, 0);
+  expect(after0.y - before0.y).toBeCloseTo(90, 0);
+  expect(await note(page, 1).boundingBox()).toEqual(before1);
+  await expect(notes(page).nth(0)).toHaveValue("one");
+});
+
+test("a dragged note keeps its place after a reload and after leaving step 3", async ({ page }) => {
+  await addTwoNotes(page);
+  await dragBy(page, 1, 40, 120);
+  const moved = (await note(page, 1).boundingBox())!;
+  await step(page, 1).click();
+  await step(page, 3).click();
+  expect(await note(page, 1).boundingBox()).toEqual(moved);
+  await page.reload(); // the page restarts at step 1
+  await done(page).click();
+  await done(page).click();
+  expect(await note(page, 1).boundingBox()).toEqual(moved);
+});
+
 test("Done on step 3 still moves on to step 4", async ({ page }) => {
   await done(page).click();
   await expect(step(page, 4)).toHaveAttribute("aria-current", "step");

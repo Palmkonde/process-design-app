@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { createLocalStore } from "@/lib/local-store";
 import type { ProcessStepProps } from "@/components/process-steps";
@@ -30,6 +31,8 @@ const day = (iso: string) =>
 
 export function IdeasStep({ onDone }: ProcessStepProps) {
   const notes = ideaNotes.useStored();
+  // Pointer and note position at the start of a drag, like Meme Stickers.
+  const drag = useRef<{ id: string; px: number; py: number; x: number; y: number } | null>(null);
 
   function addNote() {
     const last = notes.at(-1);
@@ -65,11 +68,26 @@ export function IdeasStep({ onDone }: ProcessStepProps) {
             key={note.id}
             data-testid="sticky-note"
             style={{ left: note.x, top: note.y }}
-            className={`absolute flex w-44 flex-col gap-1 rounded-sm border-2 border-outline p-2 shadow-hard ${NOTE_COLOURS[note.colour]}`}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              drag.current = { id: note.id, px: e.clientX, py: e.clientY, x: note.x, y: note.y };
+            }}
+            onPointerMove={(e) => {
+              const d = drag.current;
+              if (d?.id !== note.id) return;
+              const canvas = e.currentTarget.parentElement!;
+              // Keep the note inside the canvas.
+              const x = Math.min(Math.max(0, d.x + e.clientX - d.px), canvas.clientWidth - e.currentTarget.offsetWidth);
+              const y = Math.min(Math.max(0, d.y + e.clientY - d.py), canvas.clientHeight - e.currentTarget.offsetHeight);
+              ideaNotes.save(notes.map((n) => (n.id === note.id ? { ...n, x, y } : n)));
+            }}
+            onPointerUp={() => (drag.current = null)}
+            className={`absolute cursor-grab touch-none active:cursor-grabbing flex w-44 flex-col gap-1 rounded-sm border-2 border-outline p-2 shadow-hard ${NOTE_COLOURS[note.colour]}`}
           >
             <button
               type="button"
               aria-label="Delete Sticky Note"
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={() => remove(note.id)}
               className="absolute top-1 right-1"
             >
