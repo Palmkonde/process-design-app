@@ -87,7 +87,9 @@ export function IdeasStep({ onDone }: ProcessStepProps) {
           </div>
         ))}
       </div>
-      <Button onClick={onDone}>Done</Button>
+      <Button onClick={onDone} disabled={!notes.some((n) => n.text.trim())}>
+        Done
+      </Button>
     </div>
   );
 }
