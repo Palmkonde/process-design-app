@@ -1,0 +1,29 @@
+import { expect, test } from "@playwright/test";
+
+const STEPS = [
+  "Ice Breaking",
+  "Discovering Problems",
+  "Defining the Problem",
+  "Ideate",
+  "Detail the Ideas",
+  "Prioritise",
+  "Assign Task",
+];
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+});
+
+test("shows the product name and its tab title", async ({ page }) => {
+  await expect(page.getByRole("heading", { level: 1, name: "Agile/Scrum Tool Kit" })).toBeVisible();
+  await expect(page).toHaveTitle("Agile/Scrum Tool Kit");
+});
+
+test("lists the 7 steps in order with the same names as the Process Step Bar", async ({ page }) => {
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText(STEPS);
+});
+
+test("Start opens step 0", async ({ page }) => {
+  await page.getByRole("link", { name: "Start" }).first().click();
+  await expect(page).toHaveURL(/\/process\/0$/);
+});
