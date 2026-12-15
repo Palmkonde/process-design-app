@@ -8,8 +8,7 @@ import { InkLayer } from "@/components/ink-layer";
 import { createLocalStore } from "@/lib/local-store";
 import { detailAnswers } from "@/lib/detail-answers";
 import { HINTS, otherHint } from "@/lib/ideas-hints";
-import { problemStatementSentence } from "@/lib/problem-statement";
-import { problemStatement } from "@/components/defining-the-problem-step";
+import { ProblemStatementLine, useProblemStatementSentence } from "@/components/problem-statement-line";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
@@ -95,9 +94,7 @@ export function IdeasStep() {
   const { finishStep } = useProcessProgress();
   const notes = ideaNotes.useStored();
   const answers = detailAnswers.useStored();
-  const [fields] = problemStatement.useStored();
-  const statement = fields ? problemStatementSentence(fields) : "";
-  const highlights = statement
+  const highlights = useProblemStatementSentence()
     ? [TOUR_HIGHLIGHTS[0], STATEMENT_HIGHLIGHT, ...TOUR_HIGHLIGHTS.slice(1)]
     : TOUR_HIGHLIGHTS;
   // Pointer and note position at the start of a drag, like Meme Stickers.
@@ -144,15 +141,7 @@ export function IdeasStep() {
         <h2 className="font-heading text-2xl font-bold">Give us some Ideas</h2>
         <ReplayTourButton tourKey={TOUR_KEY} />
       </div>
-      {statement && (
-        <p
-          data-testid="problem-statement"
-          data-tour="problem-statement"
-          className="max-w-full rounded-xl border-2 border-outline bg-note-1 px-3 py-2 font-heading text-lg font-bold shadow-hard-sm"
-        >
-          {statement}?
-        </p>
-      )}
+      <ProblemStatementLine />
       <button
         type="button"
         data-testid="hint"

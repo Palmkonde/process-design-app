@@ -6,6 +6,7 @@ import { DoneButton } from "@/components/process/done-button";
 import { ideaNotes } from "@/components/ideas-step";
 import { detailAnswers } from "@/lib/detail-answers";
 import { PROCESS_STEPS } from "@/lib/process-steps";
+import { ProblemStatementLine } from "@/components/problem-statement-line";
 import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
 const TOUR_KEY = "step-4";
@@ -74,6 +75,7 @@ export function DetailIdeasStep() {
         <h2 className="font-heading text-2xl font-bold">{PROCESS_STEPS[4].name}</h2>
         <ReplayTourButton tourKey={TOUR_KEY} />
       </div>
+      <ProblemStatementLine />
       <p data-testid="mission" data-tour="mission" className="font-semibold text-muted-foreground">
         Mission: talk each idea through with your team.
         <br />

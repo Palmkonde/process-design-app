@@ -236,3 +236,36 @@ test("an idea with no written notes is still on step 4 and still carried on to s
     "fix the bus",
   ]);
 });
+
+const statement = (page: Page) => page.getByTestId("problem-statement");
+
+async function seedStatement(page: Page, fields: { action: string; audience: string; goal: string }) {
+  await page.evaluate((f) => {
+    localStorage.setItem("process-step-2:problem-statement", JSON.stringify([f]));
+    localStorage.setItem("welcome-tour:step-2:seen", "1");
+  }, fields);
+  await page.reload();
+}
+
+test("shows step 2's Problem Statement, the same sentence as step 3", async ({ page }) => {
+  await seedStatement(page, { action: "cut the queue", audience: "students", goal: "borrow in one minute" });
+  await expect(statement(page)).toHaveText("How might we cut the queue for students to borrow in one minute?");
+  await expect(statement(page).getByRole("textbox")).toHaveCount(0);
+});
+
+test("with all of step 2 blank, step 4 shows no statement", async ({ page }) => {
+  await seedStatement(page, { action: " ", audience: "", goal: "" });
+  await expect(title(page)).toBeVisible();
+  await expect(statement(page)).toHaveCount(0);
+  await expect(page.getByText("How might we")).toHaveCount(0);
+});
+
+test("changing step 2 updates the statement on step 4, which still works with no ideas", async ({ page }) => {
+  await seedStatement(page, { action: "cut the queue", audience: "", goal: "" });
+  await expect(page.getByText("Write some ideas in step 3 first.")).toBeVisible();
+  await step(page, 2).click();
+  await page.getByRole("textbox", { name: "Audience" }).fill("students");
+  await step(page, 4).click();
+  await expect(statement(page)).toHaveText("How might we cut the queue for students?");
+  await expect(done(page)).toBeEnabled();
+});
