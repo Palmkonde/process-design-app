@@ -92,7 +92,41 @@ test("step 3 notes are not on the Sprint Board", async ({ page }) => {
   await expect(page.getByText("only for ideas")).toHaveCount(0);
 });
 
-test("Done on step 3 still moves on to step 4", async ({ page }) => {
+test("Done is disabled until the canvas has a note", async ({ page }) => {
+  await expect(done(page)).toBeDisabled();
+  await add(page).click();
+  await page.keyboard.type("an idea");
+  await expect(done(page)).toBeEnabled();
+  await page.getByRole("button", { name: "Delete Sticky Note" }).click();
+  await expect(done(page)).toBeDisabled();
+});
+
+async function writeNotes(page: Page, ...texts: string[]) {
+  for (const t of texts) {
+    await add(page).click();
+    await page.keyboard.type(t);
+    await page.getByRole("heading", { name: "Give us some Ideas" }).click();
+  }
+}
+
+test("Done marks step 3 done and opens step 4 with the notes", async ({ page }) => {
+  await writeNotes(page, "plant trees", "fix the bus");
   await done(page).click();
   await expect(step(page, 4)).toHaveAttribute("aria-current", "step");
+  await expect(step(page, 3).locator("svg")).toBeVisible();
+  await expect(page.getByText("plant trees")).toBeVisible();
+  await expect(page.getByText("fix the bus")).toBeVisible();
+});
+
+test("editing or deleting notes after Done leaves step 3 done and updates step 4", async ({ page }) => {
+  await writeNotes(page, "plant trees", "fix the bus");
+  await done(page).click();
+  await step(page, 3).click();
+  await page.getByRole("button", { name: "Delete Sticky Note" }).first().click();
+  await notes(page).click();
+  await page.keyboard.type(" now");
+  await step(page, 4).click();
+  await expect(step(page, 3).locator("svg")).toBeVisible();
+  await expect(page.getByText("plant trees")).toHaveCount(0);
+  await expect(page.getByText("fix the bus now")).toBeVisible();
 });
