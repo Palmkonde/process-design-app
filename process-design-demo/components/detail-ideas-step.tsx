@@ -67,6 +67,9 @@ export function DetailIdeasStep() {
         <h2 className="font-heading text-2xl font-bold">{PROCESS_STEPS[4].name}</h2>
         <ReplayTourButton tourKey={TOUR_KEY} />
       </div>
+      <p data-testid="mission" className="font-semibold text-muted-foreground">
+        Mission: talk each idea through with your team. Open its Ghost Notes and discuss the two questions. Writing is optional.
+      </p>
       {idea ? (
         <>
           <div data-tour="idea-chips" className="flex flex-wrap gap-2">

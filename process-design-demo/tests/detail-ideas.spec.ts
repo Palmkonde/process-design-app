@@ -40,6 +40,13 @@ test("shows the title, a chip per idea in step 3's order, the first idea big and
   await expect(ghosts(page)).toHaveText([/What is this\?/, /How does it solve the problem\?/]);
 });
 
+test("a Mission under the title says what the step is for, with or without ideas", async ({ page }) => {
+  await page.goto("/process/4");
+  await expect(page.getByTestId("mission")).toContainText("discuss the two questions");
+  await reachStep4(page, "plant trees");
+  await expect(page.getByTestId("mission")).toContainText("discuss the two questions");
+});
+
 test("clicking a chip shows that idea with the same two Ghost Notes", async ({ page }) => {
   await reachStep4(page, "plant trees", "fix the bus");
   await chips(page).last().click();
