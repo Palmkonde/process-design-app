@@ -23,7 +23,7 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
     target: '[data-tour="ghost-notes"]',
     title: "Ghost Notes",
-    content: "Each note holds a question, like "What is this?". Click one to answer it. Totally optional.",
+    content: "Each note holds a question, like \"What is this?\". Click one to answer it. Totally optional.",
   },
   DONE_HIGHLIGHT,
 ];
