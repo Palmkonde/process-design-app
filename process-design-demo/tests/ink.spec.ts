@@ -6,11 +6,9 @@ const add = (page: Page) => page.getByRole("button", { name: "Add Sticky Note" }
 const strokes = (page: Page) => page.getByTestId("ink-stroke");
 const canvas = (page: Page) => page.getByTestId("ink-canvas");
 
-// Step 1 and 2 are placeholders: click through them to reach step 3.
+// Open step 3 directly.
 test.beforeEach(async ({ page }) => {
-  await page.goto("/process");
-  await done(page).click();
-  await done(page).click();
+  await page.goto("/process/3");
 });
 
 // Drag across empty canvas, low on the canvas so no note is underneath.
@@ -32,9 +30,7 @@ test("dragging on empty canvas draws a stroke that survives leaving step 3 and a
   await step(page, 1).click();
   await step(page, 3).click();
   await expect(strokes(page)).toHaveCount(1);
-  await page.reload(); // the page restarts at step 1
-  await done(page).click();
-  await done(page).click();
+  await page.reload();
   await expect(strokes(page)).toHaveCount(1);
 });
 
@@ -54,8 +50,6 @@ test("Undo removes the last stroke and Clear ink removes all of them", async ({ 
   await page.getByRole("button", { name: "Clear ink" }).click();
   await expect(strokes(page)).toHaveCount(0);
   await page.reload();
-  await done(page).click();
-  await done(page).click();
   await expect(strokes(page)).toHaveCount(0);
 });
 
@@ -90,9 +84,10 @@ test("ink is not carried to step 4", async ({ page }) => {
   await page.getByRole("heading", { name: "Give us some Ideas" }).click();
   await draw(page);
   await done(page).click();
-  await expect(page.getByText("only the idea")).toBeVisible();
-  await expect(page.locator("main ul.list-disc li")).toHaveCount(1);
-  await expect(strokes(page)).toHaveCount(0);
+  await expect(page.getByRole("listitem").filter({ hasText: "only the idea" })).toBeVisible();
+  await expect(page.locator("ul.list-disc li")).toHaveCount(1);
+  // Step 3 stays mounted but hidden, so only count what is visible.
+  await expect(page.locator("[data-testid=ink-stroke]:visible")).toHaveCount(0);
 });
 
 test("a right-click drag draws nothing, and drawing still works afterwards", async ({ page }) => {

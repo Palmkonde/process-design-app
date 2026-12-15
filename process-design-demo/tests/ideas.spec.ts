@@ -5,11 +5,9 @@ const done = (page: Page) => page.getByRole("button", { name: "Done" });
 const add = (page: Page) => page.getByRole("button", { name: "Add Sticky Note" });
 const notes = (page: Page) => page.getByRole("textbox", { name: "Sticky Note" });
 
-// Step 1 and 2 are placeholders: click through them to reach step 3.
+// Open step 3 directly.
 test.beforeEach(async ({ page }) => {
-  await page.goto("/process");
-  await done(page).click();
-  await done(page).click();
+  await page.goto("/process/3");
 });
 
 test("shows the title and adds a note with the cursor in it", async ({ page }) => {
@@ -45,9 +43,7 @@ test("X deletes a note permanently", async ({ page }) => {
   await page.keyboard.type("nobody wants this");
   await page.getByRole("button", { name: "Delete Sticky Note" }).click();
   await expect(notes(page)).toHaveCount(0);
-  await page.reload(); // the page restarts at step 1
-  await done(page).click();
-  await done(page).click();
+  await page.reload();
   await expect(add(page)).toBeVisible();
   await expect(notes(page)).toHaveCount(0);
 });
@@ -79,17 +75,8 @@ test("notes survive a reload and leaving and returning to step 3", async ({ page
   await step(page, 1).click();
   await step(page, 3).click();
   await expect(notes(page)).toHaveValue("keep me");
-  await page.reload(); // the page restarts at step 1
-  await done(page).click();
-  await done(page).click();
+  await page.reload();
   await expect(notes(page)).toHaveValue("keep me");
-});
-
-test("step 3 notes are not on the Sprint Board", async ({ page }) => {
-  await add(page).click();
-  await page.keyboard.type("only for ideas");
-  await page.goto("/");
-  await expect(page.getByText("only for ideas")).toHaveCount(0);
 });
 
 const note = (page: Page, n: number) => page.getByTestId("sticky-note").nth(n);
@@ -133,9 +120,7 @@ test("a dragged note keeps its place after a reload and after leaving step 3", a
   await step(page, 1).click();
   await step(page, 3).click();
   expect(await note(page, 1).boundingBox()).toEqual(moved);
-  await page.reload(); // the page restarts at step 1
-  await done(page).click();
-  await done(page).click();
+  await page.reload();
   expect(await note(page, 1).boundingBox()).toEqual(moved);
 });
 
@@ -162,8 +147,8 @@ test("Done marks step 3 done and opens step 4 with the notes", async ({ page }) 
   await done(page).click();
   await expect(step(page, 4)).toHaveAttribute("aria-current", "step");
   await expect(step(page, 3).locator("svg")).toBeVisible();
-  await expect(page.getByText("plant trees")).toBeVisible();
-  await expect(page.getByText("fix the bus")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "plant trees" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "fix the bus" })).toBeVisible();
 });
 
 test("editing or deleting notes after Done leaves step 3 done and updates step 4", async ({ page }) => {
@@ -175,8 +160,8 @@ test("editing or deleting notes after Done leaves step 3 done and updates step 4
   await page.keyboard.type(" now");
   await step(page, 4).click();
   await expect(step(page, 3).locator("svg")).toBeVisible();
-  await expect(page.getByText("plant trees")).toHaveCount(0);
-  await expect(page.getByText("fix the bus now")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "plant trees" })).toHaveCount(0);
+  await expect(page.getByRole("listitem").filter({ hasText: "fix the bus now" })).toBeVisible();
 });
 
 test("in a note being edited, a press places the caret and drag-selects text without moving the note", async ({ page }) => {

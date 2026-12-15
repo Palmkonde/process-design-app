@@ -7,9 +7,7 @@ test("step 3 shows one known Hint as plain text and hydrates cleanly", async ({ 
   page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
   page.on("pageerror", (e) => problems.push(e.message));
 
-  await page.goto("/process");
-  await page.getByRole("button", { name: "Done" }).click();
-  await page.getByRole("button", { name: "Done" }).click();
+  await page.goto("/process/3");
 
   const hint = page.getByTestId("hint");
   await expect(hint).not.toBeEmpty();
@@ -23,9 +21,7 @@ test("step 3 shows one known Hint as plain text and hydrates cleanly", async ({ 
 test("a Hint is picked at random from the list across visits", async ({ page }) => {
   const seen = new Set<string>();
   for (let i = 0; i < 12 && seen.size < 2; i++) {
-    await page.goto("/process");
-    await page.getByRole("button", { name: "Done" }).click();
-    await page.getByRole("button", { name: "Done" }).click();
+    await page.goto("/process/3");
     await expect(page.getByTestId("hint")).not.toBeEmpty();
     seen.add(await page.getByTestId("hint").innerText());
   }
