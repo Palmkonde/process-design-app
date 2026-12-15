@@ -48,6 +48,10 @@ _Avoid_: Countdown, clock, stopwatch
 What a visitor gives on a **Process Step**'s page. A visitor who goes back to an earlier step sees their **Answer** and can change it. Changing it does not erase the **Answers** on later steps.
 _Avoid_: Response, input, submission
 
+**Mission**:
+A short sentence under a **Process Step**'s title saying what the step is for and what the visitor should do. It tells; the visitor does not type into it. Step 4 has one, asking the team to discuss each idea through its **Detail Questions**.
+_Avoid_: Instructions, goal, description
+
 **Hint**:
 A short question on a **Process Step**'s page, picked at random each time the visitor opens it, that helps them think of an **Answer**, such as "What should the idea solve?". The visitor does not type into it.
 _Avoid_: Prompt, tip, placeholder
