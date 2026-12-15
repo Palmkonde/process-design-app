@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { GlobalTimer } from "@/components/process/global-timer";
 import { ProcessStepBar } from "@/components/process-step-bar";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 
@@ -41,6 +42,7 @@ export function ProcessShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-6">
+      <GlobalTimer stepId={current} />
       <ProcessStepBar
         steps={STEP_NAMES}
         current={current}

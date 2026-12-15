@@ -17,7 +17,7 @@ What a step's shape means, beyond being its icon on the **Process Step Bar**, is
 ## Common characteristics (every step)
 
 - A visitor can revisit any earlier step and change it (see **Answer** in `GLOSSARY.md`).
-- A single **Timer**, controlled by the visitor, is shared across the whole bar rather than belonging to any one step. Not implemented yet.
+- A single **Timer**, controlled by the visitor, is shared across the whole bar rather than belonging to any one step. Each step defaults to 5 minutes.
 
 ## Working agreement
 
