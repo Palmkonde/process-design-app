@@ -55,7 +55,7 @@ export function buildSummaryMarkdown(data: SummaryData): string {
   const s = data.statement;
   if (s && (s.action.trim() || s.audience.trim() || s.goal.trim())) {
     const part = (value: string) => (value.trim() ? `**${inline(value)}**` : "___");
-    out.push(`How we might ${part(s.action)} for ${part(s.audience)} to ${part(s.goal)}.`);
+    out.push(`How might we ${part(s.action)} for ${part(s.audience)} to ${part(s.goal)}.`);
   } else {
     out.push(NONE);
   }

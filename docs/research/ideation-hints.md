@@ -122,7 +122,7 @@ Steps 0, 5 and 6 were out of scope (step 0 is an offline game; steps 5 and 6 are
 
 **Step 1 (7):** all seven above. This is the weakest-sourced step; fewer than 8 is honest. Do not pad with unsourced quadrant Hints unless the team accepts that.
 
-**Step 2 (7):** all seven. The last three double as checks on the Action box and fit its "How we might" wording.
+**Step 2 (7):** all seven. The last three double as checks on the Action box and fit its "How might we" wording.
 
 **Step 4 (6):** drop "What does it do for them?" (it paraphrases the Detail Question "How does it solve the problem?"). Ship the other six: name, who is it for, one thing, why might it fail, fix the weakness, paper prototype.
 

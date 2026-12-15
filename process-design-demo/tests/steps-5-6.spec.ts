@@ -152,7 +152,7 @@ test.describe("step 6: Owner Lanes", () => {
     await dropInLane(page, "Add self-checkout", "Ana");
     await dropInLane(page, "Barcode every book", "Ben");
     await dropInLane(page, "Late fee emails", "Ana");
-    await expect(page.getByText("3 notes still need a meme.")).toBeVisible();
+    await expect(page.getByText("3 notes still need a feeling.")).toBeVisible();
 
     await pickFeeling(page, "Add self-checkout", "Worried");
     await pickFeeling(page, "Barcode every book", "Fine");
@@ -179,7 +179,7 @@ test.describe("step 6: Owner Lanes", () => {
     }
     await expect(done(page)).toBeEnabled();
     await dropInLane(page, "Barcode every book", "Ben");
-    await expect(page.getByText("1 note still needs a meme.")).toBeVisible();
+    await expect(page.getByText("1 note still needs a feeling.")).toBeVisible();
     await expect(done(page)).toBeDisabled();
   });
 
@@ -247,7 +247,7 @@ test("Done on step 6 downloads a Markdown summary of every step", async ({ page 
 
   expect(text).toContain("# Workshop summary");
   expect(text).toContain("## Step 1: Discovering Problems\n\n- Queue at the desk");
-  expect(text).toContain("How we might **cut the queue** for **students** to **borrow in one minute**.");
+  expect(text).toContain("How might we **cut the queue** for **students** to **borrow in one minute**.");
   expect(text).toContain("- **What is this?** A scanner by the door");
   expect(text).toContain("- **How does it solve the problem?** _No answer._");
   expect(text).toContain("- **High:** Add self-checkout");

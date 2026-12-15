@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("shows the 3 boxes, all blank, and Done disabled", async ({ page }) => {
-  await expect(page.getByText("How we might", { exact: true })).toBeVisible();
+  await expect(page.getByText("How might we", { exact: true })).toBeVisible();
   await expect(page.getByText("for", { exact: true })).toBeVisible();
   await expect(page.getByText("to", { exact: true })).toBeVisible();
   await expect(action(page)).toHaveValue("");

@@ -18,7 +18,7 @@ export const problemStatement = createLocalStore<ProblemStatementFields>("proces
 const EMPTY: ProblemStatementFields = { action: "", audience: "", goal: "" };
 
 const BOXES = [
-  { key: "action" as const, title: "How we might", subtitle: "Action", description: "What we'd actually do or make." },
+  { key: "action" as const, title: "How might we", subtitle: "Action", description: "What we'd actually do or make." },
   { key: "audience" as const, title: "for", subtitle: "Audience", description: "Who this is for, specifically." },
   { key: "goal" as const, title: "to", subtitle: "Goal", description: "What changes if this works." },
 ];

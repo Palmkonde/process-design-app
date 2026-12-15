@@ -12,7 +12,7 @@ const TOUR_KEY = "step-4";
 const MISSION_HIGHLIGHT: TourHighlight = {
   target: '[data-tour="mission"]',
   title: "Your mission",
-  content: "Here is your mission do you understand???",
+  content: "Pick an idea and talk it through with your team, one question at a time. Writing the answers down is optional.",
 };
 const DONE_HIGHLIGHT: TourHighlight = {
   target: '[data-tour="done-button"]',
