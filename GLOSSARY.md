@@ -53,7 +53,7 @@ A short sentence under a **Process Step**'s title saying what the step is for an
 _Avoid_: Instructions, goal, description
 
 **Hint**:
-A short question on a **Process Step**'s page, picked at random each time the visitor opens it, that helps them think of an **Answer**, such as "What should the idea solve?". The visitor does not type into it.
+A short question on a **Process Step**'s page, picked at random each time the visitor opens it, that helps them think of an **Answer**, such as "What should the idea solve?". The visitor does not type into it. On step 3 they can click it to get another one, as many times as they want, never the same one twice in a row.
 _Avoid_: Prompt, tip, placeholder
 
 **Detail Question**:
