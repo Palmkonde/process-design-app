@@ -1,10 +1,21 @@
 import { useMemo, useSyncExternalStore } from "react";
 
+// Every store this page has created, so a reset reaches them all and tells
+// the mounted ones to re-read. Nobody keeps a list of keys by hand.
+const created = new Map<string, () => void>();
+
+// Every key a store has saved in this browser, kept in localStorage itself so
+// a page that never imported a store (the Landing Page) still finds it.
+const INDEX_KEY = "local-store:keys";
+const savedKeys = (): string[] => JSON.parse(localStorage.getItem(INDEX_KEY) ?? "[]");
+
 // A list kept in localStorage (ADR-0002). localStorage is browser-only: the
 // server renders an empty list and the client swaps in the saved items after
 // hydration.
 export function createLocalStore<T>(key: string) {
   const listeners = new Set<() => void>();
+  const notify = () => listeners.forEach((listener) => listener());
+  created.set(key, notify);
 
   const subscribe = (listener: () => void) => {
     listeners.add(listener);
@@ -15,7 +26,9 @@ export function createLocalStore<T>(key: string) {
 
   function save(items: T[]) {
     localStorage.setItem(key, JSON.stringify(items));
-    listeners.forEach((listener) => listener());
+    const keys = savedKeys();
+    if (!keys.includes(key)) localStorage.setItem(INDEX_KEY, JSON.stringify([...keys, key]));
+    notify();
   }
 
   function useStored(): T[] {
@@ -23,5 +36,15 @@ export function createLocalStore<T>(key: string) {
     return useMemo(() => JSON.parse(snapshot), [snapshot]);
   }
 
-  return { save, useStored };
+  return { key, save, useStored };
+}
+
+// The key of every store with anything saved in this browser, or created on this page.
+export const storeKeys = () => [...new Set([...created.keys(), ...savedKeys()])];
+
+// Empties every store. Mounted ones show empty at once, with no reload.
+export function clearAllStores() {
+  for (const key of storeKeys()) localStorage.removeItem(key);
+  localStorage.removeItem(INDEX_KEY);
+  created.forEach((notify) => notify());
 }

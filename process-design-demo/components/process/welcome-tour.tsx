@@ -11,6 +11,14 @@ import { cn } from "@/lib/utils";
 export type TourHighlight = { target: string; title: string; content: string; placement?: Step["placement"] };
 
 const seenKey = (tourKey: string) => `welcome-tour:${tourKey}:seen`;
+
+// Forgets every tour's "seen" flag, so each page's tour runs again.
+export function clearSeenTours() {
+  for (const key of Object.keys(localStorage)) {
+    if (key === seenKey(key.split(":")[1])) localStorage.removeItem(key);
+  }
+}
+
 const replayEventName = (tourKey: string) => `welcome-tour:${tourKey}:replay`;
 
 // localStorage is browser-only (ADR-0002): never auto-run during SSR or the

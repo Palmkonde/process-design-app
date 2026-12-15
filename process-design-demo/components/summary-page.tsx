@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NewWorkshopButton } from "@/components/new-workshop";
 import { downloadSummaryFile, useSummaryData } from "@/components/summary-data";
 import { buildSummaryMarkdown } from "@/lib/summary-markdown";
 
@@ -51,12 +52,15 @@ export function SummaryPage() {
           Nice work, team. Here is everything you decided, step by step. Use the bar above to go
           back to any step.
         </p>
-        <Button
-          onClick={() => downloadSummaryFile(data)}
-          className="h-10 rounded-xl border-2 border-outline px-5 font-bold shadow-hard-sm"
-        >
-          <Download /> Download Summary File
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            onClick={() => downloadSummaryFile(data)}
+            className="h-10 rounded-xl border-2 border-outline px-5 font-bold shadow-hard-sm"
+          >
+            <Download /> Download Summary File
+          </Button>
+          <NewWorkshopButton className="h-10 rounded-xl border-2 border-outline px-5 font-bold" />
+        </div>
       </header>
 
       <article data-testid="summary" className="flex flex-col gap-3 rounded-2xl border-2 border-outline bg-card p-6">

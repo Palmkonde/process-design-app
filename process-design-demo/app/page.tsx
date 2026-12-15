@@ -1,6 +1,6 @@
 import { FileText } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { WorkshopStart } from "@/components/new-workshop";
 import { buttonVariants } from "@/components/ui/button";
 import { PRODUCT_NAME } from "@/lib/product";
 import { PROCESS_STEPS, type ProcessStepShape } from "@/lib/process-steps";
@@ -65,9 +65,7 @@ export default function Home() {
             Go from a fuzzy problem to a first sprint where everyone knows their work. Seven
             short steps on one shared screen, no facilitator needed.
           </p>
-          <Link href="/process" className={start}>
-            Start
-          </Link>
+          <WorkshopStart className={start} />
         </div>
       </section>
 
