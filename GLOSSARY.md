@@ -5,7 +5,7 @@ A tool to help people plan their sprint: they lay out the plan on a board and dr
 ## Language
 
 **Sticky Note**:
-A movable note holding a short text that a visitor writes, drags and deletes. On the **Sprint Board** it stands for one unit of work. On a **Process Step**'s page it stands for an idea or a problem, depending on the step, and the ones the visitor keeps are carried on to the next step.
+A movable note holding a short text that a visitor writes, drags and deletes. On the **Sprint Board** it stands for one unit of work. On a **Process Step**'s page it stands for an idea or a problem, depending on the step, and the ones the visitor keeps are carried on to the next step. A **Ghost Note** that has been written on also becomes one, holding an answer to a **Detail Question**.
 _Avoid_: Card, task, story, ticket, idea
 
 **Ice Breaking**:
@@ -37,7 +37,7 @@ A row of seven numbered **Process Steps** (0 through 6) that a visitor moves thr
 _Avoid_: Stepper, wizard, progress bar, timeline
 
 **Process Step**:
-One numbered stop on the **Process Step Bar**, with its own page and its own shape shown as its icon on the **Process Step Bar**. The visitor gives an **Answer** there. A step is done, current or locked. It is done when the visitor says so; for a step whose page collects an **Answer**, they can only say so once it has one. A step with no **Answer**, such as step 0, can be marked done at any time. What a step's shape means, beyond being its icon, is not decided yet.
+One numbered stop on the **Process Step Bar**, with its own page and its own shape shown as its icon on the **Process Step Bar**. The visitor gives an **Answer** there. A step is done, current or locked. It is done when the visitor says so; for a step whose page collects an **Answer**, they can only say so once it has one. A step with no **Answer**, such as step 0, or whose answers are optional, such as step 4, can be marked done at any time. What a step's shape means, beyond being its icon, is not decided yet.
 _Avoid_: Stage, milestone, phase, column
 
 **Timer**:
@@ -51,6 +51,14 @@ _Avoid_: Response, input, submission
 **Hint**:
 A short question on a **Process Step**'s page, picked at random each time the visitor opens it, that helps them think of an **Answer**, such as "What should the idea solve?". The visitor does not type into it.
 _Avoid_: Prompt, tip, placeholder
+
+**Detail Question**:
+A fixed question the visitor answers about one **Sticky Note** carried in from step 3, such as "What is this?" or "How does it solve the problem?". Every carried-in **Sticky Note** gets the same list. Unlike a **Hint**, it is not random and the visitor does answer it, by writing on a **Ghost Note**. Answering is optional: the written notes are reminders for the team's discussion, and the visitor may leave any of them empty.
+_Avoid_: Form field, prompt, input
+
+**Ghost Note**:
+An empty, dashed note printed with one **Detail Question**, shown beside its **Sticky Note**. The visitor clicks it and writes straight on it, and it becomes a **Sticky Note** holding their answer. If they leave it empty it goes back to being a ghost.
+_Avoid_: Placeholder, input box, form field
 
 **Summary**:
 The page shown after a visitor finishes the last **Process Step**. It lists all their **Answers**, and the visitor can go from it back to any step. It is not a numbered step on the **Process Step Bar**.

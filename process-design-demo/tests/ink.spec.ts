@@ -84,8 +84,8 @@ test("ink is not carried to step 4", async ({ page }) => {
   await page.getByRole("heading", { name: "Give us some Ideas" }).click();
   await draw(page);
   await done(page).click();
-  await expect(page.getByRole("listitem").filter({ hasText: "only the idea" })).toBeVisible();
-  await expect(page.locator("ul.list-disc li")).toHaveCount(1);
+  await expect(page.getByTestId("idea-chip").filter({ hasText: "only the idea" })).toBeVisible();
+  await expect(page.getByTestId("idea-chip")).toHaveCount(1);
   // Step 3 stays mounted but hidden, so only count what is visible.
   await expect(page.locator("[data-testid=ink-stroke]:visible")).toHaveCount(0);
 });

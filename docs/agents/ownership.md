@@ -8,7 +8,7 @@ The **Process Step Bar**'s 7 **Process Steps** (0 through 6), already agreed on 
 | 1 | Discovering Problems | open_triangle (left) + close_triangle (right) | Eng |
 | 2 | Defining the Problem | square | Eng |
 | 3 | Ideate *(name not final)* | open_triangle | Palm |
-| 4 | Component Detail *(name not final)* | circle | Palm |
+| 4 | Detail the Ideas *(name not final)* | circle | Palm |
 | 5 | Prioritise *(name not final)* | square + close_triangle | Soda |
 | 6 | Assign Task | star | Soda |
 

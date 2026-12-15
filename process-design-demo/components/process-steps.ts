@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
-import { ComponentDetailStep } from "@/components/component-detail-step";
 import { DefiningTheProblemStep } from "@/components/defining-the-problem-step";
+import { DetailIdeasStep } from "@/components/detail-ideas-step";
 import { DiscoveringProblemsStep } from "@/components/discovering-problems-step";
 import { IceBreakingStep } from "@/components/ice-breaking-step";
 import { IdeasStep } from "@/components/ideas-step";
@@ -11,5 +11,5 @@ export const STEP_COMPONENTS: Partial<Record<number, ComponentType>> = {
   1: DiscoveringProblemsStep,
   2: DefiningTheProblemStep,
   3: IdeasStep,
-  4: ComponentDetailStep,
+  4: DetailIdeasStep,
 };
