@@ -5,7 +5,7 @@ A tool to help people plan their sprint: they lay out the plan on a board and dr
 ## Language
 
 **Sticky Note**:
-A movable note holding a short text that a visitor writes, drags and deletes. On the **Sprint Board** it stands for one unit of work. On a **Process Step**'s page it stands for an idea or a problem, depending on the step, and the ones the visitor keeps are carried on to the next step. A **Ghost Note** that has been written on also becomes one, holding an answer to a **Detail Question**.
+A movable note holding a short text that a visitor writes, drags and deletes. On the **Sprint Board** it stands for one unit of work. On a **Process Step**'s page it stands for an idea or a problem, depending on the step, and the ones the visitor keeps are carried on to the next step. A **Ghost Note** that has been written on also becomes one, holding an answer to a **Detail Question**. On steps 1 and 3 a press anywhere on a note drags it, and double-clicking it edits its text.
 _Avoid_: Card, task, story, ticket, idea
 
 **Ice Breaking**:
