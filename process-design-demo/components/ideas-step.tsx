@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { InkLayer } from "@/components/ink-layer";
 import { createLocalStore } from "@/lib/local-store";
 import { HINTS } from "@/lib/ideas-hints";
-import type { ProcessStepProps } from "@/components/process-steps";
+import { useProcessProgress } from "@/components/process/process-shell";
 
 // A Sticky Note on step 3's canvas. x and y are canvas coordinates, ready for
 // dragging; colour is a slot in NOTE_COLOURS, decoration only.
@@ -43,7 +43,8 @@ function spotFor(canvas: HTMLElement, notes: IdeaNote[]) {
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
-export function IdeasStep({ onDone }: ProcessStepProps) {
+export function IdeasStep() {
+  const { finishStep } = useProcessProgress();
   const notes = ideaNotes.useStored();
   // Pointer and note position at the start of a drag, like Meme Stickers.
   const canvas = useRef<HTMLDivElement>(null);
@@ -130,7 +131,7 @@ export function IdeasStep({ onDone }: ProcessStepProps) {
           </div>
         ))}
       </div>
-      <Button onClick={onDone} disabled={!notes.some((n) => n.text.trim())}>
+      <Button onClick={finishStep} disabled={!notes.some((n) => n.text.trim())}>
         Done
       </Button>
     </div>
