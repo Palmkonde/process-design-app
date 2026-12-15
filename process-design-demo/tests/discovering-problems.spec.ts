@@ -6,8 +6,10 @@ const add = (page: Page) => page.getByRole("button", { name: "Add Sticky Note" }
 const notes = (page: Page) => page.getByRole("textbox", { name: "Sticky Note" });
 const heading = (page: Page) => page.getByRole("heading", { name: "The thing I feel ..., in my daily life." });
 
-// Open step 1 directly.
+// Open step 1 directly, with its Welcome Tour already marked seen: these
+// tests are about the board, not the tour (see welcome-tour.spec.ts).
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("welcome-tour:step-1:seen", "1"));
   await page.goto("/process/1");
 });
 

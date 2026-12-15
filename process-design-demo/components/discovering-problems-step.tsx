@@ -5,6 +5,32 @@ import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createLocalStore } from "@/lib/local-store";
 import { useProcessProgress } from "@/components/process/process-shell";
+import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
+
+const TOUR_KEY = "step-1";
+const TOUR_HIGHLIGHTS: TourHighlight[] = [
+  {
+    target: '[data-tour="process-step-bar"]',
+    title: "The Process Step Bar",
+    content:
+      "This shows every step. A step you've already reached is clickable; done ones get a check, locked ones you can't open yet.",
+  },
+  {
+    target: '[data-tour="step-prompt"]',
+    title: "What you're doing here",
+    content: "Write down anything that's been bothering you lately — we'll sort it out together.",
+  },
+  {
+    target: '[data-tour="quadrants"]',
+    title: "Four buckets",
+    content: "Drag a note into whichever quadrant fits best: Bottleneck, Annoyance, Discomfort or Complication.",
+  },
+  {
+    target: '[data-tour="done-button"]',
+    title: "When you're done",
+    content: "Click Done once you've added at least one note, to move on to the next step.",
+  },
+];
 
 // A Sticky Note on step 1's board. x and y are canvas coordinates, ready for
 // dragging; colour is a slot in NOTE_COLOURS, decoration only. A note's
@@ -76,9 +102,18 @@ export function DiscoveringProblemsStep() {
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <h2 className="font-heading text-2xl font-bold">The thing I feel ..., in my daily life.</h2>
+      <WelcomeTour tourKey={TOUR_KEY} highlights={TOUR_HIGHLIGHTS} />
+      <div className="flex items-center gap-2">
+        <h2 data-tour="step-prompt" className="font-heading text-2xl font-bold">
+          The thing I feel ..., in my daily life.
+        </h2>
+        <ReplayTourButton tourKey={TOUR_KEY} />
+      </div>
       <div ref={canvas} className="relative min-h-[28rem] w-full rounded-2xl border-2 border-dashed border-outline bg-white/50">
-        <div className="pointer-events-none absolute inset-0 grid grid-cols-2 grid-rows-2 divide-x-2 divide-y-2 divide-dashed divide-outline/30">
+        <div
+          data-tour="quadrants"
+          className="pointer-events-none absolute inset-0 grid grid-cols-2 grid-rows-2 divide-x-2 divide-y-2 divide-dashed divide-outline/30"
+        >
           {QUADRANTS.map((q) => (
             <div key={q.name} className="p-3">
               <p className="font-heading text-sm font-bold">{q.name}</p>
@@ -137,7 +172,7 @@ export function DiscoveringProblemsStep() {
           </div>
         ))}
       </div>
-      <Button onClick={finishStep} disabled={!notes.some((n) => n.text.trim())}>
+      <Button data-tour="done-button" onClick={finishStep} disabled={!notes.some((n) => n.text.trim())}>
         Done
       </Button>
     </div>
