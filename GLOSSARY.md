@@ -5,8 +5,16 @@ A tool to help people plan their sprint: they lay out the plan on a board and dr
 ## Language
 
 **Sticky Note**:
-A movable note holding a short text that a visitor writes, drags and deletes. On the **Sprint Board** it stands for one unit of work. On a **Process Step**'s page it stands for an idea, and the ones the visitor keeps are carried on to the next step.
+A movable note holding a short text that a visitor writes, drags and deletes. On the **Sprint Board** it stands for one unit of work. On a **Process Step**'s page it stands for an idea or a problem, depending on the step, and the ones the visitor keeps are carried on to the next step.
 _Avoid_: Card, task, story, ticket, idea
+
+**Discovering Problems**:
+Step 1 on the **Process Step Bar**: the visitor names problems from daily life as **Sticky Notes** on a board with 4 **Quadrants**. A static prompt, "The thing I feel ..., in my daily life.", sits above the board. Unlike step 3's canvas, this board has no drawing layer.
+_Avoid_: Problem discovery, pain points
+
+**Quadrant**:
+One of 4 labeled zones on the **Discovering Problems** board: Bottleneck, Annoyance, Discomfort and Complication. The visitor can drag a **Sticky Note** between Quadrants to change which one it's in; nothing is stored about which Quadrant a note is in beyond its position.
+_Avoid_: Zone, bucket, category
 
 **Meme Sticker**:
 A team picture placed freely on screen that people drag anywhere and delete. It is decoration, not work: it belongs to no column.
