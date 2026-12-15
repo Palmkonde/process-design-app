@@ -17,7 +17,7 @@ A guided walkthrough of the **Sprint Board** shown to a new visitor: the rest of
 _Avoid_: Onboarding, tutorial, intro, walkthrough
 
 **Process Step Bar**:
-A row of six numbered **Process Steps** that a visitor moves through in order. They can go back to a step they have already reached or on to the next one, but not skip ahead.
+A row of six numbered **Process Steps** that a visitor moves through in order. They can go back to a step they have already reached, and reach the next step by clicking Done on the current one, but cannot skip ahead.
 _Avoid_: Stepper, wizard, progress bar, timeline
 
 **Process Step**:
