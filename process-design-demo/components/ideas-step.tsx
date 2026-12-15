@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { InkLayer } from "@/components/ink-layer";
 import { createLocalStore } from "@/lib/local-store";
+import { detailAnswers } from "@/lib/detail-answers";
 import { HINTS } from "@/lib/ideas-hints";
 import { useProcessProgress } from "@/components/process/process-shell";
 
@@ -46,6 +47,7 @@ const day = (iso: string) =>
 export function IdeasStep() {
   const { finishStep } = useProcessProgress();
   const notes = ideaNotes.useStored();
+  const answers = detailAnswers.useStored();
   // Pointer and note position at the start of a drag, like Meme Stickers.
   const canvas = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; px: number; py: number; x: number; y: number } | null>(null);
@@ -72,7 +74,11 @@ export function IdeasStep() {
 
   const edit = (id: string, text: string) =>
     ideaNotes.save(notes.map((n) => (n.id === id ? { ...n, text } : n)));
-  const remove = (id: string) => ideaNotes.save(notes.filter((n) => n.id !== id));
+  // Deleting an idea also deletes its step 4 notes, so later steps never read orphans.
+  const remove = (id: string) => {
+    ideaNotes.save(notes.filter((n) => n.id !== id));
+    detailAnswers.save(answers.filter((a) => a.ideaId !== id));
+  };
 
   return (
     <div className="flex flex-col items-start gap-4">

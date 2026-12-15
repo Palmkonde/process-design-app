@@ -4,19 +4,12 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { DoneButton } from "@/components/process/done-button";
 import { ideaNotes } from "@/components/ideas-step";
-import { createLocalStore } from "@/lib/local-store";
+import { detailAnswers } from "@/lib/detail-answers";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 
 // The same two Detail Questions for every idea.
 const DETAIL_QUESTIONS = ["What is this?", "How does it solve the problem?"];
 const ANSWER_COLOURS = ["bg-note-2 rotate-1", "bg-note-3 -rotate-1"];
-
-// A written Ghost Note: its idea (by id), its Detail Question (by position) and the text.
-export type DetailAnswer = { ideaId: string; question: number; text: string };
-
-// Step 4's Answer: later steps read the written notes with `detailAnswers.useStored()`.
-// Kept apart from step 3's notes and the Sprint Board's (ADR-0002).
-export const detailAnswers = createLocalStore<DetailAnswer>("process-step-4:answers");
 
 // Step 4 (Spotlight layout): one step 3 Sticky Note big, a chip per idea to switch, a Ghost Note per question.
 export function DetailIdeasStep() {

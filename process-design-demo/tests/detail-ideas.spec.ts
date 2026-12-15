@@ -140,3 +140,84 @@ test("Ghost Notes work with the keyboard", async ({ page }) => {
   await page.keyboard.type("a tree");
   await expect(answer(page, WHAT)).toHaveValue("a tree");
 });
+
+const stored = (page: Page, key: string) =>
+  page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "[]"), key);
+const step3Notes = (page: Page) => page.getByRole("textbox", { name: "Sticky Note" });
+
+// Write on the first idea's Ghost Note, then go back to step 3 through the Process Step Bar.
+async function writeThenBackToStep3(page: Page, ...ideas: string[]) {
+  await reachStep4(page, ...ideas);
+  await ghosts(page).first().click();
+  await page.keyboard.type("a tree");
+  await title(page).click();
+  await step(page, 3).click();
+  await expect(step3Notes(page)).toHaveCount(ideas.length);
+}
+
+test("editing an idea in step 3 keeps its step 4 notes", async ({ page }) => {
+  await writeThenBackToStep3(page, "plant trees");
+  await step3Notes(page).click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" everywhere");
+  await step(page, 4).click();
+  await expect(page.getByTestId("big-note")).toHaveText("plant trees everywhere");
+  await expect(answer(page, WHAT)).toHaveValue("a tree");
+  await expect(chips(page)).toHaveText([/plant trees everywhere.*1\/2/]);
+});
+
+test("deleting an idea in step 3 removes its chip and its saved step 4 notes, after a reload too", async ({ page }) => {
+  await writeThenBackToStep3(page, "plant trees", "fix the bus");
+  await page.getByRole("button", { name: "Delete Sticky Note" }).first().click();
+  await expect(step3Notes(page)).toHaveCount(1);
+  // Gone from the saved data while step 4 is not open.
+  expect(await stored(page, "process-step-4:answers")).toEqual([]);
+  await step(page, 4).click();
+  await expect(chips(page)).toHaveText([/fix the bus.*0\/2/]);
+  await expect(answer(page, WHAT)).toHaveCount(0);
+  await page.reload();
+  await expect(chips(page)).toHaveText([/fix the bus.*0\/2/]);
+  await expect(page.getByTestId("big-note")).toHaveText("fix the bus");
+  expect(await stored(page, "process-step-4:answers")).toEqual([]);
+});
+
+test("deleting an idea keeps the notes of the other ideas", async ({ page }) => {
+  await reachStep4(page, "plant trees", "fix the bus");
+  await chips(page).last().click();
+  await ghosts(page).first().click();
+  await page.keyboard.type("a bus");
+  await title(page).click();
+  await step(page, 3).click();
+  await page.getByRole("button", { name: "Delete Sticky Note" }).first().click();
+  await step(page, 4).click();
+  await expect(chips(page)).toHaveText([/fix the bus.*1\/2/]);
+  await expect(answer(page, WHAT)).toHaveValue("a bus");
+});
+
+test("an idea added in step 3 after visiting step 4 shows up with two Ghost Notes", async ({ page }) => {
+  await writeThenBackToStep3(page, "plant trees");
+  await add(page).click();
+  await page.keyboard.type("fix the bus");
+  await page.getByRole("heading", { name: "Give us some Ideas" }).click();
+  await step(page, 4).click();
+  await expect(chips(page)).toHaveText([/plant trees.*1\/2/, /fix the bus.*0\/2/]);
+  await chips(page).last().click();
+  await expect(page.getByTestId("big-note")).toHaveText("fix the bus");
+  await expect(ghosts(page)).toHaveText([/What is this\?/, /How does it solve the problem\?/]);
+});
+
+test("an idea with no written notes is still on step 4 and still carried on to step 5", async ({ page }) => {
+  await reachStep4(page, "plant trees", "fix the bus");
+  await ghosts(page).first().click();
+  await page.keyboard.type("a tree");
+  await title(page).click();
+  await done(page).click();
+  await expect(page).toHaveURL(/\/process\/5$/);
+  await step(page, 4).click();
+  await expect(chips(page)).toHaveText([/plant trees.*1\/2/, /fix the bus.*0\/2/]);
+  // Step 5 reads step 3's saved notes: none was dropped.
+  expect((await stored(page, "process-step-3:sticky-notes")).map((n: { text: string }) => n.text)).toEqual([
+    "plant trees",
+    "fix the bus",
+  ]);
+});
