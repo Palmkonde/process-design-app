@@ -1,5 +1,5 @@
-import { ProcessFlow } from "@/components/process-flow";
+import { redirect } from "next/navigation";
 
-export default function ProcessPage() {
-  return <ProcessFlow />;
+export default function ProcessIndexPage() {
+  redirect("/process/0");
 }
