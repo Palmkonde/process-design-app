@@ -251,3 +251,50 @@ test("new notes land inside the canvas, past eight notes and after a deletion, n
   await expect(page.getByTestId("sticky-note")).toHaveCount(12);
   expect(new Set(await starts()).size).toBe(12);
 });
+
+const statement = (page: Page) => page.getByTestId("problem-statement");
+
+async function seedStatement(page: Page, fields: { action: string; audience: string; goal: string }) {
+  await page.evaluate((f) => {
+    localStorage.setItem("process-step-2:problem-statement", JSON.stringify([f]));
+    localStorage.setItem("welcome-tour:step-2:seen", "1");
+  }, fields);
+  await page.reload();
+}
+
+test("shows step 2's Problem Statement as one read-only sentence", async ({ page }) => {
+  await seedStatement(page, { action: "cut the queue", audience: "students", goal: "borrow in one minute" });
+  await expect(statement(page)).toHaveText("How might we cut the queue for students to borrow in one minute?");
+  await expect(statement(page).getByRole("textbox")).toHaveCount(0);
+});
+
+test("a blank part is left out with its linking word", async ({ page }) => {
+  await seedStatement(page, { action: "cut the queue", audience: " ", goal: "borrow in one minute" });
+  await expect(statement(page)).toHaveText("How might we cut the queue to borrow in one minute?");
+});
+
+test("with all of step 2 blank, no statement is shown", async ({ page }) => {
+  await seedStatement(page, { action: "", audience: " ", goal: "" });
+  await expect(page.getByRole("heading", { name: "Give us some Ideas" })).toBeVisible();
+  await expect(statement(page)).toHaveCount(0);
+  await expect(page.getByText("How might we")).toHaveCount(0);
+});
+
+test("changing step 2 updates the statement on step 3", async ({ page }) => {
+  await seedStatement(page, { action: "cut the queue", audience: "", goal: "" });
+  await step(page, 2).click();
+  await page.getByRole("textbox", { name: "Goal" }).fill("save time");
+  await step(page, 3).click();
+  await expect(statement(page)).toHaveText("How might we cut the queue to save time?");
+});
+
+test("at phone width the statement and the Hint are both visible, and the Hint still changes", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await seedStatement(page, { action: "cut the queue", audience: "students", goal: "borrow in one minute" });
+  await expect(statement(page)).toBeInViewport();
+  const hint = page.getByTestId("hint");
+  await expect(hint).toBeInViewport();
+  const first = await hint.innerText();
+  await hint.click();
+  await expect(hint).not.toHaveText(first);
+});

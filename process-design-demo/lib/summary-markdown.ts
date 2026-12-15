@@ -1,4 +1,5 @@
 import { PROCESS_STEPS } from "@/lib/process-steps";
+import { howMightWe } from "@/lib/problem-statement";
 
 // The Summary File: every step's Answer as one Markdown file, built when the
 // visitor presses Done on the last step. Pure, so it is easy to test.
@@ -55,13 +56,8 @@ export function buildSummaryMarkdown(data: SummaryData): string {
 
   // Step 2
   out.push(heading(2), "");
-  const s = data.statement;
-  if (s && (s.action.trim() || s.audience.trim() || s.goal.trim())) {
-    const part = (value: string) => (value.trim() ? `**${inline(value)}**` : "___");
-    out.push(`How might we ${part(s.action)} for ${part(s.audience)} to ${part(s.goal)}.`);
-  } else {
-    out.push(NONE);
-  }
+  const sentence = data.statement ? howMightWe(data.statement, (value) => `**${inline(value)}**`) : "";
+  out.push(sentence ? `${sentence}.` : NONE);
   out.push("");
 
   // Step 3

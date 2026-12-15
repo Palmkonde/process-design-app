@@ -8,6 +8,8 @@ import { InkLayer } from "@/components/ink-layer";
 import { createLocalStore } from "@/lib/local-store";
 import { detailAnswers } from "@/lib/detail-answers";
 import { HINTS, otherHint } from "@/lib/ideas-hints";
+import { howMightWe } from "@/lib/problem-statement";
+import { problemStatement } from "@/components/defining-the-problem-step";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
@@ -19,6 +21,11 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
     placement: "center",
     title: "This is your canvas",
     content: "Your ideas go here. Write as many as you like, there are no wrong ones.",
+  },
+  {
+    target: '[data-tour="problem-statement"]',
+    title: "Your question",
+    content: "This is your How might we question from step 2. Come up with ideas that answer it.",
   },
   {
     target: '[data-tour="hint"]',
@@ -86,6 +93,12 @@ export function IdeasStep() {
   const { finishStep } = useProcessProgress();
   const notes = ideaNotes.useStored();
   const answers = detailAnswers.useStored();
+  const [fields] = problemStatement.useStored();
+  const statement = fields ? howMightWe(fields) : "";
+  // The "Your question" stop only when there is a statement to point at.
+  const highlights = statement
+    ? TOUR_HIGHLIGHTS
+    : TOUR_HIGHLIGHTS.filter((h) => h.target !== '[data-tour="problem-statement"]');
   // Pointer and note position at the start of a drag, like Meme Stickers.
   const canvas = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; px: number; py: number; x: number; y: number } | null>(null);
@@ -125,11 +138,20 @@ export function IdeasStep() {
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <WelcomeTour tourKey={TOUR_KEY} highlights={TOUR_HIGHLIGHTS} />
+      <WelcomeTour tourKey={TOUR_KEY} highlights={highlights} />
       <div className="flex items-center gap-2">
         <h2 className="font-heading text-2xl font-bold">Give us some Ideas</h2>
         <ReplayTourButton tourKey={TOUR_KEY} />
       </div>
+      {statement && (
+        <p
+          data-testid="problem-statement"
+          data-tour="problem-statement"
+          className="max-w-full rounded-xl border-2 border-outline bg-note-1 px-3 py-2 font-heading text-lg font-bold shadow-hard-sm"
+        >
+          {statement}?
+        </p>
+      )}
       <button
         type="button"
         data-testid="hint"

@@ -48,6 +48,25 @@ test("step 3's tour covers the canvas, Hint, writing, dragging, ink and Done", a
   ]);
 });
 
+test("with a Problem Statement from step 2, step 3's tour also points at it", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "process-step-2:problem-statement",
+      JSON.stringify([{ action: "cut the queue", audience: "", goal: "" }]),
+    ),
+  );
+  await page.goto("/process/3");
+  expect(await walk(page)).toEqual([
+    "This is your canvas",
+    "Your question",
+    "Need a spark?",
+    "Write an idea",
+    "Move it around",
+    "Draw on it",
+    "Ready to move on?",
+  ]);
+});
+
 test("a first visit to step 4 starts its own tour even though step 3's was skipped", async ({ page }) => {
   await markSeen(page, 3);
   await seedIdea(page);
