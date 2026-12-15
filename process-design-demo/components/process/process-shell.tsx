@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ProcessStepBar } from "@/components/process-step-bar";
 import { PROCESS_STEPS } from "@/lib/process-steps";
@@ -12,6 +12,11 @@ function stepIndexFromPathname(pathname: string): number {
   const index = match ? Number(match[1]) : 0;
   return index >= 0 && index < PROCESS_STEPS.length ? index : 0;
 }
+
+const ProcessProgressContext = createContext<{ finishStep: () => void }>({ finishStep: () => {} });
+
+/** Server pages cannot pass functions to client components, so steps finish through this. */
+export const useProcessProgress = () => useContext(ProcessProgressContext);
 
 // "reached" lives in memory only for this skeleton: it resets on a full
 // reload. Whether progress should persist is not decided yet.
@@ -27,6 +32,13 @@ export function ProcessShell({ children }: { children: ReactNode }) {
     setReached((prev) => Math.max(prev, current));
   }
 
+  // Done is the visitor's say-so: open the next step and let the bar unlock it.
+  function finishStep() {
+    if (current >= PROCESS_STEPS.length - 1) return;
+    setReached((prev) => Math.max(prev, current + 1));
+    router.push(`/process/${current + 1}`);
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-6">
       <ProcessStepBar
@@ -35,7 +47,7 @@ export function ProcessShell({ children }: { children: ReactNode }) {
         reached={reached}
         onSelect={(index) => router.push(`/process/${index}`)}
       />
-      {children}
+      <ProcessProgressContext value={{ finishStep }}>{children}</ProcessProgressContext>
     </div>
   );
 }

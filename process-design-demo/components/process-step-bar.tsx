@@ -43,7 +43,7 @@ export function ProcessStepBar({ steps, current, reached, onSelect }: ProcessSte
             >
               <span className="flex items-center gap-1 text-lg font-bold">
                 {state === "done" ? <Check className="size-4" /> : state === "locked" ? <Lock className="size-4" /> : null}
-                {i + 1}
+                {i}
               </span>
               <span className="text-xs font-medium">{label}</span>
             </button>
