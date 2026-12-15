@@ -4,7 +4,7 @@ import { DoneButton } from "@/components/process/done-button";
 
 export function IceBreakingStep() {
   return (
-    <div className="flex flex-col items-center gap-4 text-center">
+    <div className="flex flex-col items-center gap-4">
       <h2 className="font-heading text-2xl font-bold">Ice Breaking</h2>
       <ul data-testid="ice-breaking-steps" className="max-w-prose list-inside list-disc text-sm font-medium">
         <li>Pass around the printed photos on the table.</li>
