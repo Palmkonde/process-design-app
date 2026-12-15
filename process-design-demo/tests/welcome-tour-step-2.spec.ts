@@ -12,16 +12,19 @@ async function markSeen(page: Page, tourKey: string) {
   await page.addInitScript((key) => localStorage.setItem(`welcome-tour:${key}:seen`, "1"), tourKey);
 }
 
-test("a first-time visitor to step 2 gets the tour, dimmed, starting on the Action box", async ({
+test("a first-time visitor to step 2 gets the tour, dimmed, starting on the Chosen Problem", async ({
   page,
 }) => {
   await page.goto("/process/2");
   await expect(overlay(page)).toBeVisible();
-  await expect(card(page)).toContainText("Action");
+  await expect(card(page)).toContainText("Your problem");
 });
 
-test("Next moves through all 3 boxes and then Done", async ({ page }) => {
+test("Next moves through the problem, all 3 boxes and then Done", async ({ page }) => {
   await page.goto("/process/2");
+  await expect(card(page)).toContainText("Your problem");
+
+  await next(page).click();
   await expect(card(page)).toContainText("Action");
 
   await next(page).click();
@@ -45,9 +48,7 @@ test("Skip tour stops it and a reload does not restart it", async ({ page }) => 
 
 test("finishing the tour stops it and a reload does not restart it", async ({ page }) => {
   await page.goto("/process/2");
-  await next(page).click();
-  await next(page).click();
-  await next(page).click();
+  for (let i = 0; i < 4; i++) await next(page).click();
   await tourDone(page).click();
   await expect(overlay(page)).toBeHidden();
 
@@ -62,7 +63,7 @@ test("once seen, the ? button replays it from the first highlight", async ({ pag
 
   await replay(page).click();
   await expect(overlay(page)).toBeVisible();
-  await expect(card(page)).toContainText("Action");
+  await expect(card(page)).toContainText("Your problem");
 });
 
 test("having seen step 1's tour does not suppress step 2's, and the reverse", async ({ page }) => {
@@ -81,9 +82,7 @@ test("a typed problem statement is identical before and after the tour", async (
   await action(page).fill("make onboarding faster");
 
   await replay(page).click();
-  await next(page).click();
-  await next(page).click();
-  await next(page).click();
+  for (let i = 0; i < 4; i++) await next(page).click();
   await tourDone(page).click();
 
   await expect(action(page)).toHaveValue("make onboarding faster");

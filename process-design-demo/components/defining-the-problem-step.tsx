@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useChosenProblem } from "@/components/discovering-problems-step";
 import { createLocalStore } from "@/lib/local-store";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
@@ -26,6 +28,11 @@ const BOXES = [
 const TOUR_KEY = "step-2";
 const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
+    target: '[data-tour="chosen-problem"]',
+    title: "Your problem",
+    content: "This is the problem your team picked in step 1. Write your 3 boxes about it.",
+  },
+  {
     target: '[data-tour="box-action"]',
     title: "Action",
     content: "What we'd actually do or make. It's fine to leave this blank.",
@@ -49,6 +56,7 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
 
 export function DefiningTheProblemStep() {
   const { finishStep } = useProcessProgress();
+  const chosen = useChosenProblem();
   const saved = problemStatement.useStored();
   const fields = saved[0] ?? EMPTY;
 
@@ -63,6 +71,24 @@ export function DefiningTheProblemStep() {
       <div className="flex items-center gap-2">
         <h2 className="font-heading text-2xl font-bold">Defining the Problem</h2>
         <ReplayTourButton tourKey={TOUR_KEY} />
+      </div>
+
+      <div
+        data-testid="chosen-problem"
+        data-tour="chosen-problem"
+        className="rounded-2xl border-2 border-outline bg-note-1 p-4 shadow-hard-sm"
+      >
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Your problem</p>
+        {chosen ? (
+          <p className="font-heading text-lg font-bold whitespace-pre-line">{chosen.text.trim()}</p>
+        ) : (
+          <p className="text-sm font-medium">
+            Pick a problem in step 1 to see it here.{" "}
+            <Link href="/process/1" className="font-bold underline">
+              Go to step 1
+            </Link>
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-4 sm:flex-row">

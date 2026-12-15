@@ -39,6 +39,48 @@ test("fields survive a reload and leaving and returning to step 2", async ({ pag
   await expect(action(page)).toHaveValue("keep me");
 });
 
+const chosen = (page: Page) => page.getByTestId("chosen-problem");
+const problem = (id: string, text: string, x: number) => ({ id, text, x, y: 16, colour: 0, createdAt: "2026-01-01" });
+
+// Step 1's Answer with "too many forms" picked, then step 2 opened again.
+async function seedPick(page: Page) {
+  await page.evaluate(
+    (notes) => {
+      localStorage.setItem("process-step-1:sticky-notes", JSON.stringify(notes));
+      localStorage.setItem("process-step-1:chosen-problem", JSON.stringify(["b"]));
+      localStorage.setItem("welcome-tour:step-1:seen", "1");
+    },
+    [problem("a", "long queues", 16), problem("b", "too many forms", 220)],
+  );
+  await page.reload();
+}
+
+test("shows the Chosen Problem from step 1, read-only, above the boxes", async ({ page }) => {
+  await seedPick(page);
+  await expect(chosen(page)).toContainText("too many forms");
+  await expect(chosen(page)).not.toContainText("long queues");
+  await expect(chosen(page).getByRole("textbox")).toHaveCount(0);
+  const panel = (await chosen(page).boundingBox())!;
+  const box = (await action(page).boundingBox())!;
+  expect(panel.y).toBeLessThan(box.y);
+});
+
+test("picking another note on step 1 changes what step 2 shows", async ({ page }) => {
+  await seedPick(page);
+  await step(page, 1).click();
+  await page.getByTestId("sticky-note").nth(0).click(); // step 1 opens in Picking
+  await step(page, 2).click();
+  await expect(chosen(page)).toContainText("long queues");
+});
+
+test("with no pick, step 2 says to pick one in step 1, links there, and still works", async ({ page }) => {
+  await expect(chosen(page)).toContainText("Pick a problem in step 1");
+  await action(page).fill("cut the queue");
+  await expect(done(page)).toBeEnabled();
+  await chosen(page).getByRole("link", { name: "Go to step 1" }).click();
+  await expect(page).toHaveURL(/\/process\/1$/);
+});
+
 test("Done marks step 2 done and opens step 3", async ({ page }) => {
   await goal(page).fill("ship it");
   await done(page).click();
