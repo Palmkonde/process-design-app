@@ -5,4 +5,4 @@ For the quick demo deployed on Vercel, **Sticky Notes** are saved in `localStora
 ## Consequences
 
 - Data is per browser. It is not shared between people and is lost if the browser storage is cleared.
-- Adding a backend later means replacing the storage functions in `components/sprint-board.tsx`, and the data model has to be settled first.
+- Adding a backend later means replacing `lib/local-store.ts`, which both **Sticky Notes** (`components/sprint-board.tsx`) and **Meme Stickers** (`components/meme-stickers.tsx`) use, and the data model has to be settled first.
