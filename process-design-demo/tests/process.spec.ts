@@ -49,7 +49,18 @@ test("Done on step 3 opens step 4, which shows the notes from step 3", async ({ 
 });
 
 test("Done on the last step stays on it", async ({ page }) => {
+  // Step 6's Done needs every note owned and given a Feeling, so start from a finished board.
   await page.goto("/process/6");
+  await page.evaluate(() => {
+    const set = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value));
+    set("process:step-4:answer", [{ id: "a", name: "Add self-checkout" }]);
+    set("process:step-5:answer", [{ id: "a", name: "Add self-checkout", column: "now-high" }]);
+    set("process:step-6:people", [{ id: "p", name: "Ana" }]);
+    set("process:step-6:answer", [
+      { id: "a", name: "Add self-checkout", column: "p", level: "high", feeling: "frog", feltIn: "p" },
+    ]);
+  });
+  await page.reload();
   await done(page).click();
   await expect(page).toHaveURL(/\/process\/6$/);
 });

@@ -8,8 +8,10 @@ import {
   KanbanHeader,
   KanbanProvider,
 } from "@/components/kibo-ui/kanban";
+import { useProcessProgress } from "@/components/process/process-shell";
 import { Button } from "@/components/ui/button";
 import { createLocalStore } from "@/lib/local-store";
+import { PROCESS_STEPS } from "@/lib/process-steps";
 import { cn } from "@/lib/utils";
 
 // Priority Grid: three rows (how important) x two columns (when).
@@ -76,6 +78,7 @@ export function usePriorityNotes(): PriorityNote[] {
 }
 
 export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
+  const { finishStep } = useProcessProgress();
   const notes = usePriorityNotes();
 
   const unsorted = notes.filter((n) => n.column === TRAY).length;
@@ -85,7 +88,7 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
     <section className="flex flex-col gap-5">
       <header>
         <p className="font-heading text-sm font-bold text-muted-foreground">Step 5</p>
-        <h2 className="font-heading text-3xl font-bold tracking-tight">Prioritise</h2>
+        <h2 className="font-heading text-3xl font-bold tracking-tight">{PROCESS_STEPS[5].name}</h2>
         <p className="text-sm text-muted-foreground">
           Drag each sticky note into a box. Rows say how important. Columns say when.
         </p>
@@ -173,7 +176,7 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
         <Button
           type="button"
           disabled={!canFinish}
-          onClick={onDone}
+          onClick={onDone ?? finishStep}
           className="h-10 rounded-xl border-2 border-outline px-6 font-bold shadow-hard-sm"
         >
           Done

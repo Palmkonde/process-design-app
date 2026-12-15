@@ -12,8 +12,10 @@ import {
   KanbanProvider,
 } from "@/components/kibo-ui/kanban";
 import { usePriorityNotes } from "@/components/steps/step-5-prioritise";
+import { useProcessProgress } from "@/components/process/process-shell";
 import { Button } from "@/components/ui/button";
 import { createLocalStore } from "@/lib/local-store";
+import { PROCESS_STEPS } from "@/lib/process-steps";
 import { MEMES, memeById } from "@/lib/memes";
 import { cn } from "@/lib/utils";
 
@@ -69,6 +71,7 @@ const noDrag = {
 };
 
 export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
+  const { finishStep } = useProcessProgress();
   const fromStep5 = usePriorityNotes();
   const people = peopleStore.useStored();
   const stored = store.useStored();
@@ -136,7 +139,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
     <section className="flex flex-col gap-5">
       <header>
         <p className="font-heading text-sm font-bold text-muted-foreground">Step 6</p>
-        <h2 className="font-heading text-3xl font-bold tracking-tight">Who does what</h2>
+        <h2 className="font-heading text-3xl font-bold tracking-tight">{PROCESS_STEPS[6].name}</h2>
         <p className="text-sm text-muted-foreground">
           Drag each note to the person who will do it. Then stick a meme on it to show how you
           feel about it.
@@ -294,7 +297,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
         <Button
           type="button"
           disabled={!canFinish}
-          onClick={onDone}
+          onClick={onDone ?? finishStep}
           className="h-10 rounded-xl border-2 border-outline px-6 font-bold shadow-hard-sm"
         >
           Done
