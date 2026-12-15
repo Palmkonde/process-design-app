@@ -10,9 +10,12 @@ const answer = (page: Page, question: string) => page.getByRole("textbox", { nam
 const WHAT = "What is this?";
 const HOW = "How does it solve the problem?";
 
-// Some tests go on to step 5, whose Welcome Tour would cover the page: mark it seen.
+// These tests are about the Ghost Notes, not the tours (see welcome-tour-steps-3-4.spec.ts).
+// Step 5 is marked seen too, since some tests go on to it.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("welcome-tour:step-5:seen", "1"));
+  await page.addInitScript(() => {
+    for (const n of [3, 4, 5]) localStorage.setItem(`welcome-tour:step-${n}:seen`, "1");
+  });
 });
 
 // Reach step 4 the way a visitor does: write ideas on step 3, then click Done.

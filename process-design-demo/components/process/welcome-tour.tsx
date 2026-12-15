@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { EVENTS, STATUS, useJoyride, type TooltipRenderProps } from "react-joyride";
+import { EVENTS, STATUS, useJoyride, type Step, type TooltipRenderProps } from "react-joyride";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 // One Welcome Tour per page, told apart by tourKey: its own "seen" flag and
 // its own replay event, so a page just supplies its highlights (ADR-0004).
-export type TourHighlight = { target: string; title: string; content: string };
+// placement is only for a target taller than a phone screen, where "auto" can push the message off-screen.
+export type TourHighlight = { target: string; title: string; content: string; placement?: Step["placement"] };
 
 const seenKey = (tourKey: string) => `welcome-tour:${tourKey}:seen`;
 const replayEventName = (tourKey: string) => `welcome-tour:${tourKey}:replay`;
@@ -92,7 +93,7 @@ export function WelcomeTour({ tourKey, highlights }: { tourKey: string; highligh
       target: h.target,
       title: h.title,
       content: h.content,
-      placement: "auto",
+      placement: h.placement ?? "auto",
       skipBeacon: true,
     })),
     run,

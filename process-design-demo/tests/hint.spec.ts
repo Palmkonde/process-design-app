@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 
 import { HINTS } from "../lib/ideas-hints";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("welcome-tour:step-3:seen", "1"));
+});
+
 test("step 3 shows one known Hint as plain text and hydrates cleanly", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (m) => m.type() === "error" && problems.push(m.text()));

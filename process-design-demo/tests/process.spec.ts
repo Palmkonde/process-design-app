@@ -39,6 +39,10 @@ test("a reached step can be reopened and stays done", async ({ page }) => {
 });
 
 test("Done on step 3 opens step 4, which shows the notes from step 3", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("welcome-tour:step-3:seen", "1");
+    localStorage.setItem("welcome-tour:step-4:seen", "1");
+  });
   await page.goto("/process/3");
   await page.getByRole("button", { name: "Add Sticky Note" }).click();
   await page.keyboard.type("carried idea");

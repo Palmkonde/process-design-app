@@ -6,6 +6,36 @@ import { DoneButton } from "@/components/process/done-button";
 import { ideaNotes } from "@/components/ideas-step";
 import { detailAnswers } from "@/lib/detail-answers";
 import { PROCESS_STEPS } from "@/lib/process-steps";
+import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
+
+const TOUR_KEY = "step-4";
+const DONE_HIGHLIGHT: TourHighlight = {
+  target: '[data-tour="done-button"]',
+  title: "Ready to move on?",
+  content: "Click Done whenever you like. No need to answer everything.",
+};
+const TOUR_HIGHLIGHTS: TourHighlight[] = [
+  {
+    target: '[data-tour="idea-chips"]',
+    title: "Your ideas",
+    content: "Each chip is an idea from step 3. Click one to work on it.",
+  },
+  {
+    target: '[data-tour="ghost-notes"]',
+    title: "Ghost Notes",
+    content: "Each faded note asks a question. Click one to answer it, or skip it, it's optional.",
+  },
+  DONE_HIGHLIGHT,
+];
+// With no ideas carried in there are no chips or Ghost Notes to point at.
+const EMPTY_TOUR_HIGHLIGHTS: TourHighlight[] = [
+  {
+    target: '[data-tour="no-ideas"]',
+    title: "Nothing here yet",
+    content: "Go back to step 3 and write an idea first.",
+  },
+  DONE_HIGHLIGHT,
+];
 
 // The same two Detail Questions for every idea.
 export const DETAIL_QUESTIONS = ["What is this?", "How does it solve the problem?"];
@@ -32,10 +62,14 @@ export function DetailIdeasStep() {
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <h2 className="font-heading text-2xl font-bold">{PROCESS_STEPS[4].name}</h2>
+      <WelcomeTour tourKey={TOUR_KEY} highlights={idea ? TOUR_HIGHLIGHTS : EMPTY_TOUR_HIGHLIGHTS} />
+      <div className="flex items-center gap-2">
+        <h2 className="font-heading text-2xl font-bold">{PROCESS_STEPS[4].name}</h2>
+        <ReplayTourButton tourKey={TOUR_KEY} />
+      </div>
       {idea ? (
         <>
-          <div className="flex flex-wrap gap-2">
+          <div data-tour="idea-chips" className="flex flex-wrap gap-2">
             {notes.map((n) => (
               <button
                 key={n.id}
@@ -56,7 +90,7 @@ export function DetailIdeasStep() {
             >
               {idea.text}
             </div>
-            <div className="flex flex-1 flex-col gap-4">
+            <div data-tour="ghost-notes" className="flex flex-1 flex-col gap-4">
               {DETAIL_QUESTIONS.map((q, i) => {
                 const a = find(idea.id, i);
                 return a ? (
@@ -99,7 +133,7 @@ export function DetailIdeasStep() {
           </div>
         </>
       ) : (
-        <p>Write some ideas in step 3 first.</p>
+        <p data-tour="no-ideas">Write some ideas in step 3 first.</p>
       )}
       <DoneButton />
     </div>
