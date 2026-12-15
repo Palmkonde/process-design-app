@@ -67,3 +67,7 @@ _Avoid_: Result, review page, confirmation
 **Sprint Board**:
 The board that holds **Sticky Notes** arranged in columns, where people drag a **Sticky Note** to show how its work is progressing.
 _Avoid_: Kanban, task board
+
+**Priority Grid**:
+The board on step 5's page: two rows, Now and Later, by three columns, High, Mid and Low. The visitor drags each **Sticky Note** from step 4 into one of the six boxes. Notes not placed yet wait in a tray above the grid. The step 5 **Answer** is which box every note sits in.
+_Avoid_: Matrix, quadrant, priority board
