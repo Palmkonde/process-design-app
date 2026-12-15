@@ -73,11 +73,11 @@ An empty, dashed note printed with one **Detail Question**, shown beside its **S
 _Avoid_: Placeholder, input box, form field
 
 **Summary**:
-The page shown after a visitor finishes the last **Process Step**. It lists all their **Answers**, and the visitor can go from it back to any step. It is not a numbered step on the **Process Step Bar**.
+The page at `/process/summary` that Done on step 6 opens. It starts with a clear "you're done" moment, then lists all their **Answers**: the same content as the **Summary File**, which it downloads with "Download Summary File". The visitor can go from it back to any step on the **Process Step Bar**, where every step shows as done and none as current. It is not a numbered step on the **Process Step Bar**, and it has no **Timer**.
 _Avoid_: Result, review page, confirmation
 
 **Summary File**:
-A Markdown file the browser downloads when the visitor presses Done on step 6. It holds every step's **Answer**: the problems, the Problem Statement, the ideas with their **Detail Question** answers, the **Priority Grid**, and who does what with each **Feeling**. Unlike the **Summary**, it is a file to keep or share, not a page.
+A Markdown file the browser downloads when the visitor presses "Download Summary File" on the **Summary**. Done on step 6 no longer downloads it. It holds every step's **Answer**: the problems, the Problem Statement, the ideas with their **Detail Question** answers, the **Priority Grid**, and who does what with each **Feeling**. Unlike the **Summary**, it is a file to keep or share, not a page.
 _Avoid_: Export, report, download
 
 **Sprint Board**:
