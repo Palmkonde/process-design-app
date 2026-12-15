@@ -21,7 +21,7 @@ function stateOf(i: number, current: number, reached: number) {
 
 export function ProcessStepBar({ steps, current, reached, onSelect }: ProcessStepBarProps) {
   return (
-    <ol className="relative flex items-center gap-4 overflow-x-auto px-3 py-6">
+    <ol data-tour="process-step-bar" className="relative flex items-center gap-4 overflow-x-auto px-3 py-6">
       <div className="absolute inset-x-8 top-1/2 -z-10 h-1 -translate-y-1/2 rounded bg-outline/30" />
       {steps.map((label, i) => {
         const state = stateOf(i, current, reached);

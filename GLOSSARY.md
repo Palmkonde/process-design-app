@@ -29,7 +29,7 @@ A team picture placed freely on screen that people drag anywhere and delete. It 
 _Avoid_: Sticker, emoji, image, decoration
 
 **Welcome Tour**:
-A guided walkthrough of the **Sprint Board** shown to a new visitor: the rest of the screen dims while one part at a time is highlighted and explained in a short message. A visitor can skip it or replay it.
+A guided walkthrough of a page, shown to a first-time visitor: the rest of the screen dims while one part at a time is highlighted and explained in a short message. It only looks and explains; it never changes an **Answer**. A visitor can step forward and back between parts, see how far along they are, and skip it at any time with "Skip tour". Finishing or skipping is remembered for that page only, per browser, so it does not start there again but does not affect any other page's tour. A **?** button next to the page's title replays it from its first part regardless. Originally for the **Sprint Board**; **Discovering Problems** (step 1) is the first **Process Step** to have one.
 _Avoid_: Onboarding, tutorial, intro, walkthrough
 
 **Process Step Bar**:
