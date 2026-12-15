@@ -7,6 +7,9 @@ import { ideaNotes } from "@/components/ideas-step";
 import { detailAnswers } from "@/lib/detail-answers";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
+import { problemStatement } from "@/components/defining-the-problem-step";
+import { PrototypeSwitcher } from "@/components/prototype-switcher";
+import { SCRUM_VARIANTS, SprintGoalBanner, useScrumVariant } from "@/components/scrum-prototype";
 
 const TOUR_KEY = "step-4";
 const MISSION_HIGHLIGHT: TourHighlight = {
@@ -46,6 +49,10 @@ const EMPTY_TOUR_HIGHLIGHTS: TourHighlight[] = [
 
 // The same two Detail Questions for every idea.
 export const DETAIL_QUESTIONS = ["What is this?", "How does it solve the problem?"];
+// PROTOTYPE (#50): each idea written as a user story. Indexes 0 and 1 line up with the
+// questions above so saved answers carry over; "As a" is new and shown first.
+const SCRUM_QUESTIONS = ["I want… (what is it?)", "so that… (how does it help reach the Sprint Goal?)", "As a… (who is it for?)"];
+const SCRUM_ORDER = [2, 0, 1];
 const ANSWER_COLOURS = ["bg-note-2 rotate-1", "bg-note-3 -rotate-1"];
 
 // Step 4 (Spotlight layout): one step 3 Sticky Note big, a chip per idea to switch, a Ghost Note per question.
@@ -58,8 +65,16 @@ export function DetailIdeasStep() {
 
   const find = (ideaId: string, question: number) =>
     answers.find((a) => a.ideaId === ideaId && a.question === question);
+  const scrum = useScrumVariant() !== "now";
+  const questions = scrum ? SCRUM_QUESTIONS : DETAIL_QUESTIONS;
+  const order = scrum ? SCRUM_ORDER : [0, 1];
+  const statement = problemStatement.useStored();
+  const story = (ideaId: string) => {
+    const t = (q: number) => find(ideaId, q)?.text.trim();
+    return [t(2) && `As a ${t(2)}`, t(0) && `I want ${t(0)}`, t(1) && `so that ${t(1)}`].filter(Boolean).join(", ");
+  };
   const written = (ideaId: string) =>
-    DETAIL_QUESTIONS.filter((_, q) => find(ideaId, q)?.text.trim()).length;
+    questions.filter((_, q) => find(ideaId, q)?.text.trim()).length;
   const edit = (question: number, text: string) =>
     detailAnswers.save(
       answers.map((a) => (a.ideaId === idea.id && a.question === question ? { ...a, text } : a)),
@@ -70,10 +85,21 @@ export function DetailIdeasStep() {
   return (
     <div className="flex flex-col items-start gap-4">
       <WelcomeTour tourKey={TOUR_KEY} highlights={idea ? TOUR_HIGHLIGHTS : EMPTY_TOUR_HIGHLIGHTS} />
+      <PrototypeSwitcher variants={SCRUM_VARIANTS} />
       <div className="flex items-center gap-2">
-        <h2 className="font-heading text-2xl font-bold">{PROCESS_STEPS[4].name}</h2>
+        <h2 className="font-heading text-2xl font-bold">{scrum ? "Write the Product Backlog" : PROCESS_STEPS[4].name}</h2>
         <ReplayTourButton tourKey={TOUR_KEY} />
       </div>
+      {scrum ? (
+        <>
+          <SprintGoalBanner fields={statement[0]} />
+          <p data-tour="mission" className="font-semibold text-muted-foreground">
+            Mission: turn each idea into a user story for the Product Backlog.
+            <br />
+            Fill in who it's for, what they want, and why it helps reach the Sprint Goal.
+          </p>
+        </>
+      ) : (
       <p data-testid="mission" data-tour="mission" className="font-semibold text-muted-foreground">
         Mission: talk each idea through with your team.
         <br />
@@ -81,6 +107,7 @@ export function DetailIdeasStep() {
         <br />
         Writing is optional.
       </p>
+      )}
       {idea ? (
         <>
           <div data-tour="idea-chips" className="flex flex-wrap gap-2">
@@ -93,7 +120,7 @@ export function DetailIdeasStep() {
                 onClick={() => setPickedId(n.id)}
                 className={`rounded-full border-2 border-outline px-3 py-1 text-sm font-semibold ${n.id === idea.id ? "bg-note-1 shadow-hard-sm" : "bg-white/60"}`}
               >
-                {n.text.slice(0, 24)} · {written(n.id)}/{DETAIL_QUESTIONS.length}
+                {n.text.slice(0, 24)} · {written(n.id)}/{questions.length}
               </button>
             ))}
           </div>
@@ -103,9 +130,15 @@ export function DetailIdeasStep() {
               className="w-72 shrink-0 -rotate-2 rounded-sm border-2 border-outline bg-note-1 p-5 text-xl font-bold whitespace-pre-line shadow-hard"
             >
               {idea.text}
+              {scrum && story(idea.id) && (
+                <p className="mt-3 border-t-2 border-outline/30 pt-2 text-sm font-semibold italic">
+                  {story(idea.id)}.
+                </p>
+              )}
             </div>
             <div data-tour="ghost-notes" className="flex flex-1 flex-col gap-4">
-              {DETAIL_QUESTIONS.map((q, i) => {
+              {order.map((i) => {
+                const q = questions[i];
                 const a = find(idea.id, i);
                 return a ? (
                   <div

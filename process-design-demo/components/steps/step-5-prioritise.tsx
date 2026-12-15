@@ -1,6 +1,8 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
+import { PrototypeSwitcher } from "@/components/prototype-switcher";
+import { useScrumVariant } from "@/components/scrum-prototype";
 import {
   KanbanBoard,
   KanbanCard,
@@ -29,6 +31,33 @@ const LEVELS = [
 ] as const;
 
 const TRAY = "tray";
+
+// PROTOTYPE (#50): what the same grid says in each variant.
+const STEP_5_VARIANTS = { now: "today", scrum: "Scrum: MoSCoW", "value-effort": "Scrum: value + effort" };
+type Labels = { title?: string; intro: string; when: Record<"now" | "later", [string, string]>; levels: Record<string, string> };
+const BACKLOGS: Labels["when"] = {
+  now: ["Sprint Backlog", "we commit to these this sprint"],
+  later: ["Product Backlog", "stays in the backlog for later"],
+};
+const STEP_5_LABELS: Record<string, Labels> = {
+  now: {
+    intro: "Drag each sticky note into a box. Rows say how important. Columns say when.",
+    when: { now: ["Now", "do these this sprint"], later: ["Later", "after this sprint"] },
+    levels: { high: "High", mid: "Mid", low: "Low" },
+  },
+  scrum: {
+    title: "Order the Product Backlog",
+    intro: "Drag each user story into a box. Must-haves for the Sprint Goal go in the Sprint Backlog.",
+    when: BACKLOGS,
+    levels: { high: "Must", mid: "Should", low: "Could" },
+  },
+  "value-effort": {
+    title: "Order the Product Backlog",
+    intro: "Rows say how much value. Click a note's effort to size it. Only pull in what the team can finish this sprint.",
+    when: BACKLOGS,
+    levels: { high: "High value", mid: "Mid value", low: "Low value" },
+  },
+};
 
 type Cell = { id: string; name: string; when?: string; level?: (typeof LEVELS)[number] };
 
@@ -128,23 +157,50 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
   const unsorted = notes.filter((n) => n.column === TRAY).length;
   const canFinish = notes.length > 0 && unsorted === 0;
 
+  // PROTOTYPE (#50): Scrum wording on the same grid. Ids stay "<when>-<level>", so step 6 still works.
+  const variant = useScrumVariant();
+  const labels = STEP_5_LABELS[variant] ?? STEP_5_LABELS.scrum;
+  const [sizes, setSizes] = useState<Record<string, number>>({}); // effort points, in memory only
+  const sizeOf = (id: string) => sizes[id] ?? 1;
+  const sprintPoints = notes.filter((n) => n.column.startsWith("now-")).reduce((sum, n) => sum + sizeOf(n.id), 0);
+  const [capacity, setCapacity] = useState(8);
+
   return (
     <section className="flex flex-col gap-5">
       <WelcomeTour
         tourKey={TOUR_KEY}
         highlights={notes.length ? TOUR_HIGHLIGHTS : EMPTY_TOUR_HIGHLIGHTS}
       />
+      <PrototypeSwitcher variants={STEP_5_VARIANTS} />
       <header>
         <p className="font-heading text-sm font-bold text-muted-foreground">Step 5</p>
         <div className="flex items-center gap-2">
           <h2 data-tour="step-5-title" className="font-heading text-3xl font-bold tracking-tight">
-            {PROCESS_STEPS[5].name}
+            {labels.title ?? PROCESS_STEPS[5].name}
           </h2>
           <ReplayTourButton tourKey={TOUR_KEY} />
         </div>
-        <p className="text-sm text-muted-foreground">
-          Drag each sticky note into a box. Rows say how important. Columns say when.
-        </p>
+        <p className="text-sm text-muted-foreground">{labels.intro}</p>
+        {variant === "value-effort" && (
+          <p
+            className={cn(
+              "mt-2 inline-flex items-center gap-2 rounded-full border-2 border-outline px-3 py-1 text-sm font-bold",
+              sprintPoints > capacity ? "bg-red-200" : "bg-white",
+            )}
+          >
+            Sprint Backlog: {sprintPoints} of
+            <input
+              type="number"
+              min={1}
+              value={capacity}
+              onChange={(e) => setCapacity(Number(e.target.value))}
+              aria-label="Team capacity in effort points"
+              className="w-12 rounded border border-outline px-1"
+            />
+            effort points the team can do this sprint
+            {sprintPoints > capacity && " — too much! Move something to Later."}
+          </p>
+        )}
       </header>
 
       {notes.length === 0 ? (
@@ -171,8 +227,8 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
                     <div data-tour="step-5-when" className="col-span-2 -mb-2 grid grid-cols-2 gap-4 pt-2">
                       {WHEN.map((when) => (
                         <div key={when.id} className="flex items-baseline gap-2">
-                          <h3 className="font-heading text-2xl font-bold">{when.name}</h3>
-                          <span className="text-sm text-muted-foreground">{when.hint}</span>
+                          <h3 className="font-heading text-2xl font-bold">{labels.when[when.id][0]}</h3>
+                          <span className="text-sm text-muted-foreground">{labels.when[when.id][1]}</span>
                         </div>
                       ))}
                     </div>
@@ -183,7 +239,7 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
                     data-tour={cell.level?.id === "high" ? "step-5-levels" : undefined}
                     className="flex items-center pr-1"
                   >
-                    <h3 className="font-heading text-2xl font-bold">{cell.level?.name}</h3>
+                    <h3 className="font-heading text-2xl font-bold">{cell.level && labels.levels[cell.level.id]}</h3>
                   </div>
                 )}
                 <KanbanBoard
@@ -222,6 +278,17 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
                         )}
                       >
                         <p className="text-sm font-semibold whitespace-pre-line">{note.name}</p>
+                        {variant === "value-effort" && (
+                          <button
+                            type="button"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={() => setSizes({ ...sizes, [note.id]: (sizeOf(note.id) % 3) + 1 })}
+                            title="Effort: click to change"
+                            className="mt-1 rounded-full border border-outline bg-white px-2 text-xs font-bold"
+                          >
+                            Effort {["S", "M", "L"][sizeOf(note.id) - 1]} · {sizeOf(note.id)} pt
+                          </button>
+                        )}
                       </KanbanCard>
                     )}
                   </KanbanCards>

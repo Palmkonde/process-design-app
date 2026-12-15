@@ -19,6 +19,8 @@ import { usePriorityNotes } from "@/components/steps/step-5-prioritise";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 import { Button } from "@/components/ui/button";
+import { PrototypeSwitcher } from "@/components/prototype-switcher";
+import { DefinitionOfDone, SCRUM_VARIANTS, SprintGoalBanner, useScrumVariant } from "@/components/scrum-prototype";
 import { detailAnswers } from "@/lib/detail-answers";
 import { createLocalStore } from "@/lib/local-store";
 import { PROCESS_STEPS } from "@/lib/process-steps";
@@ -118,6 +120,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
   const problems = problemNotes.useStored();
   const chosenProblem = useChosenProblem();
   const statement = problemStatement.useStored();
+  const scrum = useScrumVariant() !== "now"; // PROTOTYPE (#50)
   const ideas = ideaNotes.useStored();
   const answers = detailAnswers.useStored();
 
@@ -205,19 +208,22 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
   return (
     <section className="flex flex-col gap-5">
       <WelcomeTour tourKey={TOUR_KEY} highlights={TOUR_HIGHLIGHTS} />
+      <PrototypeSwitcher variants={SCRUM_VARIANTS} />
       <header>
         <p className="font-heading text-sm font-bold text-muted-foreground">Step 6</p>
         <div className="flex items-center gap-2">
           <h2 data-tour="step-6-title" className="font-heading text-3xl font-bold tracking-tight">
-            {PROCESS_STEPS[6].name}
+            {scrum ? "Sprint Planning: who does what" : PROCESS_STEPS[6].name}
           </h2>
           <ReplayTourButton tourKey={TOUR_KEY} />
         </div>
         <p className="text-sm text-muted-foreground">
-          Drag each note to the person who will do it. Then stick a meme on it to show how you
-          feel about it.
+          {scrum
+            ? "Each person pulls Sprint Backlog items they will do. Stick a meme on to say how you feel. Then agree what “done” means."
+            : "Drag each note to the person who will do it. Then stick a meme on it to show how you feel about it."}
         </p>
       </header>
+      {scrum && <SprintGoalBanner fields={statement[0]} />}
 
       <div className="flex flex-wrap items-center gap-2">
         <form data-tour="add-person" onSubmit={addPerson} className="flex min-w-64 flex-1 gap-2">
@@ -369,6 +375,8 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
           </ul>
         </section>
       )}
+
+      {scrum && <DefinitionOfDone />}
 
       <div className="flex items-center justify-end gap-3">
         <span className="text-sm text-muted-foreground">{status}</span>

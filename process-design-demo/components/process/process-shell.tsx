@@ -37,7 +37,7 @@ export function ProcessShell({ children }: { children: ReactNode }) {
   function finishStep() {
     if (current >= PROCESS_STEPS.length - 1) return;
     setReached((prev) => Math.max(prev, current + 1));
-    router.push(`/process/${current + 1}`);
+    router.push(`/process/${current + 1}${location.search}`); // PROTOTYPE (#50): keep ?variant=
   }
 
   return (
@@ -47,7 +47,7 @@ export function ProcessShell({ children }: { children: ReactNode }) {
         steps={STEP_NAMES}
         current={current}
         reached={reached}
-        onSelect={(index) => router.push(`/process/${index}`)}
+        onSelect={(index) => router.push(`/process/${index}${location.search}`)}
       />
       <ProcessProgressContext value={{ finishStep }}>{children}</ProcessProgressContext>
     </div>
