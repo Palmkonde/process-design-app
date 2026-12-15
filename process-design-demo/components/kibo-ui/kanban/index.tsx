@@ -25,6 +25,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
   useContext,
+  useRef,
   useState,
 } from "react";
 import { createPortal } from "react-dom";
@@ -211,6 +212,13 @@ export const KanbanProvider = <
   ...props
 }: KanbanProviderProps<T, C>) => {
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  // A card that changes column changes the layout, which can put the pointer
+  // over the column it just left; moving it back changes the layout again, and
+  // so on until React stops with "Maximum update depth exceeded" (issue #32).
+  // So a card changes column at most once per animation frame, and not straight
+  // back to the column it just left until the pointer has settled.
+  const lastMove = useRef<{ id: string; from: string; at: number } | null>(null);
+  const movedThisFrame = useRef(false);
 
   const sensors = useSensors(
     useSensor(MouseSensor),
@@ -247,12 +255,29 @@ export const KanbanProvider = <
       columns[0]?.id;
 
     if (activeColumn !== overColumn) {
+      const now = performance.now();
+      const last = lastMove.current;
+      const bouncingBack =
+        last !== null && last.id === active.id && last.from === overColumn && now - last.at < 250;
+      if (movedThisFrame.current || bouncingBack) {
+        onDragOver?.(event);
+        return;
+      }
+      movedThisFrame.current = true;
+      requestAnimationFrame(() => {
+        movedThisFrame.current = false;
+      });
+      lastMove.current = { id: String(active.id), from: activeColumn, at: now };
+
       let newData = [...data];
       const activeIndex = newData.findIndex((item) => item.id === active.id);
       const overIndex = newData.findIndex((item) => item.id === over.id);
 
-      newData[activeIndex].column = overColumn;
-      newData = arrayMove(newData, activeIndex, overIndex);
+      // A new object, never a change to the caller's data.
+      newData[activeIndex] = { ...newData[activeIndex], column: overColumn };
+      // Over a card: take its place. Over an empty part of a column: keep the
+      // card's place in the list (arrayMove with -1 would move it elsewhere).
+      if (overIndex !== -1) newData = arrayMove(newData, activeIndex, overIndex);
 
       onDataChange?.(newData);
     }
@@ -262,6 +287,7 @@ export const KanbanProvider = <
 
   const handleDragEnd = (event: DragEndEvent) => {
     setActiveCardId(null);
+    lastMove.current = null;
 
     onDragEnd?.(event);
 
@@ -275,6 +301,8 @@ export const KanbanProvider = <
 
     const oldIndex = newData.findIndex((item) => item.id === active.id);
     const newIndex = newData.findIndex((item) => item.id === over.id);
+    // Dropped on a column rather than a card: the order is already right.
+    if (oldIndex === -1 || newIndex === -1) return;
 
     newData = arrayMove(newData, oldIndex, newIndex);
 
