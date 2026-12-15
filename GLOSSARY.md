@@ -73,8 +73,16 @@ An empty, dashed note printed with one **Detail Question**, shown beside its **S
 _Avoid_: Placeholder, input box, form field
 
 **Summary**:
-The page at `/process/summary` that Done on step 6 opens. It starts with a clear "you're done" moment, then lists all their **Answers**: the same content as the **Summary File**, which it downloads with "Download Summary File". The visitor can go from it back to any step on the **Process Step Bar**, where every step shows as done and none as current. It is not a numbered step on the **Process Step Bar**, and it has no **Timer**.
+The page at `/process/summary` that Done on step 6 opens. It starts with a clear "you're done" moment, then lists all their **Answers**: the same content as the **Summary File**, which it downloads with "Download Summary File". The visitor can go from it back to any step on the **Process Step Bar**, where every step shows as done and none as current. It is not a numbered step on the **Process Step Bar**, and it has no **Timer**. It also offers **Start New Workshop**.
 _Avoid_: Result, review page, confirmation
+
+**Start New Workshop**:
+Clearing the last team's work from this browser so a new team starts fresh: every step's **Answer**, step 3's ink, the **Sprint Board**, the **Timer** and its position on screen, and every **Welcome Tour**'s "seen" flag, so the new team gets the tours again. It then opens step 0. A confirmation comes first and offers to download the **Summary File**; Cancel changes nothing. Offered on the Landing Page when there is an **Unfinished Workshop**, and on the **Summary**.
+_Avoid_: Reset, clear data, new session
+
+**Unfinished Workshop**:
+A workshop in this browser where at least one **Answer** (any step's, step 3's ink, or the **Sprint Board**) is not empty. A used **Timer**, its position, or seen **Welcome Tours** alone don't count. With one, the Landing Page offers Continue (keeping everything) and **Start New Workshop**; without one, just Start.
+_Avoid_: Saved session, draft
 
 **Summary File**:
 A Markdown file the browser downloads when the visitor presses "Download Summary File" on the **Summary**. Done on step 6 no longer downloads it. It holds every step's **Answer**: the problems, the Problem Statement, the ideas with their **Detail Question** answers, the **Priority Grid**, and who does what with each **Feeling**. Unlike the **Summary**, it is a file to keep or share, not a page.
