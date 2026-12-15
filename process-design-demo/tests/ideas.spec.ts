@@ -147,8 +147,8 @@ test("Done marks step 3 done and opens step 4 with the notes", async ({ page }) 
   await done(page).click();
   await expect(step(page, 4)).toHaveAttribute("aria-current", "step");
   await expect(step(page, 3).locator("svg")).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "plant trees" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "fix the bus" })).toBeVisible();
+  await expect(page.getByTestId("idea-chip").filter({ hasText: "plant trees" })).toBeVisible();
+  await expect(page.getByTestId("idea-chip").filter({ hasText: "fix the bus" })).toBeVisible();
 });
 
 test("editing or deleting notes after Done leaves step 3 done and updates step 4", async ({ page }) => {
@@ -160,8 +160,8 @@ test("editing or deleting notes after Done leaves step 3 done and updates step 4
   await page.keyboard.type(" now");
   await step(page, 4).click();
   await expect(step(page, 3).locator("svg")).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "plant trees" })).toHaveCount(0);
-  await expect(page.getByRole("listitem").filter({ hasText: "fix the bus now" })).toBeVisible();
+  await expect(page.getByTestId("idea-chip").filter({ hasText: "plant trees" })).toHaveCount(0);
+  await expect(page.getByTestId("idea-chip").filter({ hasText: "fix the bus now" })).toBeVisible();
 });
 
 test("in a note being edited, a press places the caret and drag-selects text without moving the note", async ({ page }) => {

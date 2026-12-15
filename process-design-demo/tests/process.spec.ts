@@ -38,14 +38,14 @@ test("a reached step can be reopened and stays done", async ({ page }) => {
   await expect(step(page, 0).locator("svg")).toBeVisible();
 });
 
-test("Done on step 3 opens step 4, which lists the notes from step 3", async ({ page }) => {
+test("Done on step 3 opens step 4, which shows the notes from step 3", async ({ page }) => {
   await page.goto("/process/3");
   await page.getByRole("button", { name: "Add Sticky Note" }).click();
   await page.keyboard.type("carried idea");
   await done(page).click();
   await expect(page).toHaveURL(/\/process\/4$/);
-  await expect(page.getByRole("heading", { name: "Component Detail" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "carried idea" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Detail the Ideas" })).toBeVisible();
+  await expect(page.getByTestId("idea-chip").filter({ hasText: "carried idea" })).toBeVisible();
 });
 
 test("Done on the last step stays on it", async ({ page }) => {
