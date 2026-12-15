@@ -111,6 +111,9 @@ export function DiscoveringProblemsStep() {
         </h2>
         <ReplayTourButton tourKey={TOUR_KEY} />
       </div>
+      <p className="text-sm font-medium text-muted-foreground">
+        Once you've added your notes, pick just one to carry into the next step.
+      </p>
       <div ref={canvas} className="relative min-h-[28rem] w-full rounded-2xl border-2 border-dashed border-outline bg-white/50">
         <div
           data-tour="quadrants"
