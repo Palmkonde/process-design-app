@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sprint Board",
-  description: "A tool to help you plan your sprint",
+  title: "Process Design",
+  description: "A guided process, one step at a time",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
