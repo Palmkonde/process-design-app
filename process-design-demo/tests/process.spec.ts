@@ -52,7 +52,7 @@ test("Done on step 3 opens step 4, which shows the notes from step 3", async ({ 
   await expect(page.getByTestId("idea-chip").filter({ hasText: "carried idea" })).toBeVisible();
 });
 
-test("Done on the last step stays on it", async ({ page }) => {
+test("Done on the last step opens the Summary and downloads nothing", async ({ page }) => {
   // Step 6's Done needs every note owned and given a Feeling, so start from a finished board.
   await page.goto("/process/6");
   await page.evaluate(() => {
@@ -68,6 +68,29 @@ test("Done on the last step stays on it", async ({ page }) => {
     ]);
   });
   await page.reload();
+  let downloaded = false;
+  page.on("download", () => (downloaded = true));
   await done(page).click();
-  await expect(page).toHaveURL(/\/process\/6$/);
+  await expect(page).toHaveURL(/\/process\/summary$/);
+  await expect(page.getByRole("heading", { name: "You're done! 🎉" })).toBeVisible();
+  expect(downloaded).toBe(false);
+});
+
+test("on the Summary the bar shows no step as current, and every step reached can be opened", async ({
+  page,
+}) => {
+  await page.goto("/process/summary");
+  await expect(page.getByRole("heading", { name: "You're done! 🎉" })).toBeVisible();
+  await expect(page.locator('[aria-current="step"]')).toHaveCount(0);
+  await expect(page.getByTestId("global-timer-clock")).toHaveCount(0);
+  await step(page, 3).click();
+  await expect(page).toHaveURL(/\/process\/3$/);
+});
+
+test("the Summary shows sensible empty states when steps were skipped", async ({ page }) => {
+  await page.goto("/process/summary");
+  const summary = page.getByTestId("summary");
+  await expect(summary.getByRole("heading", { name: "Step 1: Discovering Problems" })).toBeVisible();
+  await expect(summary.getByRole("heading", { name: "Step 6: Assign Task" })).toBeVisible();
+  await expect(summary.getByText("Nothing yet.")).toHaveCount(6);
 });

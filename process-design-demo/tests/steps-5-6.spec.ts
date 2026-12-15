@@ -222,8 +222,8 @@ test("an idea written on step 3 goes through step 4 into step 5's tray", async (
   await expect(page.getByText("1 note still not sorted.")).toBeVisible();
 });
 
-test("Done on step 6 downloads a Markdown summary of every step", async ({ page }) => {
-  await seed(page, "/process/6", {
+test("the Summary lists every step's Answer and downloads it as a Markdown file", async ({ page }) => {
+  await seed(page, "/process/summary", {
     "process-step-1:sticky-notes": [
       { ...idea("p1", "Queue at the desk"), text: "Queue at the desk" },
       { ...idea("p2", "Too many forms"), text: "Too many forms" },
@@ -243,8 +243,14 @@ test("Done on step 6 downloads a Markdown summary of every step", async ({ page 
       { id: "a", name: "Add self-checkout", column: "p", level: "high", feeling: "this-is-fine", feltIn: "p" },
     ],
   });
+  const summary = page.getByTestId("summary");
+  await expect(summary.getByRole("listitem").filter({ hasText: "Too many forms (chosen)" })).toBeVisible();
+  await expect(summary.getByText("How might we cut the queue for students to borrow in one minute.")).toBeVisible();
+  await expect(summary.getByRole("heading", { name: "Talk about these" })).toBeVisible();
+  await expect(summary.getByText("Ana: Add self-checkout (Worried)")).toBeVisible();
+
   const download = page.waitForEvent("download");
-  await done(page).click();
+  await page.getByRole("button", { name: "Download Summary File" }).click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/^workshop-summary-\d{4}-\d{2}-\d{2}\.md$/);
   const text = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c).toString());
@@ -258,5 +264,4 @@ test("Done on step 6 downloads a Markdown summary of every step", async ({ page 
   expect(text).toContain("### Ana\n\n- Add self-checkout (High). Feeling: Worried");
   expect(text).toContain("### Talk about these\n\n- Ana: Add self-checkout (Worried)");
   expect(text).toContain("### Not this sprint\n\n- Reading app");
-  await expect(page).toHaveURL(/\/process\/6$/);
 });

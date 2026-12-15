@@ -11,19 +11,13 @@ import {
   KanbanHeader,
   KanbanProvider,
 } from "@/components/kibo-ui/kanban";
-import { problemStatement } from "@/components/defining-the-problem-step";
-import { DETAIL_QUESTIONS } from "@/components/detail-ideas-step";
-import { problemNotes, useChosenProblem } from "@/components/discovering-problems-step";
-import { ideaNotes } from "@/components/ideas-step";
 import { usePriorityNotes } from "@/components/steps/step-5-prioritise";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 import { Button } from "@/components/ui/button";
-import { detailAnswers } from "@/lib/detail-answers";
 import { createLocalStore } from "@/lib/local-store";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 import { MEMES, memeById } from "@/lib/memes";
-import { buildSummaryMarkdown, downloadMarkdown, summaryFileName } from "@/lib/summary-markdown";
 import { cn } from "@/lib/utils";
 
 // Same colours as the Priority Grid on step 5, so a note keeps its look.
@@ -72,7 +66,7 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
     target: '[data-tour="done-button"]',
     title: "When you're done",
-    content: "Once everyone has their work, click Done. You get a summary file of every step.",
+    content: "Once everyone has their work, click Done to see the summary of every step.",
   },
 ];
 
@@ -108,21 +102,13 @@ const noDrag = {
   onKeyDown: stop,
 };
 
-export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
-  const { finishStep } = useProcessProgress();
+// Step 6's notes as they stand. Keeps step 6 in line with step 5: only Now
+// notes come in. Drops notes that left Now, refreshes names and levels, and
+// adds new ones to the tray.
+function useOwnedNotes() {
   const fromStep5 = usePriorityNotes();
   const people = peopleStore.useStored();
   const stored = store.useStored();
-  const [draft, setDraft] = useState("");
-  // Every step's Answer, for the Summary File that Done downloads.
-  const problems = problemNotes.useStored();
-  const chosenProblem = useChosenProblem();
-  const statement = problemStatement.useStored();
-  const ideas = ideaNotes.useStored();
-  const answers = detailAnswers.useStored();
-
-  // Keep step 6 in line with step 5: only Now notes come in. Drop notes that
-  // left Now, refresh names and levels, and add new ones to the tray.
   const nowNotes = fromStep5
     .filter((n) => n.column.startsWith("now-"))
     .sort((a, b) => LEVEL_ORDER.indexOf(levelOf(a.column)) - LEVEL_ORDER.indexOf(levelOf(b.column)));
@@ -142,6 +128,20 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
       .filter((n) => !storedIds.has(n.id))
       .map((n) => ({ id: n.id, name: n.name, column: TRAY, level: levelOf(n.column) })),
   ];
+  return { people, nowNotes, laterNotes, notes };
+}
+
+// Step 6's Answer for the Summary: the people, and each Now note with its owner and Feeling.
+export function useAssignTaskAnswer() {
+  const { people, notes } = useOwnedNotes();
+  const owned = notes.map((n) => ({ ...n, feeling: feelingOf(n)?.feeling, worry: feelingOf(n)?.worry }));
+  return { people, owned };
+}
+
+export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
+  const { finishStep } = useProcessProgress();
+  const { people, nowNotes, laterNotes, notes } = useOwnedNotes();
+  const [draft, setDraft] = useState("");
 
   const columns = [{ id: TRAY, name: "Not taken yet" }, ...people];
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? "";
@@ -177,30 +177,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
           ? `${plural(untaken)} not taken yet.`
           : noFeeling
             ? `${plural(noFeeling)} still need${noFeeling === 1 ? "s" : ""} a feeling.`
-            : "Everyone has their work. Done saves a summary of every step.";
-
-  // Done on the last step downloads the Summary File, then hands on as usual.
-  function finish() {
-    const date = new Date();
-    const markdown = buildSummaryMarkdown({
-      date,
-      problems,
-      chosenProblemId: chosenProblem?.id,
-      statement: statement[0],
-      ideas,
-      detailQuestions: DETAIL_QUESTIONS,
-      detailAnswers: answers,
-      priorities: fromStep5,
-      people,
-      owned: notes.map((n) => ({
-        ...n,
-        feeling: feelingOf(n)?.feeling,
-        worry: feelingOf(n)?.worry,
-      })),
-    });
-    downloadMarkdown(summaryFileName(date), markdown);
-    (onDone ?? finishStep)();
-  }
+            : "Everyone has their work. Done shows the summary of every step.";
 
   return (
     <section className="flex flex-col gap-5">
@@ -376,7 +353,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
           type="button"
           disabled={!canFinish}
           data-tour="done-button"
-          onClick={finish}
+          onClick={onDone ?? finishStep}
           className="h-10 rounded-xl border-2 border-outline px-6 font-bold shadow-hard-sm"
         >
           Done
