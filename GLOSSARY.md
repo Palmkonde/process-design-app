@@ -13,7 +13,7 @@ Step 0 on the **Process Step Bar**: a physical, offline icebreaker game, explain
 _Avoid_: Icebreaker game, warm-up activity
 
 **Discovering Problems**:
-Step 1 on the **Process Step Bar**: the visitor names problems from daily life as **Sticky Notes** on a board with 4 **Quadrants**. A static prompt, "The thing I feel ..., in my daily life.", sits above the board. Unlike step 3's canvas, this board has no drawing layer.
+Step 1 on the **Process Step Bar**: the visitor names problems from daily life as **Sticky Notes** on a board with 4 **Quadrants**. A static prompt, "The thing I feel ..., in my daily life.", sits above the board, followed by a second line asking the visitor to pick just one Sticky Note to carry into **Defining the Problem** (step 2) once they're done. Unlike step 3's canvas, this board has no drawing layer.
 _Avoid_: Problem discovery, pain points
 
 **Quadrant**:

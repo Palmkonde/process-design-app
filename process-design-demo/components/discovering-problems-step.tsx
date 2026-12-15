@@ -53,8 +53,8 @@ const NOTE_COLOURS = ["bg-note-1 -rotate-1", "bg-note-2 rotate-1", "bg-note-3 -r
 
 const QUADRANTS = [
   { name: "Bottleneck", blurb: "Slows the whole process down." },
-  { name: "Annoyance", blurb: "Fine, but it wears you down." },
-  { name: "Discomfort", blurb: "Makes you uneasy — mind or body." },
+  { name: "Annoyance", blurb: "Happens again and again, and it bothers you." },
+  { name: "Discomfort", blurb: "Makes you feel bad, in your mind or body." },
   { name: "Complication", blurb: "Extra steps, approvals, red tape." },
 ];
 
@@ -111,6 +111,9 @@ export function DiscoveringProblemsStep() {
         </h2>
         <ReplayTourButton tourKey={TOUR_KEY} />
       </div>
+      <p className="text-sm font-medium text-muted-foreground">
+        Once you've added your notes, pick just one to carry into the next step.
+      </p>
       <div ref={canvas} className="relative min-h-[28rem] w-full rounded-2xl border-2 border-dashed border-outline bg-white/50">
         <div
           data-tour="quadrants"
