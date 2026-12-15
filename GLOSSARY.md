@@ -25,8 +25,12 @@ One of 4 labeled zones on the **Discovering Problems** board: Bottleneck, Annoya
 _Avoid_: Zone, bucket, category
 
 **Defining the Problem**:
-Step 2 on the **Process Step Bar**: the visitor fills in up to 3 fixed boxes — Action ("How might we"), Audience ("for") and Goal ("to"). Each box is a plain text box, not a **Sticky Note**: it cannot be dragged or added to, and any of the 3 can be left blank. Above the boxes, the page shows the **Chosen Problem** from step 1, read-only and always the current pick. With no pick, it says to pick one in step 1 and links there, and the boxes still work. Read together, they form "How might we [Action] for [Audience] to [Goal]", but this is not written out anywhere on the page.
+Step 2 on the **Process Step Bar**: the visitor fills in up to 3 fixed boxes — Action ("How might we"), Audience ("for") and Goal ("to"). Each box is a plain text box, not a **Sticky Note**: it cannot be dragged or added to, and any of the 3 can be left blank. Above the boxes, the page shows the **Chosen Problem** from step 1, read-only and always the current pick. With no pick, it says to pick one in step 1 and links there, and the boxes still work. Read together, they form the **Problem Statement**.
 _Avoid_: Problem definition, HMW builder
+
+**Problem Statement**:
+Step 2's **Answer** written out as one sentence: "How might we [Action] for [Audience] to [Goal]". A blank part is left out with its linking word; with all 3 blank there is no Problem Statement. **Ideate** (step 3) shows it read-only, as a question, near its title. The **Summary File** writes it in step 2's section. Both use the same wording.
+_Avoid_: HMW, How-might-we sentence
 
 **Meme Sticker**:
 A team picture placed freely on screen that people drag anywhere and delete. It is decoration, not work: it belongs to no column.
