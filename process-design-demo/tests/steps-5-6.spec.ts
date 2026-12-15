@@ -217,3 +217,38 @@ test("an idea written on step 3 goes through step 4 into step 5's tray", async (
   await expect(card(page, "Add self-checkout")).toBeVisible();
   await expect(page.getByText("1 note still not sorted.")).toBeVisible();
 });
+
+test("Done on step 6 downloads a Markdown summary of every step", async ({ page }) => {
+  await seed(page, "/process/6", {
+    "process-step-1:sticky-notes": [{ ...idea("p1", "Queue at the desk"), text: "Queue at the desk" }],
+    "process-step-2:problem-statement": [
+      { action: "cut the queue", audience: "students", goal: "borrow in one minute" },
+    ],
+    [IDEAS_KEY]: [idea("a", "Add self-checkout"), idea("b", "Reading app")],
+    "process-step-4:answers": [{ ideaId: "a", question: 0, text: "A scanner by the door" }],
+    "process:step-5:answer": [
+      { id: "a", name: "Add self-checkout", column: "now-high" },
+      { id: "b", name: "Reading app", column: "later-low" },
+    ],
+    "process:step-6:people": [{ id: "p", name: "Ana" }],
+    "process:step-6:answer": [
+      { id: "a", name: "Add self-checkout", column: "p", level: "high", feeling: "this-is-fine", feltIn: "p" },
+    ],
+  });
+  const download = page.waitForEvent("download");
+  await done(page).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^workshop-summary-\d{4}-\d{2}-\d{2}\.md$/);
+  const text = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c).toString());
+
+  expect(text).toContain("# Workshop summary");
+  expect(text).toContain("## Step 1: Discovering Problems\n\n- Queue at the desk");
+  expect(text).toContain("How we might **cut the queue** for **students** to **borrow in one minute**.");
+  expect(text).toContain("- **What is this?** A scanner by the door");
+  expect(text).toContain("- **How does it solve the problem?** _No answer._");
+  expect(text).toContain("- **High:** Add self-checkout");
+  expect(text).toContain("### Ana\n\n- Add self-checkout (High). Feeling: Worried");
+  expect(text).toContain("### Talk about these\n\n- Ana: Add self-checkout (Worried)");
+  expect(text).toContain("### Not this sprint\n\n- Reading app");
+  await expect(page).toHaveURL(/\/process\/6$/);
+});

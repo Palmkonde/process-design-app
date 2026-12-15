@@ -11,12 +11,18 @@ import {
   KanbanHeader,
   KanbanProvider,
 } from "@/components/kibo-ui/kanban";
+import { problemStatement } from "@/components/defining-the-problem-step";
+import { DETAIL_QUESTIONS } from "@/components/detail-ideas-step";
+import { problemNotes } from "@/components/discovering-problems-step";
+import { ideaNotes } from "@/components/ideas-step";
 import { usePriorityNotes } from "@/components/steps/step-5-prioritise";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { Button } from "@/components/ui/button";
+import { detailAnswers } from "@/lib/detail-answers";
 import { createLocalStore } from "@/lib/local-store";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 import { MEMES, memeById } from "@/lib/memes";
+import { buildSummaryMarkdown, downloadMarkdown, summaryFileName } from "@/lib/summary-markdown";
 import { cn } from "@/lib/utils";
 
 // Same colours as the Priority Grid on step 5, so a note keeps its look.
@@ -76,6 +82,11 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
   const people = peopleStore.useStored();
   const stored = store.useStored();
   const [draft, setDraft] = useState("");
+  // Every step's Answer, for the Summary File that Done downloads.
+  const problems = problemNotes.useStored();
+  const statement = problemStatement.useStored();
+  const ideas = ideaNotes.useStored();
+  const answers = detailAnswers.useStored();
 
   // Keep step 6 in line with step 5: only Now notes come in. Drop notes that
   // left Now, refresh names and levels, and add new ones to the tray.
@@ -133,7 +144,29 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
           ? `${plural(untaken)} not taken yet.`
           : noFeeling
             ? `${plural(noFeeling)} still need${noFeeling === 1 ? "s" : ""} a meme.`
-            : "Everyone has their work.";
+            : "Everyone has their work. Done saves a summary of every step.";
+
+  // Done on the last step downloads the Summary File, then hands on as usual.
+  function finish() {
+    const date = new Date();
+    const markdown = buildSummaryMarkdown({
+      date,
+      problems,
+      statement: statement[0],
+      ideas,
+      detailQuestions: DETAIL_QUESTIONS,
+      detailAnswers: answers,
+      priorities: fromStep5,
+      people,
+      owned: notes.map((n) => ({
+        ...n,
+        feeling: feelingOf(n)?.feeling,
+        worry: feelingOf(n)?.worry,
+      })),
+    });
+    downloadMarkdown(summaryFileName(date), markdown);
+    (onDone ?? finishStep)();
+  }
 
   return (
     <section className="flex flex-col gap-5">
@@ -297,7 +330,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
         <Button
           type="button"
           disabled={!canFinish}
-          onClick={onDone ?? finishStep}
+          onClick={finish}
           className="h-10 rounded-xl border-2 border-outline px-6 font-bold shadow-hard-sm"
         >
           Done

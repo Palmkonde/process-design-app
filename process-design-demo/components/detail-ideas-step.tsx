@@ -8,7 +8,7 @@ import { detailAnswers } from "@/lib/detail-answers";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 
 // The same two Detail Questions for every idea.
-const DETAIL_QUESTIONS = ["What is this?", "How does it solve the problem?"];
+export const DETAIL_QUESTIONS = ["What is this?", "How does it solve the problem?"];
 const ANSWER_COLOURS = ["bg-note-2 rotate-1", "bg-note-3 -rotate-1"];
 
 // Step 4 (Spotlight layout): one step 3 Sticky Note big, a chip per idea to switch, a Ghost Note per question.

@@ -64,6 +64,10 @@ _Avoid_: Placeholder, input box, form field
 The page shown after a visitor finishes the last **Process Step**. It lists all their **Answers**, and the visitor can go from it back to any step. It is not a numbered step on the **Process Step Bar**.
 _Avoid_: Result, review page, confirmation
 
+**Summary File**:
+A Markdown file the browser downloads when the visitor presses Done on step 6. It holds every step's **Answer**: the problems, the Problem Statement, the ideas with their **Detail Question** answers, the **Priority Grid**, and who does what with each **Feeling**. Unlike the **Summary**, it is a file to keep or share, not a page.
+_Avoid_: Export, report, download
+
 **Sprint Board**:
 The board that holds **Sticky Notes** arranged in columns, where people drag a **Sticky Note** to show how its work is progressing.
 _Avoid_: Kanban, task board
