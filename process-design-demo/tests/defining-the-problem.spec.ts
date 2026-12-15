@@ -6,7 +6,10 @@ const action = (page: Page) => page.getByRole("textbox", { name: "Action" });
 const audience = (page: Page) => page.getByRole("textbox", { name: "Audience" });
 const goal = (page: Page) => page.getByRole("textbox", { name: "Goal" });
 
+// With step 2's Welcome Tour already marked seen: these tests are about the
+// boxes, not the tour (see welcome-tour-step-2.spec.ts).
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("welcome-tour:step-2:seen", "1"));
   await page.goto("/process/2");
 });
 

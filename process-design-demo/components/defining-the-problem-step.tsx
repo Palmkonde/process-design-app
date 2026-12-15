@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { createLocalStore } from "@/lib/local-store";
 import { useProcessProgress } from "@/components/process/process-shell";
+import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
 export type ProblemStatementFields = {
   action: string;
@@ -22,6 +23,30 @@ const BOXES = [
   { key: "goal" as const, title: "to", subtitle: "Goal", description: "What changes if this works." },
 ];
 
+const TOUR_KEY = "step-2";
+const TOUR_HIGHLIGHTS: TourHighlight[] = [
+  {
+    target: '[data-tour="box-action"]',
+    title: "Action",
+    content: "What we'd actually do or make. It's fine to leave this blank.",
+  },
+  {
+    target: '[data-tour="box-audience"]',
+    title: "Audience",
+    content: "Who this is for, specifically. Also fine to leave blank.",
+  },
+  {
+    target: '[data-tour="box-goal"]',
+    title: "Goal",
+    content: "What changes if this works. Also fine to leave blank.",
+  },
+  {
+    target: '[data-tour="done-button"]',
+    title: "When you're done",
+    content: "Click Done once at least one box has something in it, to move on to the next step.",
+  },
+];
+
 export function DefiningTheProblemStep() {
   const { finishStep } = useProcessProgress();
   const saved = problemStatement.useStored();
@@ -34,12 +59,17 @@ export function DefiningTheProblemStep() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="font-heading text-2xl font-bold">Defining the Problem</h2>
+      <WelcomeTour tourKey={TOUR_KEY} highlights={TOUR_HIGHLIGHTS} />
+      <div className="flex items-center gap-2">
+        <h2 className="font-heading text-2xl font-bold">Defining the Problem</h2>
+        <ReplayTourButton tourKey={TOUR_KEY} />
+      </div>
 
       <div className="flex flex-col gap-4 sm:flex-row">
         {BOXES.map((box) => (
           <div
             key={box.key}
+            data-tour={`box-${box.key}`}
             className="flex flex-1 flex-col gap-1 rounded-2xl border-2 border-outline bg-card p-4 shadow-hard-sm"
           >
             <p className="font-heading text-xl font-bold">{box.title}</p>
@@ -55,7 +85,7 @@ export function DefiningTheProblemStep() {
         ))}
       </div>
 
-      <Button onClick={finishStep} disabled={!hasAnswer}>
+      <Button data-tour="done-button" onClick={finishStep} disabled={!hasAnswer}>
         Done
       </Button>
     </div>
