@@ -9,7 +9,7 @@ A movable note holding a short text that a visitor writes, drags and deletes. On
 _Avoid_: Card, task, story, ticket, idea
 
 **Ice Breaking**:
-Step 0 on the **Process Step Bar**: a physical, offline icebreaker game, explained as a prompt on the page. One member describes a printed photo from the table out loud; another draws it from the description alone, against a 1-minute **Timer** that the visitor starts and restarts each round. They compare the drawing to the photo, then repeat until everyone has described a photo. The page collects no **Answer**, so Done is always available.
+Step 0 on the **Process Step Bar**: a physical, offline icebreaker game, explained as a prompt on the page. One member describes a printed photo from the table out loud; another draws it from the description alone, in one minute. They compare the drawing to the photo, then repeat until everyone has described a photo. The page collects no **Answer**, so Done is always available. The tool does not time the minute itself yet; that is planned as the global **Timer**, not something on this page.
 _Avoid_: Icebreaker game, warm-up activity
 
 **Discovering Problems**:
@@ -37,11 +37,11 @@ A row of seven numbered **Process Steps** (0 through 6) that a visitor moves thr
 _Avoid_: Stepper, wizard, progress bar, timeline
 
 **Process Step**:
-One numbered stop on the **Process Step Bar**, with its own page, its own **Timer**, and its own shape shown as its icon on the **Process Step Bar**. The visitor gives an **Answer** there. A step is done, current or locked. It is done when the visitor says so; for a step whose page collects an **Answer**, they can only say so once it has one. A step with no **Answer**, such as step 0, can be marked done at any time. What a step's shape means, beyond being its icon, is not decided yet.
+One numbered stop on the **Process Step Bar**, with its own page and its own shape shown as its icon on the **Process Step Bar**. The visitor gives an **Answer** there. A step is done, current or locked. It is done when the visitor says so; for a step whose page collects an **Answer**, they can only say so once it has one. A step with no **Answer**, such as step 0, can be marked done at any time. What a step's shape means, beyond being its icon, is not decided yet.
 _Avoid_: Stage, milestone, phase, column
 
 **Timer**:
-A countdown on a **Process Step**'s page that the visitor controls. Whether it starts on its own when the step opens, and its default length, are not decided yet.
+A single countdown the visitor controls, shared across the whole **Process Step Bar** rather than belonging to any one **Process Step**. Not implemented yet; where it appears and its default length are not decided.
 _Avoid_: Countdown, clock, stopwatch
 
 **Answer**:
