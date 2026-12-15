@@ -1,3 +1,4 @@
+import { FileText } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
@@ -101,10 +102,12 @@ export default function Home() {
               <p className="text-sm">{STEP_LINES[step.id]}</p>
             </li>
           ))}
-          <li className="flex items-center justify-center rounded-2xl border-2 border-dashed border-outline/40 p-4">
-            <Link href="/process" className={start}>
-              Start
-            </Link>
+          <li className="flex flex-col gap-2 rounded-2xl border-2 border-dashed border-outline/40 p-4">
+            <FileText className="size-6" aria-hidden />
+            <h3 className="font-heading text-lg leading-tight font-bold">Summary file</h3>
+            <p className="text-sm text-muted-foreground">
+              At the end you get a summary file of every step, ready to keep or share.
+            </p>
           </li>
         </ol>
       </section>

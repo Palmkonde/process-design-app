@@ -20,10 +20,14 @@ test("shows the product name and its tab title", async ({ page }) => {
 });
 
 test("lists the 7 steps in order with the same names as the Process Step Bar", async ({ page }) => {
-  await expect(page.getByRole("heading", { level: 3 })).toHaveText(STEPS);
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText([...STEPS, "Summary file"]);
+});
+
+test("there is one Start button", async ({ page }) => {
+  await expect(page.getByRole("link", { name: "Start" })).toHaveCount(1);
 });
 
 test("Start opens step 0", async ({ page }) => {
-  await page.getByRole("link", { name: "Start" }).first().click();
+  await page.getByRole("link", { name: "Start" }).click();
   await expect(page).toHaveURL(/\/process\/0$/);
 });
