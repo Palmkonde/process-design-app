@@ -1,0 +1,254 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+// Steps 5 (Priority Grid) and 6 (Owner Lanes). Their notes are the ideas that
+// step 4 details, which are step 3's Sticky Notes, so each test seeds those.
+const IDEAS_KEY = "process-step-3:sticky-notes";
+const idea = (id: string, text: string) => ({ id, text, x: 0, y: 0, colour: 0, createdAt: "" });
+const IDEAS = [
+  idea("a", "Add self-checkout"),
+  idea("b", "Barcode every book"),
+  idea("c", "Late fee emails"),
+  idea("d", "Reading app"),
+];
+
+const done = (page: Page) => page.getByRole("button", { name: "Done", exact: true });
+const card = (page: Page, text: string) =>
+  page.locator("[data-slot=card]").filter({ hasText: text }).first();
+const stored = (page: Page, key: string) =>
+  page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "[]"), key);
+
+async function seed(page: Page, path: string, values: Record<string, unknown>) {
+  await page.goto(path);
+  await page.evaluate((v) => {
+    localStorage.clear();
+    for (const [key, value] of Object.entries(v)) localStorage.setItem(key, JSON.stringify(value));
+  }, values);
+  await page.reload();
+}
+
+async function dragTo(page: Page, from: Locator, x: number, y: number) {
+  const box = (await from.boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 30, box.y + 30, { steps: 5 });
+  await page.mouse.move(x, y, { steps: 15 });
+  await page.mouse.up();
+  // dnd-kit swallows a click that lands right after a drop; a person never clicks that fast.
+  await page.waitForTimeout(250);
+}
+
+const middle = async (locator: Locator) => {
+  const box = (await locator.boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+// A Priority Grid box sits under its When header and beside its Level label.
+async function dropInGrid(page: Page, text: string, when: string, level: string) {
+  const { x } = await middle(page.getByRole("heading", { name: when, exact: true }));
+  const { y } = await middle(page.getByRole("heading", { name: level, exact: true }));
+  await dragTo(page, card(page, text), x, y);
+}
+
+async function dropInLane(page: Page, text: string, person: string) {
+  const header = page.locator("div").filter({ hasText: new RegExp(`^${person}\\s*\\d+$`) }).first();
+  const box = (await header.boundingBox())!;
+  await dragTo(page, card(page, text), box.x + 60, box.y + 70);
+}
+
+async function pickFeeling(page: Page, text: string, feeling: string) {
+  await card(page, text).getByRole("button", { name: /^(Pick a feeling|Feeling: )/ }).click();
+  await page.getByRole("button", { name: feeling, exact: true }).click();
+}
+
+test.describe("step 5: Priority Grid", () => {
+  test("with no ideas it says so and Done is off", async ({ page }) => {
+    await seed(page, "/process/5", {});
+    await expect(page.getByText("No ideas yet. Write some in Step 3")).toBeVisible();
+    await expect(done(page)).toBeDisabled();
+  });
+
+  test("notes come only from the ideas: no add box, no delete", async ({ page }) => {
+    await seed(page, "/process/5", {
+      [IDEAS_KEY]: IDEAS,
+      "process:step-5:answer": [{ id: "old", name: "Old typed note", column: "now-high" }],
+    });
+    await expect(page.getByText("4 notes still not sorted.")).toBeVisible();
+    await expect(page.getByText("Old typed note")).toHaveCount(0);
+    await expect(page.getByPlaceholder("New sticky note")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Delete / })).toHaveCount(0);
+  });
+
+  test("dragging every note into a box turns Done on, and boxes survive a reload", async ({
+    page,
+  }) => {
+    await seed(page, "/process/5", { [IDEAS_KEY]: IDEAS });
+    await dropInGrid(page, "Add self-checkout", "Now", "High");
+    await dropInGrid(page, "Barcode every book", "Now", "Mid");
+    await dropInGrid(page, "Late fee emails", "Later", "Low");
+    await expect(done(page)).toBeDisabled();
+    await dropInGrid(page, "Reading app", "Later", "High");
+    await expect(page.getByText("Every note has a box.")).toBeVisible();
+    await expect(done(page)).toBeEnabled();
+    await expect(card(page, "Add self-checkout")).toHaveClass(/bg-note-2/);
+
+    await page.reload();
+    const columns = Object.fromEntries(
+      (await stored(page, "process:step-5:answer")).map((n: { id: string; column: string }) => [
+        n.id,
+        n.column,
+      ]),
+    );
+    expect(columns).toEqual({ a: "now-high", b: "now-mid", c: "later-low", d: "later-high" });
+    await done(page).click();
+    await expect(page).toHaveURL(/\/process\/6$/);
+  });
+
+  test("an idea edited or removed earlier follows on step 5", async ({ page }) => {
+    await seed(page, "/process/5", { [IDEAS_KEY]: IDEAS });
+    await page.evaluate(
+      ([key, notes]) => localStorage.setItem(key, JSON.stringify(notes)),
+      [IDEAS_KEY, [idea("a", "Self-checkout kiosk")]] as const,
+    );
+    await page.reload();
+    await expect(page.getByText("Self-checkout kiosk")).toBeVisible();
+    await expect(page.getByText("Barcode every book")).toHaveCount(0);
+  });
+});
+
+test.describe("step 6: Owner Lanes", () => {
+  const sorted = {
+    [IDEAS_KEY]: IDEAS,
+    "process:step-5:answer": [
+      { id: "c", name: "Late fee emails", column: "now-low" },
+      { id: "a", name: "Add self-checkout", column: "now-high" },
+      { id: "b", name: "Barcode every book", column: "now-mid" },
+      { id: "d", name: "Reading app", column: "later-high" },
+    ],
+  };
+
+  test("only Now notes come in, High first; Later notes are folded away", async ({ page }) => {
+    await seed(page, "/process/6", sorted);
+    await expect(page.locator("[data-slot=card] p")).toHaveText([
+      "Add self-checkout",
+      "Barcode every book",
+      "Late fee emails",
+    ]);
+    await expect(page.getByText("Not this sprint (1)")).toBeVisible();
+    await expect(page.getByText("Add a person to start.")).toBeVisible();
+    await expect(done(page)).toBeDisabled();
+  });
+
+  test("owners and Feelings turn Done on; a worried note is listed to talk about", async ({
+    page,
+  }) => {
+    await seed(page, "/process/6", sorted);
+    for (const name of ["Ana", "Ben"]) {
+      await page.getByPlaceholder("Add a person").fill(name);
+      await page.getByPlaceholder("Add a person").press("Enter");
+    }
+    await dropInLane(page, "Add self-checkout", "Ana");
+    await dropInLane(page, "Barcode every book", "Ben");
+    await dropInLane(page, "Late fee emails", "Ana");
+    await expect(page.getByText("3 notes still need a meme.")).toBeVisible();
+
+    await pickFeeling(page, "Add self-checkout", "Worried");
+    await pickFeeling(page, "Barcode every book", "Fine");
+    await pickFeeling(page, "Late fee emails", "Can't wait");
+    await expect(page.getByText("Everyone has their work.")).toBeVisible();
+    await expect(done(page)).toBeEnabled();
+    await expect(page.getByRole("listitem").filter({ hasText: "Ana:" })).toContainText(
+      "Add self-checkout",
+    );
+
+    await page.reload();
+    await expect(done(page)).toBeEnabled();
+  });
+
+  test("moving a note to someone else clears its Feeling", async ({ page }) => {
+    await seed(page, "/process/6", sorted);
+    for (const name of ["Ana", "Ben"]) {
+      await page.getByPlaceholder("Add a person").fill(name);
+      await page.getByPlaceholder("Add a person").press("Enter");
+    }
+    for (const text of ["Add self-checkout", "Barcode every book", "Late fee emails"]) {
+      await dropInLane(page, text, "Ana");
+      await pickFeeling(page, text, "Fine");
+    }
+    await expect(done(page)).toBeEnabled();
+    await dropInLane(page, "Barcode every book", "Ben");
+    await expect(page.getByText("1 note still needs a meme.")).toBeVisible();
+    await expect(done(page)).toBeDisabled();
+  });
+
+  test("removing a person sends their notes back to the tray", async ({ page }) => {
+    await seed(page, "/process/6", sorted);
+    await page.getByPlaceholder("Add a person").fill("Ana");
+    await page.getByPlaceholder("Add a person").press("Enter");
+    await dropInLane(page, "Add self-checkout", "Ana");
+    await page.getByRole("button", { name: "Remove Ana", exact: true }).click();
+    await expect(page.getByText("Add a person to start.")).toBeVisible();
+    expect(
+      (await stored(page, "process:step-6:answer")).every((n: { column: string }) => n.column === "tray"),
+    ).toBe(true);
+  });
+
+  test("an idea change reaches step 6 without touching step 5", async ({ page }) => {
+    await seed(page, "/process/6", sorted);
+    await page.evaluate(
+      ([key, notes]) => localStorage.setItem(key, JSON.stringify(notes)),
+      [IDEAS_KEY, [idea("a", "Self-checkout kiosk"), idea("c", "Late fee emails")]] as const,
+    );
+    await page.reload();
+    await expect(page.locator("[data-slot=card] p")).toHaveText([
+      "Self-checkout kiosk",
+      "Late fee emails",
+    ]);
+  });
+});
+
+test("an idea written on step 3 goes through step 4 into step 5's tray", async ({ page }) => {
+  await seed(page, "/process/3", {});
+  await page.getByRole("button", { name: "Add Sticky Note" }).click();
+  await page.keyboard.type("Add self-checkout");
+  await done(page).click();
+  await expect(page).toHaveURL(/\/process\/4$/);
+  await done(page).click();
+  await expect(page).toHaveURL(/\/process\/5$/);
+  await expect(card(page, "Add self-checkout")).toBeVisible();
+  await expect(page.getByText("1 note still not sorted.")).toBeVisible();
+});
+
+test("Done on step 6 downloads a Markdown summary of every step", async ({ page }) => {
+  await seed(page, "/process/6", {
+    "process-step-1:sticky-notes": [{ ...idea("p1", "Queue at the desk"), text: "Queue at the desk" }],
+    "process-step-2:problem-statement": [
+      { action: "cut the queue", audience: "students", goal: "borrow in one minute" },
+    ],
+    [IDEAS_KEY]: [idea("a", "Add self-checkout"), idea("b", "Reading app")],
+    "process-step-4:answers": [{ ideaId: "a", question: 0, text: "A scanner by the door" }],
+    "process:step-5:answer": [
+      { id: "a", name: "Add self-checkout", column: "now-high" },
+      { id: "b", name: "Reading app", column: "later-low" },
+    ],
+    "process:step-6:people": [{ id: "p", name: "Ana" }],
+    "process:step-6:answer": [
+      { id: "a", name: "Add self-checkout", column: "p", level: "high", feeling: "this-is-fine", feltIn: "p" },
+    ],
+  });
+  const download = page.waitForEvent("download");
+  await done(page).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^workshop-summary-\d{4}-\d{2}-\d{2}\.md$/);
+  const text = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c).toString());
+
+  expect(text).toContain("# Workshop summary");
+  expect(text).toContain("## Step 1: Discovering Problems\n\n- Queue at the desk");
+  expect(text).toContain("How we might **cut the queue** for **students** to **borrow in one minute**.");
+  expect(text).toContain("- **What is this?** A scanner by the door");
+  expect(text).toContain("- **How does it solve the problem?** _No answer._");
+  expect(text).toContain("- **High:** Add self-checkout");
+  expect(text).toContain("### Ana\n\n- Add self-checkout (High). Feeling: Worried");
+  expect(text).toContain("### Talk about these\n\n- Ana: Add self-checkout (Worried)");
+  expect(text).toContain("### Not this sprint\n\n- Reading app");
+  await expect(page).toHaveURL(/\/process\/6$/);
+});

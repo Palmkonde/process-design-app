@@ -64,6 +64,22 @@ _Avoid_: Placeholder, input box, form field
 The page shown after a visitor finishes the last **Process Step**. It lists all their **Answers**, and the visitor can go from it back to any step. It is not a numbered step on the **Process Step Bar**.
 _Avoid_: Result, review page, confirmation
 
+**Summary File**:
+A Markdown file the browser downloads when the visitor presses Done on step 6. It holds every step's **Answer**: the problems, the Problem Statement, the ideas with their **Detail Question** answers, the **Priority Grid**, and who does what with each **Feeling**. Unlike the **Summary**, it is a file to keep or share, not a page.
+_Avoid_: Export, report, download
+
 **Sprint Board**:
 The board that holds **Sticky Notes** arranged in columns, where people drag a **Sticky Note** to show how its work is progressing.
 _Avoid_: Kanban, task board
+
+**Priority Grid**:
+The board on step 5's page: three rows, High, Mid and Low, by two columns, Now and Later. The visitor drags each idea detailed in step 4 (a **Sticky Note** from step 3) into one of the six boxes. The visitor cannot add or delete a note here: that is done in step 3. Notes not placed yet wait in a tray above the grid. The step 5 **Answer** is which box every note sits in.
+_Avoid_: Matrix, quadrant, priority board
+
+**Owner Lane**:
+A column on step 6's page for one person, named when the team types them in. A **Sticky Note** dragged into it belongs to that person. Only the Now notes from the **Priority Grid** come to step 6; they wait in a tray until someone takes them.
+_Avoid_: Assignee column, swimlane, person column
+
+**Feeling**:
+A meme picture the owner sticks on their **Sticky Note** on step 6 to show how they feel about that work, such as "Can't wait" or "Worried". Moving the note to another person clears it. Notes with a worried or unsure Feeling are listed under "Talk about these". Unlike a **Meme Sticker**, it belongs to one note.
+_Avoid_: Mood, reaction, emoji, Meme Sticker
