@@ -6,4 +6,4 @@ For the quick demo deployed on Vercel, **Sticky Notes** are saved in `localStora
 
 - Data is per browser. It is not shared between people and is lost if the browser storage is cleared.
 - Adding a backend later means replacing `lib/local-store.ts`, which both **Sticky Notes** (`components/sprint-board.tsx`) and **Meme Stickers** (`components/meme-stickers.tsx`) use, and the data model has to be settled first.
-- `lib/local-store.ts` also holds step 3's **Sticky Notes** (`components/ideas-step.tsx`) and its Marker ink (`components/ink-layer.tsx`), and step 1's **Sticky Notes** (`components/discovering-problems-step.tsx`), each under its own key, so a backend has to cover those too.
+- `lib/local-store.ts` also holds step 3's **Sticky Notes** (`components/ideas-step.tsx`) and its Marker ink (`components/ink-layer.tsx`), step 1's **Sticky Notes** (`components/discovering-problems-step.tsx`), and step 2's **Problem Statement** (`components/defining-the-problem-step.tsx`, stored as a 0-or-1-item list so it can reuse `createLocalStore` as-is), each under its own key, so a backend has to cover those too.

@@ -16,6 +16,14 @@ _Avoid_: Problem discovery, pain points
 One of 4 labeled zones on the **Discovering Problems** board: Bottleneck, Annoyance, Discomfort and Complication. The visitor can drag a **Sticky Note** between Quadrants to change which one it's in; nothing is stored about which Quadrant a note is in beyond its position.
 _Avoid_: Zone, bucket, category
 
+**Defining the Problem**:
+Step 2 on the **Process Step Bar**: the visitor fills in up to 3 fixed boxes — Action ("How we might"), Audience ("for") and Goal ("to"). Each box is a plain text box, not a **Sticky Note**: it cannot be dragged or added to, and any of the 3 can be left blank. The 3 answers assemble live into the **Problem Statement**.
+_Avoid_: Problem definition, HMW builder
+
+**Problem Statement**:
+The sentence "How we might [Action] for [Audience] to [Goal]", assembled live from **Defining the Problem**'s 3 boxes as the visitor types, with a blank box left empty in the sentence.
+_Avoid_: HMW statement, How Might We statement
+
 **Meme Sticker**:
 A team picture placed freely on screen that people drag anywhere and delete. It is decoration, not work: it belongs to no column.
 _Avoid_: Sticker, emoji, image, decoration
