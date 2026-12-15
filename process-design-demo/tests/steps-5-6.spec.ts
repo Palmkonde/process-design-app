@@ -247,7 +247,7 @@ test("Done on step 6 downloads a Markdown summary of every step", async ({ page 
 
   expect(text).toContain("# Workshop summary");
   expect(text).toContain("## Step 1: Discovering Problems\n\n- Queue at the desk");
-  expect(text).toContain("How we might **cut the queue** for **students** to **borrow in one minute**.");
+  expect(text).toContain("How might we **cut the queue** for **students** to **borrow in one minute**.");
   expect(text).toContain("- **What is this?** A scanner by the door");
   expect(text).toContain("- **How does it solve the problem?** _No answer._");
   expect(text).toContain("- **High:** Add self-checkout");
