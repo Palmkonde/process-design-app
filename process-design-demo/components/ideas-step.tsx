@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useSyncExternalStore } from "react";
 import { Plus, X } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,15 @@ export type IdeaNote = {
 // Kept apart from the Sprint Board's notes (ADR-0002).
 export const ideaNotes = createLocalStore<IdeaNote>("process-step-3:sticky-notes");
 
+// Hints for step 3: one is picked at random each time the step opens.
+const HINTS = [
+  "What should the idea solve?",
+  "Who would use this idea?",
+  "What is the smallest version you could try?",
+  "What would make this idea fail?",
+  "What do you wish already existed?",
+];
+
 const NOTE_COLOURS = ["bg-note-1 -rotate-1", "bg-note-2 rotate-1", "bg-note-3 -rotate-1"];
 
 // New notes fill the canvas in a grid so they do not land on top of each other.
@@ -33,6 +43,12 @@ export function IdeasStep({ onDone }: ProcessStepProps) {
   const notes = ideaNotes.useStored();
   // Pointer and note position at the start of a drag, like Meme Stickers.
   const drag = useRef<{ id: string; px: number; py: number; x: number; y: number } | null>(null);
+  // Picked after hydration so the server and the browser render the same HTML.
+  const [pick] = useState(() => {
+    let hint = "";
+    return () => (hint ||= HINTS[Math.floor(Math.random() * HINTS.length)]);
+  });
+  const hint = useSyncExternalStore(() => () => {}, pick, () => "");
 
   function addNote() {
     const last = notes.at(-1);
@@ -55,6 +71,7 @@ export function IdeasStep({ onDone }: ProcessStepProps) {
   return (
     <div className="flex flex-col items-start gap-4">
       <h2 className="font-heading text-2xl font-bold">Give us some Ideas</h2>
+      <p data-testid="hint" className="min-h-6 font-semibold text-muted-foreground">{hint}</p>
       <div className="relative min-h-[28rem] w-full rounded-2xl border-2 border-dashed border-outline bg-white/50">
         <Button
           aria-label="Add Sticky Note"
