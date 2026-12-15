@@ -53,7 +53,7 @@ test("a first visit to step 4 starts its own tour even though step 3's was skipp
   await seedIdea(page);
   await page.goto("/process/4");
   await expect(overlay(page)).toBeVisible();
-  await expect(page.getByText("Your ideas")).toBeVisible();
+  await expect(page.getByText("Your mission", { exact: true })).toBeVisible();
 });
 
 test("and step 3's tour still starts when step 4's was skipped", async ({ page }) => {
@@ -65,12 +65,25 @@ test("and step 3's tour still starts when step 4's was skipped", async ({ page }
 test("step 4's tour covers the idea chips, Ghost Notes and Done", async ({ page }) => {
   await seedIdea(page);
   await page.goto("/process/4");
-  expect(await walk(page)).toEqual(["Your ideas", "Ghost Notes", "Ready to move on?"]);
+  expect(await walk(page)).toEqual(["Your mission", "Your ideas", "Ghost Notes", "Ready to move on?"]);
 });
 
 test("with no ideas carried in, step 4's tour is short and has no chips to highlight", async ({ page }) => {
   await page.goto("/process/4");
-  expect(await walk(page)).toEqual(["Nothing here yet", "Ready to move on?"]);
+  expect(await walk(page)).toEqual(["Your mission", "Nothing here yet", "Ready to move on?"]);
+});
+
+test("during the tour a click on the lit-up Done button does not leave the step", async ({ page }) => {
+  await seedIdea(page);
+  await page.goto("/process/4");
+  await next(page).click(); // ideas
+  await next(page).click(); // Ghost Notes
+  await next(page).click(); // Done
+  await expect(page.getByText("Ready to move on?")).toBeVisible();
+  const box = (await page.locator('[data-tour="done-button"]').boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(/\/process\/4$/);
+  await expect(overlay(page)).toBeVisible();
 });
 
 test("Skip tour and finishing are not restarted by a reload, on each step", async ({ page }) => {
@@ -104,7 +117,7 @@ test("the ? button replays only its own step's tour from the first highlight", a
   await expect(overlay(page)).toBeHidden();
   await expect(async () => {
     await replay(page).click();
-    await expect(page.getByText("Your ideas")).toBeVisible({ timeout: 1000 });
+    await expect(page.getByText("Your mission", { exact: true })).toBeVisible({ timeout: 1000 });
   }).toPass();
 });
 

@@ -103,6 +103,7 @@ export function WelcomeTour({ tourKey, highlights }: { tourKey: string; highligh
       overlayColor: "rgba(20,15,5,0.65)",
       spotlightPadding: 8,
       spotlightRadius: 16,
+      blockTargetInteraction: true, // the tour only explains: a click on the lit-up Done must not leave the step
       dismissKeyAction: false, // Escape is handled below, as a skip.
     },
     tooltipComponent: FloatingTooltip,

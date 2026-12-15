@@ -9,12 +9,18 @@ import { PROCESS_STEPS } from "@/lib/process-steps";
 import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
 const TOUR_KEY = "step-4";
+const MISSION_HIGHLIGHT: TourHighlight = {
+  target: '[data-tour="mission"]',
+  title: "Your mission",
+  content: "Here is your mission do you understand???",
+};
 const DONE_HIGHLIGHT: TourHighlight = {
   target: '[data-tour="done-button"]',
   title: "Ready to move on?",
   content: "Click Done whenever you like. No need to answer everything.",
 };
 const TOUR_HIGHLIGHTS: TourHighlight[] = [
+  MISSION_HIGHLIGHT,
   {
     target: '[data-tour="idea-chips"]',
     title: "Your ideas",
@@ -29,6 +35,7 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
 ];
 // With no ideas carried in there are no chips or Ghost Notes to point at.
 const EMPTY_TOUR_HIGHLIGHTS: TourHighlight[] = [
+  MISSION_HIGHLIGHT,
   {
     target: '[data-tour="no-ideas"]',
     title: "Nothing here yet",
@@ -67,8 +74,12 @@ export function DetailIdeasStep() {
         <h2 className="font-heading text-2xl font-bold">{PROCESS_STEPS[4].name}</h2>
         <ReplayTourButton tourKey={TOUR_KEY} />
       </div>
-      <p data-testid="mission" className="font-semibold text-muted-foreground">
-        Mission: talk each idea through with your team. Open its Ghost Notes and discuss the two questions. Writing is optional.
+      <p data-testid="mission" data-tour="mission" className="font-semibold text-muted-foreground">
+        Mission: talk each idea through with your team.
+        <br />
+        Open its Ghost Notes and discuss the two questions.
+        <br />
+        Writing is optional.
       </p>
       {idea ? (
         <>
