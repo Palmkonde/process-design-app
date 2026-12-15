@@ -8,6 +8,10 @@ A tool to help people plan their sprint: they lay out the plan on a board and dr
 A movable note holding a short text that a visitor writes, drags and deletes. On the **Sprint Board** it stands for one unit of work. On a **Process Step**'s page it stands for an idea or a problem, depending on the step, and the ones the visitor keeps are carried on to the next step.
 _Avoid_: Card, task, story, ticket, idea
 
+**Ice Breaking**:
+Step 0 on the **Process Step Bar**: a physical, offline icebreaker game, explained as a prompt on the page. One member describes a printed photo from the table out loud; another draws it from the description alone, against a 1-minute **Timer** that the visitor starts and restarts each round. They compare the drawing to the photo, then repeat until everyone has described a photo. The page collects no **Answer**, so Done is always available.
+_Avoid_: Icebreaker game, warm-up activity
+
 **Discovering Problems**:
 Step 1 on the **Process Step Bar**: the visitor names problems from daily life as **Sticky Notes** on a board with 4 **Quadrants**. A static prompt, "The thing I feel ..., in my daily life.", sits above the board. Unlike step 3's canvas, this board has no drawing layer.
 _Avoid_: Problem discovery, pain points
@@ -33,7 +37,7 @@ A row of seven numbered **Process Steps** (0 through 6) that a visitor moves thr
 _Avoid_: Stepper, wizard, progress bar, timeline
 
 **Process Step**:
-One numbered stop on the **Process Step Bar**, with its own page, its own **Timer**, and its own shape shown as its icon on the **Process Step Bar**. The visitor gives an **Answer** there. A step is done, current or locked. It is done when the visitor says so, which they can only do once it has an **Answer**. What a step's shape means, beyond being its icon, is not decided yet.
+One numbered stop on the **Process Step Bar**, with its own page, its own **Timer**, and its own shape shown as its icon on the **Process Step Bar**. The visitor gives an **Answer** there. A step is done, current or locked. It is done when the visitor says so; for a step whose page collects an **Answer**, they can only say so once it has one. A step with no **Answer**, such as step 0, can be marked done at any time. What a step's shape means, beyond being its icon, is not decided yet.
 _Avoid_: Stage, milestone, phase, column
 
 **Timer**:
