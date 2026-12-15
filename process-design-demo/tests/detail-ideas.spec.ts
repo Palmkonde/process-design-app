@@ -157,7 +157,7 @@ async function writeThenBackToStep3(page: Page, ...ideas: string[]) {
 
 test("editing an idea in step 3 keeps its step 4 notes", async ({ page }) => {
   await writeThenBackToStep3(page, "plant trees");
-  await step3Notes(page).click();
+  await page.getByTestId("sticky-note").dblclick();
   await page.keyboard.press("End");
   await page.keyboard.type(" everywhere");
   await step(page, 4).click();

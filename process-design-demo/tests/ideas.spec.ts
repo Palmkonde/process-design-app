@@ -25,7 +25,7 @@ test("clicking a note's text edits it", async ({ page }) => {
   await add(page).click();
   await page.keyboard.type("typo");
   await page.getByRole("heading", { name: "Give us some Ideas" }).click(); // blur
-  await notes(page).click();
+  await note(page, 0).dblclick();
   await page.keyboard.press("End");
   await page.keyboard.type("s fixed");
   await expect(notes(page)).toHaveValue("typos fixed");
@@ -113,6 +113,23 @@ test("dragging a note moves only that note and it stays where it was dropped", a
   await expect(notes(page).nth(0)).toHaveValue("one");
 });
 
+test("a note drags by its text every time; a single click only selects, a double-click edits", async ({ page }) => {
+  await addTwoNotes(page);
+  const start = (await note(page, 0).boundingBox())!;
+  await dragBy(page, 0, 30, 50);
+  await dragBy(page, 0, 20, 40); // a second press on the same text still moves it
+  const end = (await note(page, 0).boundingBox())!;
+  expect(end.x - start.x).toBeCloseTo(50, 0);
+  expect(end.y - start.y).toBeCloseTo(90, 0);
+  await expect(notes(page).nth(0)).not.toBeFocused();
+
+  await note(page, 0).dblclick();
+  await expect(notes(page).nth(0)).toBeFocused();
+  await page.keyboard.press("End");
+  await page.keyboard.type("!");
+  await expect(notes(page).nth(0)).toHaveValue("one!");
+});
+
 test("a dragged note keeps its place after a reload and after leaving step 3", async ({ page }) => {
   await addTwoNotes(page);
   await dragBy(page, 1, 40, 120);
@@ -156,7 +173,7 @@ test("editing or deleting notes after Done leaves step 3 done and updates step 4
   await done(page).click();
   await step(page, 3).click();
   await page.getByRole("button", { name: "Delete Sticky Note" }).first().click();
-  await notes(page).click();
+  await note(page, 0).dblclick();
   await page.keyboard.type(" now");
   await step(page, 4).click();
   await expect(step(page, 3).locator("svg")).toBeVisible();
