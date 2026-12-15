@@ -13,8 +13,12 @@ Step 0 on the **Process Step Bar**: a physical, offline icebreaker game, explain
 _Avoid_: Icebreaker game, warm-up activity
 
 **Discovering Problems**:
-Step 1 on the **Process Step Bar**: the visitor names problems from daily life as **Sticky Notes** on a board with 4 **Quadrants**. A static prompt, "The thing I feel ..., in my daily life.", sits above the board, followed by a second line asking the visitor to pick just one Sticky Note to carry into **Defining the Problem** (step 2) once they're done. Unlike step 3's canvas, this board has no drawing layer.
+Step 1 on the **Process Step Bar**: the visitor names problems from daily life as **Sticky Notes** on a board with 4 **Quadrants**. A static prompt, "The thing I feel ..., in my daily life.", sits above the board, followed by a second line asking the visitor to pick just one Sticky Note to carry into **Defining the Problem** (step 2) once they're done. Unlike step 3's canvas, this board has no drawing layer. The page has two phases. In Adding, the visitor adds, drags, edits and deletes notes, then clicks "Next: pick one" once a note has text. In Picking, a click on a note makes it the **Chosen Problem** and notes can't be dragged or edited; "Back to adding" returns to the board. Done sits in Picking and needs a **Chosen Problem**. Opening step 1 with a **Chosen Problem** saved opens it in Picking.
 _Avoid_: Problem discovery, pain points
+
+**Chosen Problem**:
+The one **Sticky Note** on **Discovering Problems** that the team carries into **Defining the Problem**, picked in step 1's Picking phase. Clicking it again un-picks it; clicking another note moves the pick. It is part of step 1's **Answer**, kept like the notes. Deleting the note clears the pick. The **Summary File** marks it in step 1's list.
+_Avoid_: Selected note, carried note, winner
 
 **Quadrant**:
 One of 4 labeled zones on the **Discovering Problems** board: Bottleneck, Annoyance, Discomfort and Complication. The visitor can drag a **Sticky Note** between Quadrants to change which one it's in; nothing is stored about which Quadrant a note is in beyond its position.
