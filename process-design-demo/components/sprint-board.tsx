@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useMemo, useState, useSyncExternalStore } from "react";
+import { type FormEvent, useState } from "react";
 import {
   KanbanBoard,
   KanbanCard,
@@ -9,6 +9,8 @@ import {
   KanbanProvider,
 } from "@/components/kibo-ui/kanban";
 import { Button } from "@/components/ui/button";
+import { createLocalStore } from "@/lib/local-store";
+import { cn } from "@/lib/utils";
 
 // Placeholder columns until the real process is decided.
 const COLUMNS = [
@@ -17,37 +19,30 @@ const COLUMNS = [
   { id: "done", name: "Done" },
 ];
 
+// Colors follow column position, not column id, so adding or renaming a
+// column never loses its color. The palette repeats after three columns.
+const PALETTE = [
+  { note: "bg-note-1 -rotate-1", lane: "bg-note-1/25 border-lane-edge-1" },
+  { note: "bg-note-2 rotate-1", lane: "bg-note-2/25 border-lane-edge-2" },
+  { note: "bg-note-3 -rotate-1", lane: "bg-note-3/25 border-lane-edge-3" },
+];
+
+const paletteFor = (columnId: string) =>
+  PALETTE[COLUMNS.findIndex((c) => c.id === columnId) % PALETTE.length];
+
 type StickyNote = { id: string; name: string; column: string };
 
-const STORAGE_KEY = "sprint-board:sticky-notes";
-
-// localStorage is browser-only: the server renders an empty board and the
-// client swaps in the saved notes after hydration.
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-const getSnapshot = () => localStorage.getItem(STORAGE_KEY) ?? "[]";
-const getServerSnapshot = () => "[]";
-
-function saveNotes(notes: StickyNote[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-  listeners.forEach((listener) => listener());
-}
+const store = createLocalStore<StickyNote>("sprint-board:sticky-notes");
 
 export function SprintBoard() {
-  const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const notes: StickyNote[] = useMemo(() => JSON.parse(snapshot), [snapshot]);
+  const notes = store.useStored();
   const [draft, setDraft] = useState("");
 
   function addNote(event: FormEvent) {
     event.preventDefault();
     const name = draft.trim();
     if (!name) return;
-    saveNotes([...notes, { id: crypto.randomUUID(), name, column: COLUMNS[0].id }]);
+    store.save([...notes, { id: crypto.randomUUID(), name, column: COLUMNS[0].id }]);
     setDraft("");
   }
 
@@ -58,18 +53,42 @@ export function SprintBoard() {
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder="New sticky note"
-          className="h-8 flex-1 rounded-lg border bg-transparent px-2.5 text-sm"
+          className="h-10 flex-1 rounded-xl border-2 border-outline bg-white px-3 text-sm outline-none"
         />
-        <Button type="submit">Add</Button>
+        <Button
+          type="submit"
+          className="h-10 rounded-xl border-2 border-outline px-5 font-bold shadow-hard-sm"
+        >
+          Add
+        </Button>
       </form>
-      <KanbanProvider columns={COLUMNS} data={notes} onDataChange={saveNotes}>
+      <KanbanProvider columns={COLUMNS} data={notes} onDataChange={store.save}>
         {(column) => (
-          <KanbanBoard id={column.id} key={column.id}>
-            <KanbanHeader>{column.name}</KanbanHeader>
+          <KanbanBoard
+            id={column.id}
+            key={column.id}
+            className={cn(
+              "divide-y-0 rounded-2xl border-2 border-dashed shadow-none",
+              paletteFor(column.id).lane,
+            )}
+          >
+            <KanbanHeader className="font-heading text-lg font-bold">
+              {column.name}{" "}
+              <span className="ml-1 rounded-full bg-white px-2 py-0.5 font-sans text-xs">
+                {notes.filter((note) => note.column === column.id).length}
+              </span>
+            </KanbanHeader>
             <KanbanCards<StickyNote> id={column.id}>
               {(note) => (
-                <KanbanCard key={note.id} {...note}>
-                  <p className="text-sm">{note.name}</p>
+                <KanbanCard
+                  key={note.id}
+                  {...note}
+                  className={cn(
+                    "rounded-sm border-2 border-outline shadow-hard ring-0",
+                    paletteFor(note.column).note,
+                  )}
+                >
+                  <p className="text-sm font-semibold">{note.name}</p>
                 </KanbanCard>
               )}
             </KanbanCards>
