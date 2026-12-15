@@ -9,6 +9,7 @@ import {
   KanbanProvider,
 } from "@/components/kibo-ui/kanban";
 import { useProcessProgress } from "@/components/process/process-shell";
+import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 import { Button } from "@/components/ui/button";
 import { ideaNotes } from "@/components/ideas-step";
 import { createLocalStore } from "@/lib/local-store";
@@ -38,6 +39,47 @@ const COLUMNS: Cell[] = [
   ...LEVELS.flatMap((level) =>
     WHEN.map((when) => ({ id: `${when.id}-${level.id}`, name: when.name, when: when.id, level })),
   ),
+];
+
+// Step 5's Welcome Tour (ADR-0004). It only looks and explains.
+const TOUR_KEY = "step-5";
+const TOUR_HIGHLIGHTS: TourHighlight[] = [
+  {
+    target: '[data-tour="step-5-title"]',
+    title: "What you do here",
+    content: "Sort the ideas from Step 4: how important each one is, and whether to do it now or later.",
+  },
+  {
+    target: '[data-tour="step-5-tray"]',
+    title: "Ideas wait here",
+    content: "Every idea from Step 4 starts in Not sorted yet. Drag each one into a box below.",
+  },
+  {
+    target: '[data-tour="step-5-when"]',
+    title: "Columns say when",
+    content: "Now means this sprint. Later means after it.",
+  },
+  {
+    target: '[data-tour="step-5-levels"]',
+    title: "Rows say how important",
+    content: "High at the top, then Mid, then Low.",
+  },
+  {
+    target: '[data-tour="done-button"]',
+    title: "When you're done",
+    content: "Once every idea has a box, click Done. The Now ideas go on to Step 6.",
+  },
+];
+
+// With no ideas yet there is no grid, so the tour points at the empty panel instead.
+const EMPTY_TOUR_HIGHLIGHTS: TourHighlight[] = [
+  TOUR_HIGHLIGHTS[0],
+  {
+    target: '[data-tour="step-5-empty"]',
+    title: "No ideas yet",
+    content: "The ideas come from Steps 3 and 4. Once there are some, you sort them here.",
+  },
+  TOUR_HIGHLIGHTS[TOUR_HIGHLIGHTS.length - 1],
 ];
 
 export type PriorityNote = {
@@ -88,83 +130,106 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
 
   return (
     <section className="flex flex-col gap-5">
+      <WelcomeTour
+        tourKey={TOUR_KEY}
+        highlights={notes.length ? TOUR_HIGHLIGHTS : EMPTY_TOUR_HIGHLIGHTS}
+      />
       <header>
         <p className="font-heading text-sm font-bold text-muted-foreground">Step 5</p>
-        <h2 className="font-heading text-3xl font-bold tracking-tight">{PROCESS_STEPS[5].name}</h2>
+        <div className="flex items-center gap-2">
+          <h2 data-tour="step-5-title" className="font-heading text-3xl font-bold tracking-tight">
+            {PROCESS_STEPS[5].name}
+          </h2>
+          <ReplayTourButton tourKey={TOUR_KEY} />
+        </div>
         <p className="text-sm text-muted-foreground">
           Drag each sticky note into a box. Rows say how important. Columns say when.
         </p>
       </header>
 
       {notes.length === 0 ? (
-        <p className="rounded-2xl border-2 border-dashed border-outline/40 bg-muted/60 p-6 text-center text-sm text-muted-foreground">
+        <p
+          data-tour="step-5-empty"
+          className="rounded-2xl border-2 border-dashed border-outline/40 bg-muted/60 p-6 text-center text-sm text-muted-foreground"
+        >
           No ideas yet. Write some in Step 3, then detail them in Step 4.
         </p>
       ) : (
-        <KanbanProvider
-          columns={COLUMNS}
-          data={notes}
-          onDataChange={store.save}
-          className="grid-flow-row grid-cols-[auto_1fr_1fr]"
-        >
-          {(cell) => (
-            <Fragment key={cell.id}>
-              {cell.id === "now-high" && (
-                <>
-                  <div aria-hidden />
-                  {WHEN.map((when) => (
-                    <div key={when.id} className="-mb-2 flex items-baseline gap-2 pt-2">
-                      <h3 className="font-heading text-2xl font-bold">{when.name}</h3>
-                      <span className="text-sm text-muted-foreground">{when.hint}</span>
+        <div>
+          <KanbanProvider
+            columns={COLUMNS}
+            data={notes}
+            onDataChange={store.save}
+            className="grid-flow-row grid-cols-[auto_1fr_1fr]"
+          >
+            {(cell) => (
+              <Fragment key={cell.id}>
+                {cell.id === "now-high" && (
+                  <>
+                    <div aria-hidden />
+                    {/* One element across both columns, so the tour can highlight it. */}
+                    <div data-tour="step-5-when" className="col-span-2 -mb-2 grid grid-cols-2 gap-4 pt-2">
+                      {WHEN.map((when) => (
+                        <div key={when.id} className="flex items-baseline gap-2">
+                          <h3 className="font-heading text-2xl font-bold">{when.name}</h3>
+                          <span className="text-sm text-muted-foreground">{when.hint}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </>
-              )}
-              {cell.when === "now" && (
-                <div className="flex items-center pr-1">
-                  <h3 className="font-heading text-2xl font-bold">{cell.level?.name}</h3>
-                </div>
-              )}
-              <KanbanBoard
-                id={cell.id}
-                className={cn(
-                  "min-h-36 divide-y-0 rounded-2xl border-2 shadow-none",
-                  cell.id === TRAY
-                    ? "col-span-3 min-h-24 border-dashed border-outline/40 bg-muted/60"
-                    : cn(
-                        cell.level?.edge,
-                        cell.when === "now" ? "bg-white" : "border-dashed bg-white/50",
-                      ),
+                  </>
                 )}
-              >
-                <KanbanHeader className="font-heading text-lg font-bold">
-                  {cell.id === TRAY && `${cell.name} `}
-                  <span className="rounded-full bg-muted px-2 py-0.5 font-sans text-xs">
-                    {notes.filter((n) => n.column === cell.id).length}
-                  </span>
-                </KanbanHeader>
-                <KanbanCards<PriorityNote>
+                {cell.when === "now" && (
+                  <div
+                    data-tour={cell.level?.id === "high" ? "step-5-levels" : undefined}
+                    className="flex items-center pr-1"
+                  >
+                    <h3 className="font-heading text-2xl font-bold">{cell.level?.name}</h3>
+                  </div>
+                )}
+                <KanbanBoard
                   id={cell.id}
-                  className={cell.id === TRAY ? "flex-row flex-wrap" : undefined}
-                >
-                  {(note) => (
-                    <KanbanCard
-                      key={note.id}
-                      {...note}
-                      className={cn(
-                        "rounded-sm border-2 border-outline shadow-hard ring-0",
-                        levelOf(note.column)?.note ?? "bg-white",
-                        cell.id === TRAY && "w-44",
-                      )}
-                    >
-                      <p className="text-sm font-semibold whitespace-pre-line">{note.name}</p>
-                    </KanbanCard>
+                  className={cn(
+                    "min-h-36 divide-y-0 rounded-2xl border-2 shadow-none",
+                    cell.id === TRAY
+                      ? "col-span-3 min-h-24 border-dashed border-outline/40 bg-muted/60"
+                      : cn(
+                          cell.level?.edge,
+                          cell.when === "now" ? "bg-white" : "border-dashed bg-white/50",
+                        ),
                   )}
-                </KanbanCards>
-              </KanbanBoard>
-            </Fragment>
-          )}
-        </KanbanProvider>
+                >
+                  <KanbanHeader
+                    data-tour={cell.id === TRAY ? "step-5-tray" : undefined}
+                    className="font-heading text-lg font-bold"
+                  >
+                    {cell.id === TRAY && `${cell.name} `}
+                    <span className="rounded-full bg-muted px-2 py-0.5 font-sans text-xs">
+                      {notes.filter((n) => n.column === cell.id).length}
+                    </span>
+                  </KanbanHeader>
+                  <KanbanCards<PriorityNote>
+                    id={cell.id}
+                    className={cell.id === TRAY ? "flex-row flex-wrap" : undefined}
+                  >
+                    {(note) => (
+                      <KanbanCard
+                        key={note.id}
+                        {...note}
+                        className={cn(
+                          "rounded-sm border-2 border-outline shadow-hard ring-0",
+                          levelOf(note.column)?.note ?? "bg-white",
+                          cell.id === TRAY && "w-44",
+                        )}
+                      >
+                        <p className="text-sm font-semibold whitespace-pre-line">{note.name}</p>
+                      </KanbanCard>
+                    )}
+                  </KanbanCards>
+                </KanbanBoard>
+              </Fragment>
+            )}
+          </KanbanProvider>
+        </div>
       )}
 
       <div className="flex items-center justify-end gap-3">
@@ -178,6 +243,7 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
         <Button
           type="button"
           disabled={!canFinish}
+          data-tour="done-button"
           onClick={onDone ?? finishStep}
           className="h-10 rounded-xl border-2 border-outline px-6 font-bold shadow-hard-sm"
         >

@@ -21,6 +21,9 @@ async function seed(page: Page, path: string, values: Record<string, unknown>) {
   await page.goto(path);
   await page.evaluate((v) => {
     localStorage.clear();
+    // The Welcome Tours are tested in welcome-tour-5-6.spec.ts; keep them out of the way here.
+    localStorage.setItem("welcome-tour:step-5:seen", "1");
+    localStorage.setItem("welcome-tour:step-6:seen", "1");
     for (const [key, value] of Object.entries(v)) localStorage.setItem(key, JSON.stringify(value));
   }, values);
   await page.reload();

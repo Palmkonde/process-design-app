@@ -52,6 +52,7 @@ test("Done on the last step stays on it", async ({ page }) => {
   // Step 6's Done needs every note owned and given a Feeling, so start from a finished board.
   await page.goto("/process/6");
   await page.evaluate(() => {
+    localStorage.setItem("welcome-tour:step-6:seen", "1"); // the tour would cover Done
     const set = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value));
     set("process-step-3:sticky-notes", [
       { id: "a", text: "Add self-checkout", x: 0, y: 0, colour: 0, createdAt: "" },
