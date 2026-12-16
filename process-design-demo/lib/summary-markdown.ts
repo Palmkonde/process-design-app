@@ -1,5 +1,12 @@
 import { userStorySentence, type DetailAnswer } from "@/lib/detail-answers";
-import { sprintPoints, type Effort } from "@/lib/effort";
+import {
+  inColumn,
+  PRIORITY_COLUMNS,
+  PRIORITY_LEVELS,
+  sprintPoints,
+  type Effort,
+  type Level,
+} from "@/lib/priority-grid";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 import { sprintGoalSentence, type SprintGoalFields } from "@/lib/sprint-goal";
 
@@ -7,7 +14,6 @@ import { sprintGoalSentence, type SprintGoalFields } from "@/lib/sprint-goal";
 // visitor presses Done on the last step. Pure, so it is easy to test.
 
 type Text = { id: string; text: string };
-type Level = "high" | "mid" | "low";
 
 export type SummaryData = {
   date: Date;
@@ -25,12 +31,6 @@ export type SummaryData = {
   /** Step 6: the Sprint Backlog notes, each with its owner (a person id or "tray") and Feeling caption. */
   owned: { id: string; name: string; column: string; level: Level; feeling?: string; worry?: boolean }[];
 };
-
-const LEVELS: { id: Level; name: string }[] = [
-  { id: "high", name: "High" },
-  { id: "mid", name: "Mid" },
-  { id: "low", name: "Low" },
-];
 
 const NONE = "_Nothing yet._";
 
@@ -81,12 +81,9 @@ export function buildSummaryMarkdown(data: SummaryData): string {
   if (!data.priorities.length) out.push(NONE, "");
   else {
     out.push(`Sprint Backlog: ${sprintPoints(data.priorities)} of ${data.capacity} effort points.`, "");
-    for (const when of [
-      { id: "now", name: "Sprint Backlog" },
-      { id: "later", name: "Product Backlog" },
-    ]) {
+    for (const when of PRIORITY_COLUMNS) {
       out.push(`### ${when.name}`, "");
-      for (const level of LEVELS) {
+      for (const level of PRIORITY_LEVELS) {
         const names = data.priorities
           .filter((n) => n.column === `${when.id}-${level.id}`)
           .map((n) => `${inline(n.name)} (${n.size})`);
@@ -102,7 +99,7 @@ export function buildSummaryMarkdown(data: SummaryData): string {
 
   // Step 6
   out.push(heading(6), "");
-  const levelName = (level: Level) => LEVELS.find((l) => l.id === level)?.name ?? level;
+  const levelName = (level: Level) => PRIORITY_LEVELS.find((l) => l.id === level)?.name ?? level;
   if (!data.owned.length) out.push(NONE, "");
   for (const person of data.people) {
     const theirs = data.owned.filter((n) => n.column === person.id);
@@ -128,7 +125,7 @@ export function buildSummaryMarkdown(data: SummaryData): string {
       "",
     );
   }
-  const later = data.priorities.filter((n) => n.column.startsWith("later-"));
+  const later = data.priorities.filter((n) => inColumn(n.column, "later"));
   if (later.length) out.push("### Not this sprint", "", ...later.map((n) => item(n.name)), "");
 
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";

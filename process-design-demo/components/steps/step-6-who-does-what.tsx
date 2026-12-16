@@ -20,16 +20,12 @@ import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-to
 import { Button } from "@/components/ui/button";
 import { createLocalStore } from "@/lib/local-store";
 import { MEMES, memeById } from "@/lib/memes";
+import { inColumn, PRIORITY_LEVELS, type Level } from "@/lib/priority-grid";
 import { cn } from "@/lib/utils";
 
 // Same colours as the Priority Grid on step 5, so a note keeps its look.
-const LEVELS = {
-  high: { name: "High", note: "bg-note-2" },
-  mid: { name: "Mid", note: "bg-note-1" },
-  low: { name: "Low", note: "bg-note-3" },
-} as const;
-type Level = keyof typeof LEVELS;
-const LEVEL_ORDER: Level[] = ["high", "mid", "low"];
+const LEVEL_NOTES = { high: "bg-note-2", mid: "bg-note-1", low: "bg-note-3" };
+const LEVEL_ORDER: Level[] = PRIORITY_LEVELS.map((l) => l.id);
 
 // Owner Lanes take their colour from their position (ADR-0003).
 const LANES = [
@@ -84,7 +80,7 @@ type OwnedNote = {
 };
 
 const peopleStore = createLocalStore<Person>("process:step-6:people");
-// Step 6's Answer: every Now note with its owner and Feeling (ADR-0002).
+// Step 6's Answer: every Sprint Backlog note with its owner and Feeling (ADR-0002).
 const store = createLocalStore<OwnedNote>("process:step-6:answer");
 
 const levelOf = (column: string) => column.split("-")[1] as Level;
@@ -98,29 +94,29 @@ function useOwnedNotes() {
   const fromStep5 = usePriorityNotes();
   const people = peopleStore.useStored();
   const stored = store.useStored();
-  const nowNotes = fromStep5
-    .filter((n) => n.column.startsWith("now-"))
+  const sprintNotes = fromStep5
+    .filter((n) => inColumn(n.column, "now"))
     .sort((a, b) => LEVEL_ORDER.indexOf(levelOf(a.column)) - LEVEL_ORDER.indexOf(levelOf(b.column)));
-  const laterNotes = fromStep5.filter((n) => n.column.startsWith("later-"));
-  const nowById = new Map(nowNotes.map((n) => [n.id, n]));
+  const backlogNotes = fromStep5.filter((n) => inColumn(n.column, "later"));
+  const sprintById = new Map(sprintNotes.map((n) => [n.id, n]));
   const storedIds = new Set(stored.map((n) => n.id));
   const personIds = new Set(people.map((p) => p.id));
   const notes: OwnedNote[] = [
     ...stored
-      .filter((n) => nowById.has(n.id))
+      .filter((n) => sprintById.has(n.id))
       .map((n) => {
-        const source = nowById.get(n.id)!;
+        const source = sprintById.get(n.id)!;
         const column = n.column === TRAY || personIds.has(n.column) ? n.column : TRAY;
         return { ...n, name: source.name, level: levelOf(source.column), column };
       }),
-    ...nowNotes
+    ...sprintNotes
       .filter((n) => !storedIds.has(n.id))
       .map((n) => ({ id: n.id, name: n.name, column: TRAY, level: levelOf(n.column) })),
   ];
-  return { people, nowNotes, laterNotes, notes };
+  return { people, sprintNotes, backlogNotes, notes };
 }
 
-// Step 6's Answer for the Summary: the people, and each Now note with its owner and Feeling.
+// Step 6's Answer for the Summary: the people, and each Sprint Backlog note with its owner and Feeling.
 export function useAssignTaskAnswer() {
   const { people, notes } = useOwnedNotes();
   const owned = notes.map((n) => ({ ...n, feeling: feelingOf(n)?.feeling, worry: feelingOf(n)?.worry }));
@@ -129,7 +125,7 @@ export function useAssignTaskAnswer() {
 
 export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
   const { finishStep } = useProcessProgress();
-  const { people, nowNotes, laterNotes, notes } = useOwnedNotes();
+  const { people, sprintNotes, backlogNotes, notes } = useOwnedNotes();
   const [draft, setDraft] = useState("");
 
   const columns = [{ id: TRAY, name: "Not taken yet" }, ...people];
@@ -217,7 +213,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
         </ul>
       </div>
 
-      {nowNotes.length === 0 ? (
+      {sprintNotes.length === 0 ? (
         <p
           data-tour="owner-lanes"
           className="rounded-2xl border-2 border-dashed border-outline/40 bg-muted/60 p-6 text-center text-sm text-muted-foreground"
@@ -261,13 +257,13 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
                         {...note}
                         className={cn(
                           "rounded-sm border-2 border-outline shadow-hard ring-0",
-                          LEVELS[note.level].note,
+                          LEVEL_NOTES[note.level],
                           TILT[note.name.length % TILT.length],
                           column.id === TRAY && "w-48",
                         )}
                       >
                         <span className="w-fit shrink-0 whitespace-nowrap rounded-full border border-outline/40 bg-white/70 px-2 text-[10px] font-bold uppercase tracking-wide">
-                          {LEVELS[note.level].name}
+                          {PRIORITY_LEVELS[LEVEL_ORDER.indexOf(note.level)].name}
                         </span>
                         <p className="text-sm font-semibold whitespace-pre-line">{note.name}</p>
                         {note.column !== TRAY && (
@@ -286,13 +282,13 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
         </div>
       )}
 
-      {laterNotes.length > 0 && (
+      {backlogNotes.length > 0 && (
         <details className="rounded-2xl border-2 border-dashed border-outline/30 px-4 py-3 text-sm">
           <summary className="cursor-pointer font-heading text-lg font-bold">
-            Not this sprint ({laterNotes.length})
+            Not this sprint ({backlogNotes.length})
           </summary>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {laterNotes.map((n) => (
+            {backlogNotes.map((n) => (
               <li key={n.id} className="rounded-sm border border-outline/30 bg-white/60 px-2 py-1">
                 {n.name}
               </li>

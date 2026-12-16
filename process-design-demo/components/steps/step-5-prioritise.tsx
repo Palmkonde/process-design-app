@@ -14,21 +14,27 @@ import { StepHeader } from "@/components/process/step-header";
 import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 import { Button } from "@/components/ui/button";
 import { ideaNotes } from "@/components/ideas-step";
-import { DEFAULT_CAPACITY, EFFORT_POINTS, sprintPoints, type Effort } from "@/lib/effort";
 import { createLocalStore } from "@/lib/local-store";
+import {
+  DEFAULT_CAPACITY,
+  EFFORT_POINTS,
+  PRIORITY_COLUMNS,
+  PRIORITY_LEVELS,
+  sprintPoints,
+  type Effort,
+} from "@/lib/priority-grid";
 import { cn } from "@/lib/utils";
 
 // Priority Grid: three rows (how valuable) x two columns (this sprint or later).
-const WHEN = [
-  { id: "now", name: "Sprint Backlog", hint: "we commit to these this sprint" },
-  { id: "later", name: "Product Backlog", hint: "stays in the backlog for later" },
-] as const;
+const HINTS = { now: "we commit to these this sprint", later: "stays in the backlog for later" };
+const WHEN = PRIORITY_COLUMNS.map((column) => ({ ...column, hint: HINTS[column.id] }));
 
-const LEVELS = [
-  { id: "high", name: "High value", note: "bg-note-2 rotate-1", edge: "border-lane-edge-2" },
-  { id: "mid", name: "Mid value", note: "bg-note-1 -rotate-1", edge: "border-lane-edge-1" },
-  { id: "low", name: "Low value", note: "bg-note-3 rotate-1", edge: "border-lane-edge-3" },
-] as const;
+const STYLES = {
+  high: { note: "bg-note-2 rotate-1", edge: "border-lane-edge-2" },
+  mid: { note: "bg-note-1 -rotate-1", edge: "border-lane-edge-1" },
+  low: { note: "bg-note-3 rotate-1", edge: "border-lane-edge-3" },
+};
+const LEVELS = PRIORITY_LEVELS.map(({ id, name }) => ({ id, name: `${name} value`, ...STYLES[id] }));
 
 const TRAY = "tray";
 
