@@ -46,43 +46,50 @@ const COLUMNS: Cell[] = [
 
 // Step 5's Welcome Tour (ADR-0004). It only looks and explains.
 const TOUR_KEY = "step-5";
+const VALUE_HIGHLIGHT: TourHighlight = {
+  target: '[data-tour="step-5-grid"]',
+  placement: "top", // the grid is taller than a phone screen
+  source: "Scrum",
+  title: "Most valuable first",
+  content: "Scrum teams do the most valuable work first. Drag each story into the row for how much it helps.",
+};
+const NEXT_HIGHLIGHT: TourHighlight = {
+  target: '[data-tour="done-button"]',
+  title: "What happens next",
+  content: "Step 6 decides who does each story in the Sprint Backlog.",
+};
 const TOUR_HIGHLIGHTS: TourHighlight[] = [
-  {
-    target: '[data-tour="step-5-title"]',
-    title: "What you do here",
-    content: "Sort the ideas from Step 4: how valuable each one is, and whether it goes in the Sprint Backlog.",
-  },
-  {
-    target: '[data-tour="step-5-tray"]',
-    title: "Ideas wait here",
-    content: "Every idea from Step 4 starts in Not sorted yet. Drag each one into a box below.",
-  },
+  VALUE_HIGHLIGHT,
   {
     target: '[data-tour="step-5-when"]',
-    title: "Columns say when",
-    content: "Sprint Backlog means we commit to it this sprint. Product Backlog means it stays for later.",
+    source: "Scrum",
+    title: "This sprint or later",
+    content: "Stories you'll do now go in the Sprint Backlog. The rest wait in the Product Backlog.",
   },
   {
-    target: '[data-tour="step-5-levels"]',
-    title: "Rows say how valuable",
-    content: "High value at the top, then Mid value, then Low value.",
+    target: '[data-tour="step-5-size"]',
+    source: "Used with Scrum",
+    title: "How big is it?",
+    content: "Give each story a size: S, M or L. It's a rough guess, not a promise.",
   },
   {
-    target: '[data-tour="done-button"]',
-    title: "When you're done",
-    content: "Once every idea has a box, click Done. The Sprint Backlog goes on to Step 6.",
+    target: '[data-tour="step-5-capacity"]',
+    source: "Used with Scrum",
+    title: "Know your limit",
+    content: "A sprint only has room for so much. If the sizes add up to more than your capacity, you'll see a warning.",
   },
+  NEXT_HIGHLIGHT,
 ];
 
-// With no ideas yet there is no grid, so the tour points at the empty panel instead.
+// With no ideas yet there is no grid, so the tour points at the title and the empty panel.
 const EMPTY_TOUR_HIGHLIGHTS: TourHighlight[] = [
-  TOUR_HIGHLIGHTS[0],
+  { ...VALUE_HIGHLIGHT, target: '[data-tour="step-5-title"]', placement: "auto" },
   {
     target: '[data-tour="step-5-empty"]',
-    title: "No ideas yet",
-    content: "The ideas come from Steps 3 and 4. Once there are some, you sort them here.",
+    title: "No stories yet",
+    content: "Write ideas in step 3 and turn them into stories in step 4. Then sort them here.",
   },
-  TOUR_HIGHLIGHTS[TOUR_HIGHLIGHTS.length - 1],
+  NEXT_HIGHLIGHT,
 ];
 
 export type PriorityNote = {
@@ -190,90 +197,87 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
               />
             </label>
           </div>
-          <KanbanProvider
-            columns={COLUMNS}
-            data={notes}
-            onDataChange={store.save}
-            className="grid-flow-row grid-cols-[auto_1fr_1fr]"
-          >
-            {(cell) => (
-              <Fragment key={cell.id}>
-                {cell.id === "now-high" && (
-                  <>
-                    <div aria-hidden />
-                    {/* One element across both columns, so the tour can highlight it. */}
-                    <div data-tour="step-5-when" className="col-span-2 -mb-2 grid grid-cols-2 gap-4 pt-2">
-                      {WHEN.map((when) => (
-                        <div key={when.id} className="flex flex-wrap items-baseline gap-x-2">
-                          <h3 className="font-heading text-lg font-bold sm:text-2xl">{when.name}</h3>
-                          <span className="text-sm text-muted-foreground">{when.hint}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
-                {cell.when === "now" && (
-                  <div
-                    data-tour={cell.level?.id === "high" ? "step-5-levels" : undefined}
-                    className="flex items-center pr-1"
-                  >
-                    <h3 className="w-14 font-heading text-lg font-bold sm:w-auto sm:text-2xl">{cell.level?.name}</h3>
-                  </div>
-                )}
-                <KanbanBoard
-                  id={cell.id}
-                  className={cn(
-                    "min-h-36 divide-y-0 rounded-2xl border-2 shadow-none",
-                    cell.id === TRAY
-                      ? "col-span-3 min-h-24 border-dashed border-outline/40 bg-muted/60"
-                      : cn(
-                          cell.level?.edge,
-                          cell.when === "now" ? "bg-white" : "border-dashed bg-white/50",
-                        ),
+          <div data-tour="step-5-grid">
+            <KanbanProvider
+              columns={COLUMNS}
+              data={notes}
+              onDataChange={store.save}
+              className="grid-flow-row grid-cols-[auto_1fr_1fr]"
+            >
+              {(cell) => (
+                <Fragment key={cell.id}>
+                  {cell.id === "now-high" && (
+                    <>
+                      <div aria-hidden />
+                      {/* One element across both columns, so the tour can highlight it. */}
+                      <div data-tour="step-5-when" className="col-span-2 -mb-2 grid grid-cols-2 gap-4 pt-2">
+                        {WHEN.map((when) => (
+                          <div key={when.id} className="flex flex-wrap items-baseline gap-x-2">
+                            <h3 className="font-heading text-lg font-bold sm:text-2xl">{when.name}</h3>
+                            <span className="text-sm text-muted-foreground">{when.hint}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </>
                   )}
-                >
-                  <KanbanHeader
-                    data-tour={cell.id === TRAY ? "step-5-tray" : undefined}
-                    className="font-heading text-lg font-bold"
-                  >
-                    {cell.id === TRAY && `${cell.name} `}
-                    <span className="rounded-full bg-muted px-2 py-0.5 font-sans text-xs">
-                      {notes.filter((n) => n.column === cell.id).length}
-                    </span>
-                  </KanbanHeader>
-                  <KanbanCards<PriorityNote>
+                  {cell.when === "now" && (
+                    <div className="flex items-center pr-1">
+                      <h3 className="w-14 font-heading text-lg font-bold sm:w-auto sm:text-2xl">{cell.level?.name}</h3>
+                    </div>
+                  )}
+                  <KanbanBoard
                     id={cell.id}
-                    className={cell.id === TRAY ? "flex-row flex-wrap" : undefined}
-                  >
-                    {(note) => (
-                      <KanbanCard
-                        key={note.id}
-                        {...note}
-                        className={cn(
-                          "rounded-sm border-2 border-outline shadow-hard ring-0",
-                          levelOf(note.column)?.note ?? "bg-white",
-                          cell.id === TRAY && "w-44",
-                        )}
-                      >
-                        <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-start">
-                          <p className="w-full min-w-0 text-sm font-semibold wrap-break-word whitespace-pre-line">{note.name}</p>
-                          <button
-                            {...noDrag}
-                            type="button"
-                            aria-label={`Effort ${note.size}, ${EFFORT_POINTS[note.size]} point${note.size === "S" ? "" : "s"}. Change it`}
-                            onClick={() => resize(note.id)}
-                            className="size-6 shrink-0 rounded-full border-2 border-outline bg-white text-xs font-bold"
-                          >
-                            {note.size}
-                          </button>
-                        </div>
-                      </KanbanCard>
+                    className={cn(
+                      "min-h-36 divide-y-0 rounded-2xl border-2 shadow-none",
+                      cell.id === TRAY
+                        ? "col-span-3 min-h-24 border-dashed border-outline/40 bg-muted/60"
+                        : cn(
+                            cell.level?.edge,
+                            cell.when === "now" ? "bg-white" : "border-dashed bg-white/50",
+                          ),
                     )}
-                  </KanbanCards>
-                </KanbanBoard>
-              </Fragment>
-            )}
-          </KanbanProvider>
+                  >
+                    <KanbanHeader className="font-heading text-lg font-bold">
+                      {cell.id === TRAY && `${cell.name} `}
+                      <span className="rounded-full bg-muted px-2 py-0.5 font-sans text-xs">
+                        {notes.filter((n) => n.column === cell.id).length}
+                      </span>
+                    </KanbanHeader>
+                    <KanbanCards<PriorityNote>
+                      id={cell.id}
+                      className={cell.id === TRAY ? "flex-row flex-wrap" : undefined}
+                    >
+                      {(note) => (
+                        <KanbanCard
+                          key={note.id}
+                          {...note}
+                          className={cn(
+                            "rounded-sm border-2 border-outline shadow-hard ring-0",
+                            levelOf(note.column)?.note ?? "bg-white",
+                            cell.id === TRAY && "w-44",
+                          )}
+                        >
+                          <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-start">
+                            <p className="w-full min-w-0 text-sm font-semibold wrap-break-word whitespace-pre-line">{note.name}</p>
+                            <button
+                              {...noDrag}
+                              data-tour="step-5-size"
+                              type="button"
+                              aria-label={`Effort ${note.size}, ${EFFORT_POINTS[note.size]} point${note.size === "S" ? "" : "s"}. Change it`}
+                              onClick={() => resize(note.id)}
+                              className="size-6 shrink-0 rounded-full border-2 border-outline bg-white text-xs font-bold"
+                            >
+                              {note.size}
+                            </button>
+                          </div>
+                        </KanbanCard>
+                      )}
+                    </KanbanCards>
+                  </KanbanBoard>
+                </Fragment>
+              )}
+            </KanbanProvider>
+          </div>
         </div>
       )}
 

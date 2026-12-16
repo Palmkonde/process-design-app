@@ -44,13 +44,7 @@ const TOURS = [
     path: "/process/5",
     key: "step-5",
     other: "step-6",
-    titles: [
-      "What you do here",
-      "Ideas wait here",
-      "Columns say when",
-      "Rows say how valuable",
-      "When you're done",
-    ],
+    titles: ["Most valuable first", "This sprint or later", "How big is it?", "Know your limit", "What happens next"],
   },
   {
     path: "/process/6",
@@ -123,13 +117,24 @@ for (const tour of TOURS) {
   });
 }
 
-test("with no ideas, step 5's tour points at the empty panel instead of the grid", async ({ page }) => {
+test("with no ideas, step 5's tour is short and points back to steps 3 and 4", async ({ page }) => {
   await page.goto("/process/5");
-  await expect(card(page)).toContainText("What you do here");
-  await next(page).click();
-  await expect(card(page)).toContainText("No ideas yet");
-  await next(page).click();
-  await expect(card(page)).toContainText("When you're done");
+  for (const [i, title] of ["Most valuable first", "No stories yet", "What happens next"].entries()) {
+    if (i) await next(page).click();
+    await expect(card(page)).toContainText(title);
+  }
+  await expect(tourDone(page)).toBeVisible();
+});
+
+test("step 5's tour tags ordering by value, the two backlogs, effort and capacity", async ({ page }) => {
+  await prepare(page);
+  await page.goto("/process/5");
+  for (const [i, source] of ["Scrum", "Scrum", "Used with Scrum", "Used with Scrum", null].entries()) {
+    if (i) await next(page).click();
+    await expect(card(page)).toContainText(TOURS[0].titles[i]);
+    await expect(card(page).getByTestId("tour-source")).toHaveText(source ? [source] : []);
+  }
+  await expect(tourDone(page)).toBeVisible();
 });
 
 test("step 6's tour tags Sprint Planning, openness and what comes next", async ({ page }) => {
