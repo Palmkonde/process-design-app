@@ -92,10 +92,14 @@ export function DetailIdeasStep() {
                 type="button"
                 data-testid="idea-chip"
                 aria-current={n.id === idea.id}
+                title={n.text}
                 onClick={() => setPickedId(n.id)}
-                className={`rounded-full border-2 border-outline px-3 py-1 text-sm font-semibold ${n.id === idea.id ? "bg-note-1 shadow-hard-sm" : "bg-white/60"}`}
+                className={`flex max-w-full rounded-full border-2 border-outline px-3 py-1 text-sm font-semibold ${n.id === idea.id ? "bg-note-1 shadow-hard-sm" : "bg-white/60"}`}
               >
-                {n.text.slice(0, 24)} · {written(n.id)}/{DETAIL_QUESTIONS.length}
+                <span className="max-w-48 truncate">{n.text}</span>
+                <span className="shrink-0 whitespace-pre">
+                  {" "}· {written(n.id)}/{DETAIL_QUESTIONS.length}
+                </span>
               </button>
             ))}
           </div>

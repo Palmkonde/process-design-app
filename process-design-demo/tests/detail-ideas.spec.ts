@@ -271,3 +271,31 @@ test("changing step 2 updates the statement on step 4, which still works with no
   await expect(statement(page)).toHaveText("How might we cut the queue for students?");
   await expect(done(page)).toBeEnabled();
 });
+
+test("a long idea's chip is shortened with an ellipsis, keeping the count and the full text", async ({ page }) => {
+  const long = "Plain-language fee poster by the front desk, in three languages";
+  // Seeded, to carry a two-line idea.
+  await page.goto("/process/4");
+  await page.evaluate(
+    (ideas) => localStorage.setItem("process-step-3:sticky-notes", JSON.stringify(ideas)),
+    [long, "bus\nstop"].map((text, i) => ({ id: `${i}`, text, x: 0, y: 0, colour: 0, createdAt: "" })),
+  );
+  await page.reload();
+
+  const chip = chips(page).first();
+  await expect(chip).toHaveAttribute("title", long);
+  await expect(chip).toHaveAccessibleName(new RegExp(`^${long}\\s*· 0/\\d+$`));
+  const idea = chip.getByText(long);
+  await expect(idea).toHaveCSS("text-overflow", "ellipsis");
+  expect(await idea.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+
+  const count = chip.getByText(/^\s*· 0\/\d+$/);
+  expect(await count.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  const [chipBox, countBox] = [(await chip.boundingBox())!, (await count.boundingBox())!];
+  expect(countBox.x + countBox.width).toBeLessThanOrEqual(chipBox.x + chipBox.width);
+
+  // A short idea, even a two-line one, shows in full on one line.
+  const short = chips(page).last().getByText("bus stop");
+  expect(await short.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect((await chips(page).last().boundingBox())!.height).toBe(chipBox.height);
+});
