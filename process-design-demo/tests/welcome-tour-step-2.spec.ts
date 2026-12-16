@@ -6,7 +6,7 @@ const next = (page: Page) => card(page).getByRole("button", { name: "Next" });
 const skip = (page: Page) => card(page).getByRole("button", { name: "Skip tour" });
 const tourDone = (page: Page) => card(page).getByRole("button", { name: "Done" });
 const replay = (page: Page) => page.getByRole("button", { name: "Replay the Welcome Tour" });
-const action = (page: Page) => page.getByRole("textbox", { name: "Action" });
+const what = (page: Page) => page.getByRole("textbox", { name: "What" });
 
 async function markSeen(page: Page, tourKey: string) {
   await page.addInitScript((key) => localStorage.setItem(`welcome-tour:${key}:seen`, "1"), tourKey);
@@ -20,18 +20,18 @@ test("a first-time visitor to step 2 gets the tour, dimmed, starting on the Chos
   await expect(card(page)).toContainText("Your problem");
 });
 
-test("Next moves through the problem, all 3 boxes and then Done", async ({ page }) => {
+test("Next moves through the problem, all 3 boxes, in the sentence's order, and then Done", async ({ page }) => {
   await page.goto("/process/2");
   await expect(card(page)).toContainText("Your problem");
 
   await next(page).click();
-  await expect(card(page)).toContainText("Action");
+  await expect(card(page)).toContainText("Who");
 
   await next(page).click();
-  await expect(card(page)).toContainText("Audience");
+  await expect(card(page)).toContainText("What");
 
   await next(page).click();
-  await expect(card(page)).toContainText("Goal");
+  await expect(card(page)).toContainText("Why");
 
   await next(page).click();
   await expect(card(page)).toContainText("When you're done");
@@ -76,16 +76,16 @@ test("having seen step 1's tour does not suppress step 2's, and the reverse", as
   expect(step1Seen).toBe("1"); // untouched by step 2's tour
 });
 
-test("a typed problem statement is identical before and after the tour", async ({ page }) => {
+test("a typed Sprint Goal is identical before and after the tour", async ({ page }) => {
   await markSeen(page, "step-2");
   await page.goto("/process/2");
-  await action(page).fill("make onboarding faster");
+  await what(page).fill("make onboarding faster");
 
   await replay(page).click();
   for (let i = 0; i < 4; i++) await next(page).click();
   await tourDone(page).click();
 
-  await expect(action(page)).toHaveValue("make onboarding faster");
+  await expect(what(page)).toHaveValue("make onboarding faster");
 });
 
 test("at a phone-width screen the tour card stays within the viewport", async ({ page }) => {

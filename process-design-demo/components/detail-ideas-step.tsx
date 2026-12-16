@@ -6,7 +6,7 @@ import { DoneButton } from "@/components/process/done-button";
 import { StepHeader } from "@/components/process/step-header";
 import { ideaNotes } from "@/components/ideas-step";
 import { detailAnswers } from "@/lib/detail-answers";
-import { ProblemStatementLine } from "@/components/problem-statement-line";
+import { SprintGoalLine } from "@/components/sprint-goal-line";
 import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
 const TOUR_KEY = "step-4";
@@ -80,7 +80,7 @@ export function DetailIdeasStep() {
           Writing is optional.
         </p>
       </StepHeader>
-      <ProblemStatementLine />
+      <SprintGoalLine />
       {idea ? (
         <>
           <div data-tour="idea-chips" className="flex flex-wrap gap-2">

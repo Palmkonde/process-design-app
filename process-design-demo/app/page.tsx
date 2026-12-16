@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const STEP_LINES: Record<number, string> = {
   0: "Warm up together with a quick drawing game.",
   1: "Put every problem you see on a sticky note.",
-  2: "Turn them into one clear problem statement.",
+  2: "Commit to one Sprint Goal for this sprint.",
   3: "Write as many ideas as you can.",
   4: "Say what each idea is and how it solves the problem.",
   5: "Sort the ideas: how important, and now or later.",
