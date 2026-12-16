@@ -218,3 +218,12 @@ test("Done with a pick marks step 1 done and opens step 2", async ({ page }) => 
   await expect(page).toHaveURL(/\/process\/2$/);
   await expect(step(page, 1).locator("svg")).toBeVisible();
 });
+
+test("a note shows no date, but still saves when it was made", async ({ page }) => {
+  await add(page).click();
+  await page.keyboard.type("meetings run long");
+  await heading(page).click();
+  await expect(page.getByTestId("sticky-note")).toHaveText("meetings run long");
+  const [saved] = await page.evaluate(() => JSON.parse(localStorage.getItem("process-step-1:sticky-notes")!));
+  expect(saved.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+});

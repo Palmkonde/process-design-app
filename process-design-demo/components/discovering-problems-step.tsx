@@ -77,9 +77,6 @@ function spotFor(canvas: HTMLElement, notes: ProblemNote[]) {
   return spots.find((s) => apart(s, NOTE_W, NOTE_H)) ?? spots.find((s) => apart(s, 12, 12)) ?? { x: 16, y: 16 };
 }
 
-const day = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-
 export function DiscoveringProblemsStep() {
   const { finishStep } = useProcessProgress();
   const notes = problemNotes.useStored();
@@ -213,7 +210,6 @@ export function DiscoveringProblemsStep() {
               readOnly={editing !== note.id}
               className={`${editing === note.id ? "" : "pointer-events-none "}field-sizing-content min-h-20 w-full resize-none bg-transparent pr-5 text-sm font-semibold outline-none`}
             />
-            <span className="self-end text-xs text-muted-foreground">{day(note.createdAt)}</span>
           </div>
         ))}
       </div>

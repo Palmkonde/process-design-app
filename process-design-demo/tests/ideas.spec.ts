@@ -49,14 +49,16 @@ test("X deletes a note permanently", async ({ page }) => {
   await expect(notes(page)).toHaveCount(0);
 });
 
-test("each note shows its creation day and cycles the pastel colours", async ({ page }) => {
+test("a note shows no date, and notes cycle the pastel colours", async ({ page }) => {
   const colours: string[] = [];
   for (let i = 0; i < 4; i++) {
     await add(page).click();
     await page.keyboard.type(`idea ${i}`);
     await page.getByRole("heading", { name: "Give us some Ideas" }).click();
   }
-  await expect(page.getByText(/^\d{1,2} [A-Z][a-z]{2}$/)).toHaveCount(4);
+  await expect(page.getByText(/^\d{1,2} [A-Z][a-z]{2}$/)).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("process-step-3:sticky-notes")!));
+  for (const note of saved) expect(note.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   for (let i = 0; i < 4; i++) {
     colours.push(
       await page
