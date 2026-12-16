@@ -25,12 +25,12 @@ One of 4 labeled zones on the **Discovering Problems** board: Bottleneck, Annoya
 _Avoid_: Zone, bucket, category
 
 **Defining the Problem**:
-Step 2 on the **Process Step Bar**: the visitor fills in up to 3 fixed boxes — Action ("How might we"), Audience ("for") and Goal ("to"). Each box is a plain text box, not a **Sticky Note**: it cannot be dragged or added to, and any of the 3 can be left blank. Above the boxes, the page shows the **Chosen Problem** from step 1, read-only and always the current pick. With no pick, it says to pick one in step 1 and links there, and the boxes still work. Read together, they form the **Problem Statement**.
-_Avoid_: Problem definition, HMW builder
+Step 2 on the **Process Step Bar**, where it is named "Set the Sprint Goal": the visitor fills in up to 3 fixed boxes — Who ("By the end of this sprint,"), What ("can") and Why ("so that"). Each box is a plain text box, not a **Sticky Note**: it cannot be dragged or added to, and any of the 3 can be left blank. Above the boxes, the page shows the **Chosen Problem** from step 1, read-only and always the current pick. With no pick, it says to pick one in step 1 and links there, and the boxes still work. Read together, they form the **Sprint Goal**, previewed under the boxes once any of them is filled.
+_Avoid_: Problem definition
 
-**Problem Statement**:
-Step 2's **Answer** written out as one sentence: "How might we [Action] for [Audience] to [Goal]". A blank part is left out with its linking word; with all 3 blank there is no Problem Statement. **Ideate** (step 3) and **Detail the Ideas** (step 4) show it read-only, as a question, near their titles, so the team keeps the problem in view. The **Summary File** writes it in step 2's section. All three use the same wording. ADR-0005 replaces it with the **Sprint Goal**; until step 2's Sprint Goal ticket lands, steps 3 and 4 and the **Summary File** still show the Problem Statement, from the one shared builder, so the switch happens in one place.
-_Avoid_: HMW, How-might-we sentence
+**Sprint Goal**:
+The one objective this sprint commits to: step 2's **Answer** written out as one sentence, "By the end of this sprint, [who] can [what] so that [why]". A blank part is left out with its linking words; with all 3 blank there is no Sprint Goal. **Ideate** (step 3), **Detail the Ideas** (step 4) and **Assign Task** (step 6) show it read-only near their titles, so the team keeps the goal in view. The **Summary File** writes it in step 2's section. All use the same wording.
+_Avoid_: Objective, sprint target, team goal
 
 **Meme Sticker**:
 A team picture placed freely on screen that people drag anywhere and delete. It is decoration, not work: it belongs to no column.
@@ -85,7 +85,7 @@ A workshop in this browser where at least one **Answer** (any step's, step 3's i
 _Avoid_: Saved session, draft
 
 **Summary File**:
-A Markdown file the browser downloads when the visitor presses "Download Summary File" on the **Summary**. Done on step 6 no longer downloads it. It holds every step's **Answer**: the problems, the Problem Statement, the ideas with their **Detail Question** answers, the **Priority Grid**, and who does what with each **Feeling**. Unlike the **Summary**, it is a file to keep or share, not a page.
+A Markdown file the browser downloads when the visitor presses "Download Summary File" on the **Summary**. Done on step 6 no longer downloads it. It holds every step's **Answer**: the problems, the Sprint Goal, the ideas with their **Detail Question** answers, the **Priority Grid**, and who does what with each **Feeling**. Unlike the **Summary**, it is a file to keep or share, not a page.
 _Avoid_: Export, report, download
 
 **Sprint Board**:
