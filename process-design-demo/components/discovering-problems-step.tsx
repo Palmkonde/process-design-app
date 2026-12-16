@@ -10,12 +10,6 @@ import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/
 const TOUR_KEY = "step-1";
 const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
-    target: '[data-tour="process-step-bar"]',
-    title: "The Process Step Bar",
-    content:
-      "This shows every step. A step you've already reached is clickable; done ones get a check, locked ones you can't open yet.",
-  },
-  {
     target: '[data-tour="step-prompt"]',
     title: "What you're doing here",
     content: "Write down anything that's been bothering you lately — we'll sort it out together.",

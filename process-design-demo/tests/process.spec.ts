@@ -29,6 +29,7 @@ test("steps ahead of the furthest reached are locked", async ({ page }) => {
 });
 
 test("a reached step can be reopened and stays done", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("welcome-tour:step-1:seen", "1")); // it covers the bar
   await done(page).click();
   await step(page, 0).click();
   await expect(step(page, 0)).toHaveAttribute("aria-current", "step");
@@ -122,4 +123,47 @@ test("after finishing, a reload keeps every step open, until Start new workshop"
   await page.getByRole("alertdialog").getByRole("button", { name: "Start new workshop" }).click();
   await expect(page).toHaveURL(/\/process\/0$/);
   for (let n = 1; n <= 6; n++) await expect(step(page, n)).toBeDisabled();
+});
+
+// The bar explains itself: one line per state, on hover, on keyboard focus and to screen readers.
+test("each step says what its state means", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const n of [1, 2]) localStorage.setItem(`welcome-tour:step-${n}:seen`, "1");
+  });
+  await page.goto("/process/2");
+  await step(page, 1).click();
+  await expect(page).toHaveURL(/\/process\/1$/);
+
+  const lines = [
+    [0, "Done. Click to go back and change it."],
+    [1, "You are here."],
+    [2, "Click to open."],
+    [3, "Locked. Click Done on step 1 first."],
+  ] as const;
+  for (const [n, text] of lines) {
+    const line = step(page, n).locator("..").getByText(text);
+    await expect(step(page, n)).toHaveAccessibleDescription(text);
+    await step(page, n).blur();
+    await page.mouse.move(0, 700);
+    await expect(line).toBeHidden();
+    await step(page, n).hover();
+    await expect(line).toBeVisible();
+    await page.mouse.move(0, 700);
+    await step(page, n).focus();
+    await expect(line).toBeVisible();
+  }
+});
+
+test("a locked step can't be opened by click or keyboard", async ({ page }) => {
+  await step(page, 3).click({ force: true }); // Playwright won't click aria-disabled on its own
+  await step(page, 3).press("Enter");
+  await step(page, 3).press("Space");
+  await expect(step(page, 3)).toBeFocused();
+  await expect(page).toHaveURL(/\/process\/0$/);
+});
+
+test("on the Summary every step says it is done", async ({ page }) => {
+  await page.goto("/process/summary");
+  for (let n = 0; n <= 6; n++)
+    await expect(step(page, n)).toHaveAccessibleDescription("Done. Click to go back and change it.");
 });

@@ -14,21 +14,20 @@ async function markSeen(page: Page) {
   await page.addInitScript((key) => localStorage.setItem(key, "1"), SEEN_KEY);
 }
 
-test("a first-time visitor to step 1 gets the tour, dimmed, starting on the Process Step Bar", async ({
+test("a first-time visitor to step 1 gets the tour, dimmed, starting on the step prompt", async ({
   page,
 }) => {
   await page.goto("/process/1");
   await expect(overlay(page)).toBeVisible();
-  await expect(page.getByText("The Process Step Bar")).toBeVisible();
+  await expect(page.getByText("What you're doing here")).toBeVisible();
+  // The bar explains itself, so the tour has no stop for it.
+  await expect(card(page)).not.toContainText("Process Step Bar");
 });
 
 test("Next and Back move between highlights, covering the step prompt and the Quadrants", async ({
   page,
 }) => {
   await page.goto("/process/1");
-  await expect(page.getByText("The Process Step Bar")).toBeVisible();
-
-  await next(page).click();
   await expect(page.getByText("What you're doing here")).toBeVisible();
 
   await next(page).click();
@@ -51,7 +50,6 @@ test("finishing the tour on the last highlight stops it and a reload does not re
   page,
 }) => {
   await page.goto("/process/1");
-  await next(page).click(); // prompt
   await next(page).click(); // quadrants
   await next(page).click(); // done button
   await expect(page.getByText("Then pick one")).toBeVisible();
@@ -78,7 +76,7 @@ test("once seen, the ? button next to the title replays it from the first highli
 
   await replay(page).click();
   await expect(overlay(page)).toBeVisible();
-  await expect(page.getByText("The Process Step Bar")).toBeVisible();
+  await expect(page.getByText("What you're doing here")).toBeVisible();
 });
 
 test("marking step 1 seen does not touch an unrelated tour's own seen flag", async ({ page }) => {
@@ -99,7 +97,7 @@ test("saved notes are unaffected by running the whole tour", async ({ page }) =>
   await expect(page.getByTestId("sticky-note")).toContainText("kept note");
 
   await replay(page).click();
-  for (let i = 0; i < 3; i++) await next(page).click();
+  for (let i = 0; i < 2; i++) await next(page).click();
   await tourDone(page).click();
 
   await expect(page.getByTestId("sticky-note")).toContainText("kept note");
