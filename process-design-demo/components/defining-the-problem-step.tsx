@@ -25,29 +25,33 @@ const BOXES = [
 const TOUR_KEY = "step-2";
 const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
+    target: '[data-tour="boxes"]',
+    placement: "top",
+    source: "Scrum",
+    title: "Sprint Goal",
+    content: "A Sprint Goal is the one thing your team wants to achieve this sprint. It keeps everyone pulling in the same direction.",
+  },
+  {
     target: '[data-tour="chosen-problem"]',
     title: "Your problem",
-    content: "This is the problem your team picked in step 1. Write your 3 boxes about it.",
+    content: "This is the problem you picked in step 1. Your goal should help fix it.",
   },
   {
     target: '[data-tour="box-audience"]',
-    title: "Who",
-    content: "Who this is for, specifically. It's fine to leave this blank.",
+    title: "Fill in the sentence",
+    content: "Say who gets helped, what they can do, and why it matters. Example: new staff can find answers in one place, so that they settle in faster.",
   },
   {
-    target: '[data-tour="box-action"]',
-    title: "What",
-    content: "What they will be able to do. Also fine to leave blank.",
-  },
-  {
-    target: '[data-tour="box-goal"]',
-    title: "Why",
-    content: "What changes for them if this works. Also fine to leave blank.",
+    target: '[data-tour="boxes"]',
+    placement: "top",
+    source: "Scrum",
+    title: "Why set it now?",
+    content: "In Scrum the goal is usually set when planning the sprint. We set it early so every idea after this aims at it.",
   },
   {
     target: '[data-tour="done-button"]',
-    title: "When you're done",
-    content: "Click Done once at least one box has something in it, to move on to the next step.",
+    title: "What happens next",
+    content: "Steps 3, 4 and 6 show your goal, so the whole team keeps it in sight.",
   },
 ];
 
@@ -87,7 +91,7 @@ export function DefiningTheProblemStep() {
         )}
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row">
+      <div data-tour="boxes" className="flex flex-col gap-4 sm:flex-row">
         {BOXES.map((box) => (
           <div
             key={box.key}
