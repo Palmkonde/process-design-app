@@ -112,7 +112,7 @@ test.describe("step 5: Priority Grid", () => {
   const counter = (page: Page) => page.getByTestId("capacity");
   const capacity = (page: Page) => page.getByRole("spinbutton", { name: "Capacity" });
   const size = (page: Page, text: string) => card(page, text).getByRole("button", { name: /^Effort/ });
-  const OVER = "too much, move something to Later";
+  const OVER = "too much, move something to the Product Backlog";
   const inSprint = {
     [IDEAS_KEY]: IDEAS,
     "process:step-5:answer": [

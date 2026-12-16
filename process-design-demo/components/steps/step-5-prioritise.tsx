@@ -81,7 +81,7 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
     target: '[data-tour="step-5-capacity"]',
     source: "Used with Scrum",
-    title: "Know your limit",
+    title: "Know your capacity",
     content: "A sprint only has room for so much. If the sizes add up to more than your capacity, you'll see a warning.",
   },
   NEXT_HIGHLIGHT,
@@ -185,7 +185,7 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
               className={cn("font-heading text-lg font-bold", used > capacity && "text-destructive")}
             >
               Sprint Backlog: {used} of {capacity} effort points
-              {used > capacity && ", too much, move something to Later"}
+              {used > capacity && ", too much, move something to the Product Backlog"}
             </p>
             <label className="flex items-center gap-2 text-sm font-semibold">
               Capacity

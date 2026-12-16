@@ -44,7 +44,7 @@ const TOURS = [
     path: "/process/5",
     key: "step-5",
     other: "step-6",
-    titles: ["Most valuable first", "This sprint or later", "How big is it?", "Know your limit", "What happens next"],
+    titles: ["Most valuable first", "This sprint or later", "How big is it?", "Know your capacity", "What happens next"],
   },
   {
     path: "/process/6",
