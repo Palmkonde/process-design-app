@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const STEPS = [
   "Ice Breaking",
   "Discovering Problems",
-  "Defining the Problem",
+  "Set the Sprint Goal",
   "Ideate",
   "Detail the Ideas",
   "Prioritise",

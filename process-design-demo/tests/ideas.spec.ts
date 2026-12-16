@@ -254,9 +254,9 @@ test("new notes land inside the canvas, past eight notes and after a deletion, n
   expect(new Set(await starts()).size).toBe(12);
 });
 
-const statement = (page: Page) => page.getByTestId("problem-statement");
+const goalLine = (page: Page) => page.getByTestId("sprint-goal");
 
-async function seedStatement(page: Page, fields: { action: string; audience: string; goal: string }) {
+async function seedGoal(page: Page, fields: { action: string; audience: string; goal: string }) {
   await page.evaluate((f) => {
     localStorage.setItem("process-step-2:problem-statement", JSON.stringify([f]));
     localStorage.setItem("welcome-tour:step-2:seen", "1");
@@ -264,36 +264,36 @@ async function seedStatement(page: Page, fields: { action: string; audience: str
   await page.reload();
 }
 
-test("shows step 2's Problem Statement as one read-only sentence", async ({ page }) => {
-  await seedStatement(page, { action: "cut the queue", audience: "students", goal: "borrow in one minute" });
-  await expect(statement(page)).toHaveText("How might we cut the queue for students to borrow in one minute?");
-  await expect(statement(page).getByRole("textbox")).toHaveCount(0);
+test("shows step 2's Sprint Goal as one read-only sentence", async ({ page }) => {
+  await seedGoal(page, { action: "borrow in one minute", audience: "students", goal: "fines drop" });
+  await expect(goalLine(page)).toContainText("By the end of this sprint, students can borrow in one minute so that fines drop.");
+  await expect(goalLine(page).getByRole("textbox")).toHaveCount(0);
 });
 
-test("a blank part is left out with its linking word", async ({ page }) => {
-  await seedStatement(page, { action: "cut the queue", audience: " ", goal: "borrow in one minute" });
-  await expect(statement(page)).toHaveText("How might we cut the queue to borrow in one minute?");
+test("a blank part is left out with its linking words", async ({ page }) => {
+  await seedGoal(page, { action: "borrow in one minute", audience: " ", goal: "fines drop" });
+  await expect(goalLine(page)).toContainText("By the end of this sprint, can borrow in one minute so that fines drop.");
 });
 
-test("with all of step 2 blank, no statement is shown", async ({ page }) => {
-  await seedStatement(page, { action: "", audience: " ", goal: "" });
+test("with all of step 2 blank, no Sprint Goal is shown", async ({ page }) => {
+  await seedGoal(page, { action: "", audience: " ", goal: "" });
   await expect(page.getByRole("heading", { name: "Ideate" })).toBeVisible();
-  await expect(statement(page)).toHaveCount(0);
-  await expect(page.getByText("How might we")).toHaveCount(0);
+  await expect(goalLine(page)).toHaveCount(0);
+  await expect(page.getByText("By the end of this sprint")).toHaveCount(0);
 });
 
-test("changing step 2 updates the statement on step 3", async ({ page }) => {
-  await seedStatement(page, { action: "cut the queue", audience: "", goal: "" });
+test("changing step 2 updates the Sprint Goal on step 3", async ({ page }) => {
+  await seedGoal(page, { action: "cut the queue", audience: "", goal: "" });
   await step(page, 2).click();
-  await page.getByRole("textbox", { name: "Goal" }).fill("save time");
+  await page.getByRole("textbox", { name: "Why" }).fill("we save time");
   await step(page, 3).click();
-  await expect(statement(page)).toHaveText("How might we cut the queue to save time?");
+  await expect(goalLine(page)).toContainText("By the end of this sprint, can cut the queue so that we save time.");
 });
 
-test("at phone width the statement and the Hint are both visible, and the Hint still changes", async ({ page }) => {
+test("at phone width the Sprint Goal and the Hint are both visible, and the Hint still changes", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
-  await seedStatement(page, { action: "cut the queue", audience: "students", goal: "borrow in one minute" });
-  await expect(statement(page)).toBeInViewport();
+  await seedGoal(page, { action: "borrow in one minute", audience: "students", goal: "fines drop" });
+  await expect(goalLine(page)).toBeInViewport();
   const hint = page.getByTestId("hint");
   await expect(hint).toBeInViewport();
   const first = await hint.innerText();

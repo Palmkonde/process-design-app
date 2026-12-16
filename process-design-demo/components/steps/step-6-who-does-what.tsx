@@ -14,6 +14,7 @@ import {
 import { usePriorityNotes } from "@/components/steps/step-5-prioritise";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { StepHeader } from "@/components/process/step-header";
+import { SprintGoalLine } from "@/components/sprint-goal-line";
 import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 import { Button } from "@/components/ui/button";
 import { createLocalStore } from "@/lib/local-store";
@@ -188,6 +189,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
           feel about it.
         </p>
       </StepHeader>
+      <SprintGoalLine />
 
       <div className="flex flex-wrap items-center gap-2">
         <form data-tour="add-person" onSubmit={addPerson} className="flex min-w-64 flex-1 gap-2">

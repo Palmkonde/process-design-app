@@ -48,7 +48,7 @@ test("step 3's tour covers the canvas, Hint, writing, dragging, ink and Done", a
   ]);
 });
 
-test("with a Problem Statement from step 2, step 3's tour also points at it", async ({ page }) => {
+test("with a Sprint Goal from step 2, step 3's tour also points at it", async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem(
       "process-step-2:problem-statement",
@@ -58,7 +58,7 @@ test("with a Problem Statement from step 2, step 3's tour also points at it", as
   await page.goto("/process/3");
   expect(await walk(page)).toEqual([
     "This is your canvas",
-    "Your question",
+    "Your Sprint Goal",
     "Need a spark?",
     "Write an idea",
     "Move it around",

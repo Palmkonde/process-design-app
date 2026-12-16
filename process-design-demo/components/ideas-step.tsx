@@ -8,7 +8,7 @@ import { InkLayer } from "@/components/ink-layer";
 import { createLocalStore } from "@/lib/local-store";
 import { detailAnswers } from "@/lib/detail-answers";
 import { HINTS, otherHint } from "@/lib/ideas-hints";
-import { ProblemStatementLine, useProblemStatementSentence } from "@/components/problem-statement-line";
+import { SprintGoalLine, useSprintGoalSentence } from "@/components/sprint-goal-line";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { StepHeader } from "@/components/process/step-header";
 import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
@@ -50,11 +50,11 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   },
 ];
 
-// Shown after the canvas stop, only when there is a Problem Statement to point at.
-const STATEMENT_HIGHLIGHT: TourHighlight = {
-  target: '[data-tour="problem-statement"]',
-  title: "Your question",
-  content: "This is your Problem Statement from step 2. Come up with ideas that answer it.",
+// Shown after the canvas stop, only when there is a Sprint Goal to point at.
+const GOAL_HIGHLIGHT: TourHighlight = {
+  target: '[data-tour="sprint-goal"]',
+  title: "Your Sprint Goal",
+  content: "This is your Sprint Goal from step 2. Come up with ideas that help reach it.",
 };
 
 // A Sticky Note on step 3's canvas. x and y are canvas coordinates, ready for
@@ -92,8 +92,8 @@ export function IdeasStep() {
   const { finishStep } = useProcessProgress();
   const notes = ideaNotes.useStored();
   const answers = detailAnswers.useStored();
-  const highlights = useProblemStatementSentence()
-    ? [TOUR_HIGHLIGHTS[0], STATEMENT_HIGHLIGHT, ...TOUR_HIGHLIGHTS.slice(1)]
+  const highlights = useSprintGoalSentence()
+    ? [TOUR_HIGHLIGHTS[0], GOAL_HIGHLIGHT, ...TOUR_HIGHLIGHTS.slice(1)]
     : TOUR_HIGHLIGHTS;
   // Pointer and note position at the start of a drag, like Meme Stickers.
   const canvas = useRef<HTMLDivElement>(null);
@@ -136,7 +136,7 @@ export function IdeasStep() {
     <div className="flex flex-col items-start gap-4">
       <WelcomeTour tourKey={TOUR_KEY} highlights={highlights} />
       <StepHeader step={3} tourKey={TOUR_KEY} />
-      <ProblemStatementLine />
+      <SprintGoalLine />
       <button
         type="button"
         data-testid="hint"

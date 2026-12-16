@@ -238,9 +238,9 @@ test("an idea with no written notes is still on step 4 and still carried on to s
   ]);
 });
 
-const statement = (page: Page) => page.getByTestId("problem-statement");
+const goalLine = (page: Page) => page.getByTestId("sprint-goal");
 
-async function seedStatement(page: Page, fields: { action: string; audience: string; goal: string }) {
+async function seedGoal(page: Page, fields: { action: string; audience: string; goal: string }) {
   await page.goto("/process/4");
   await page.evaluate((f) => {
     localStorage.setItem("process-step-2:problem-statement", JSON.stringify([f]));
@@ -249,26 +249,26 @@ async function seedStatement(page: Page, fields: { action: string; audience: str
   await page.reload();
 }
 
-test("shows step 2's Problem Statement, the same sentence as step 3", async ({ page }) => {
-  await seedStatement(page, { action: "cut the queue", audience: "students", goal: "borrow in one minute" });
-  await expect(statement(page)).toHaveText("How might we cut the queue for students to borrow in one minute?");
-  await expect(statement(page).getByRole("textbox")).toHaveCount(0);
+test("shows step 2's Sprint Goal, the same sentence as step 3", async ({ page }) => {
+  await seedGoal(page, { action: "borrow in one minute", audience: "students", goal: "fines drop" });
+  await expect(goalLine(page)).toContainText("By the end of this sprint, students can borrow in one minute so that fines drop.");
+  await expect(goalLine(page).getByRole("textbox")).toHaveCount(0);
 });
 
-test("with all of step 2 blank, step 4 shows no statement", async ({ page }) => {
-  await seedStatement(page, { action: " ", audience: "", goal: "" });
+test("with all of step 2 blank, step 4 shows no Sprint Goal", async ({ page }) => {
+  await seedGoal(page, { action: " ", audience: "", goal: "" });
   await expect(title(page)).toBeVisible();
-  await expect(statement(page)).toHaveCount(0);
-  await expect(page.getByText("How might we")).toHaveCount(0);
+  await expect(goalLine(page)).toHaveCount(0);
+  await expect(page.getByText("By the end of this sprint")).toHaveCount(0);
 });
 
-test("changing step 2 updates the statement on step 4, which still works with no ideas", async ({ page }) => {
-  await seedStatement(page, { action: "cut the queue", audience: "", goal: "" });
+test("changing step 2 updates the Sprint Goal on step 4, which still works with no ideas", async ({ page }) => {
+  await seedGoal(page, { action: "cut the queue", audience: "", goal: "" });
   await expect(page.getByText("Write some ideas in step 3 first.")).toBeVisible();
   await step(page, 2).click();
-  await page.getByRole("textbox", { name: "Audience" }).fill("students");
+  await page.getByRole("textbox", { name: "Who" }).fill("students");
   await step(page, 4).click();
-  await expect(statement(page)).toHaveText("How might we cut the queue for students?");
+  await expect(goalLine(page)).toContainText("By the end of this sprint, students can cut the queue.");
   await expect(done(page)).toBeEnabled();
 });
 

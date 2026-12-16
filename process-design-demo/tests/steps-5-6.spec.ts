@@ -141,6 +141,14 @@ test.describe("step 6: Owner Lanes", () => {
     await expect(done(page)).toBeDisabled();
   });
 
+  test("shows step 2's Sprint Goal, read-only", async ({ page }) => {
+    await seed(page, "/process/6", {
+      ...sorted,
+      "process-step-2:problem-statement": [{ action: "borrow a book", audience: "students", goal: "" }],
+    });
+    await expect(page.getByTestId("sprint-goal")).toContainText("By the end of this sprint, students can borrow a book.");
+  });
+
   test("a level badge stays on one line, however narrow the lane", async ({ page }) => {
     await seed(page, "/process/6", sorted);
     const badges = ["High", "Mid", "Low"].map((level) => page.locator("[data-slot=card]").getByText(level, { exact: true }));
@@ -241,7 +249,7 @@ test("the Summary lists every step's Answer and downloads it as a Markdown file"
     ],
     "process-step-1:chosen-problem": ["p2"],
     "process-step-2:problem-statement": [
-      { action: "cut the queue", audience: "students", goal: "borrow in one minute" },
+      { action: "borrow in one minute", audience: "students", goal: "fines drop" },
     ],
     [IDEAS_KEY]: [idea("a", "Add self-checkout"), idea("b", "Reading app")],
     "process-step-4:answers": [{ ideaId: "a", question: 0, text: "A scanner by the door" }],
@@ -256,7 +264,7 @@ test("the Summary lists every step's Answer and downloads it as a Markdown file"
   });
   const summary = page.getByTestId("summary");
   await expect(summary.getByRole("listitem").filter({ hasText: "Too many forms (chosen)" })).toBeVisible();
-  await expect(summary.getByText("How might we cut the queue for students to borrow in one minute.")).toBeVisible();
+  await expect(summary.getByText("By the end of this sprint, students can borrow in one minute so that fines drop.")).toBeVisible();
   await expect(summary.getByRole("heading", { name: "Talk about these" })).toBeVisible();
   await expect(summary.getByText("Ana: Add self-checkout (Worried)")).toBeVisible();
 
@@ -268,7 +276,7 @@ test("the Summary lists every step's Answer and downloads it as a Markdown file"
 
   expect(text).toContain("# Workshop summary");
   expect(text).toContain("## Step 1: Discovering Problems\n\n- Queue at the desk\n- Too many forms **(chosen)**\n");
-  expect(text).toContain("How might we **cut the queue** for **students** to **borrow in one minute**.");
+  expect(text).toContain("By the end of this sprint, **students** can **borrow in one minute** so that **fines drop**.");
   expect(text).toContain("- **What is this?** A scanner by the door");
   expect(text).toContain("- **How does it solve the problem?** _No answer._");
   expect(text).toContain("- **High:** Add self-checkout");

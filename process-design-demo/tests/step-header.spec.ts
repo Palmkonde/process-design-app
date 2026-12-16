@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 const NAMES = [
   "Ice Breaking",
   "Discovering Problems",
-  "Defining the Problem",
+  "Set the Sprint Goal",
   "Ideate",
   "Detail the Ideas",
   "Prioritise",

@@ -4,21 +4,22 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useChosenProblem } from "@/components/discovering-problems-step";
 import { createLocalStore } from "@/lib/local-store";
-import type { ProblemStatementFields } from "@/lib/problem-statement";
+import { SprintGoalLine } from "@/components/sprint-goal-line";
+import type { SprintGoalFields } from "@/lib/sprint-goal";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { StepHeader } from "@/components/process/step-header";
 import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
 // Step 2's Answer: a single record, stored as a 0-or-1-item list so it can
 // reuse createLocalStore as-is (ADR-0002).
-export const problemStatement = createLocalStore<ProblemStatementFields>("process-step-2:problem-statement");
+export const sprintGoal = createLocalStore<SprintGoalFields>("process-step-2:problem-statement");
 
-const EMPTY: ProblemStatementFields = { action: "", audience: "", goal: "" };
+const EMPTY: SprintGoalFields = { action: "", audience: "", goal: "" };
 
 const BOXES = [
-  { key: "action" as const, title: "How might we", subtitle: "Action", description: "What we'd actually do or make." },
-  { key: "audience" as const, title: "for", subtitle: "Audience", description: "Who this is for, specifically." },
-  { key: "goal" as const, title: "to", subtitle: "Goal", description: "What changes if this works." },
+  { key: "audience" as const, title: "By the end of this sprint,", subtitle: "Who", description: "Who this is for, specifically." },
+  { key: "action" as const, title: "can", subtitle: "What", description: "What they will be able to do." },
+  { key: "goal" as const, title: "so that", subtitle: "Why", description: "What changes for them if this works." },
 ];
 
 const TOUR_KEY = "step-2";
@@ -29,19 +30,19 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
     content: "This is the problem your team picked in step 1. Write your 3 boxes about it.",
   },
   {
-    target: '[data-tour="box-action"]',
-    title: "Action",
-    content: "What we'd actually do or make. It's fine to leave this blank.",
+    target: '[data-tour="box-audience"]',
+    title: "Who",
+    content: "Who this is for, specifically. It's fine to leave this blank.",
   },
   {
-    target: '[data-tour="box-audience"]',
-    title: "Audience",
-    content: "Who this is for, specifically. Also fine to leave blank.",
+    target: '[data-tour="box-action"]',
+    title: "What",
+    content: "What they will be able to do. Also fine to leave blank.",
   },
   {
     target: '[data-tour="box-goal"]',
-    title: "Goal",
-    content: "What changes if this works. Also fine to leave blank.",
+    title: "Why",
+    content: "What changes for them if this works. Also fine to leave blank.",
   },
   {
     target: '[data-tour="done-button"]',
@@ -53,18 +54,20 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
 export function DefiningTheProblemStep() {
   const { finishStep } = useProcessProgress();
   const chosen = useChosenProblem();
-  const saved = problemStatement.useStored();
+  const saved = sprintGoal.useStored();
   const fields = saved[0] ?? EMPTY;
 
-  const update = (key: keyof ProblemStatementFields, value: string) =>
-    problemStatement.save([{ ...fields, [key]: value }]);
+  const update = (key: keyof SprintGoalFields, value: string) =>
+    sprintGoal.save([{ ...fields, [key]: value }]);
 
   const hasAnswer = Object.values(fields).some((v) => v.trim());
 
   return (
     <div className="flex flex-col gap-6">
       <WelcomeTour tourKey={TOUR_KEY} highlights={TOUR_HIGHLIGHTS} />
-      <StepHeader step={2} tourKey={TOUR_KEY} />
+      <StepHeader step={2} tourKey={TOUR_KEY}>
+        <p>The Sprint Goal is the one objective this sprint commits to.</p>
+      </StepHeader>
 
       <div
         data-testid="chosen-problem"
@@ -103,6 +106,8 @@ export function DefiningTheProblemStep() {
           </div>
         ))}
       </div>
+
+      <SprintGoalLine name="sprint-goal-preview" />
 
       <Button data-tour="done-button" onClick={finishStep} disabled={!hasAnswer}>
         Done
