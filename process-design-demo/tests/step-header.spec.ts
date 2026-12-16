@@ -8,7 +8,7 @@ const NAMES = [
   "Set the Sprint Goal",
   "Ideate",
   "Write the Product Backlog",
-  "Prioritise",
+  "Order the Product Backlog",
   "Assign Task",
 ];
 const header = (page: Page) => page.locator("header").filter({ has: page.getByRole("heading", { level: 2 }) });

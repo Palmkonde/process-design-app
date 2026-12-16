@@ -6,7 +6,7 @@ const STEPS = [
   "Set the Sprint Goal",
   "Ideate",
   "Write the Product Backlog",
-  "Prioritise",
+  "Order the Product Backlog",
   "Assign Task",
 ];
 

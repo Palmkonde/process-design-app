@@ -1,4 +1,5 @@
 import { userStorySentence, type DetailAnswer } from "@/lib/detail-answers";
+import { sprintPoints, type Effort } from "@/lib/effort";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 import { sprintGoalSentence, type SprintGoalFields } from "@/lib/sprint-goal";
 
@@ -16,10 +17,12 @@ export type SummaryData = {
   sprintGoal?: SprintGoalFields;
   ideas: Text[];
   detailAnswers: DetailAnswer[];
-  /** Step 5: every idea and its Priority Grid box ("tray" or "<now|later>-<level>"). */
-  priorities: { id: string; name: string; column: string }[];
+  /** Step 5: every idea, its Priority Grid box ("tray" or "<now|later>-<level>") and Effort. */
+  priorities: { id: string; name: string; column: string; size: Effort }[];
+  /** Step 5: the Capacity in effort points. */
+  capacity: number;
   people: { id: string; name: string }[];
-  /** Step 6: the Now notes, each with its owner (a person id or "tray") and Feeling caption. */
+  /** Step 6: the Sprint Backlog notes, each with its owner (a person id or "tray") and Feeling caption. */
   owned: { id: string; name: string; column: string; level: Level; feeling?: string; worry?: boolean }[];
 };
 
@@ -77,22 +80,23 @@ export function buildSummaryMarkdown(data: SummaryData): string {
   out.push(heading(5), "");
   if (!data.priorities.length) out.push(NONE, "");
   else {
+    out.push(`Sprint Backlog: ${sprintPoints(data.priorities)} of ${data.capacity} effort points.`, "");
     for (const when of [
-      { id: "now", name: "Now (this sprint)" },
-      { id: "later", name: "Later" },
+      { id: "now", name: "Sprint Backlog" },
+      { id: "later", name: "Product Backlog" },
     ]) {
       out.push(`### ${when.name}`, "");
       for (const level of LEVELS) {
         const names = data.priorities
           .filter((n) => n.column === `${when.id}-${level.id}`)
-          .map((n) => inline(n.name));
-        out.push(`- **${level.name}:** ${names.length ? names.join("; ") : "none"}`);
+          .map((n) => `${inline(n.name)} (${n.size})`);
+        out.push(`- **${level.name} value:** ${names.length ? names.join("; ") : "none"}`);
       }
       out.push("");
     }
     const unsorted = data.priorities.filter((n) => n.column === "tray");
     if (unsorted.length) {
-      out.push("### Not sorted yet", "", ...unsorted.map((n) => item(n.name)), "");
+      out.push("### Not sorted yet", "", ...unsorted.map((n) => item(`${n.name} (${n.size})`)), "");
     }
   }
 

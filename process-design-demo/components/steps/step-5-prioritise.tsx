@@ -1,43 +1,46 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import {
   KanbanBoard,
   KanbanCard,
   KanbanCards,
   KanbanHeader,
   KanbanProvider,
+  noDrag,
 } from "@/components/kibo-ui/kanban";
 import { useProcessProgress } from "@/components/process/process-shell";
 import { StepHeader } from "@/components/process/step-header";
 import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 import { Button } from "@/components/ui/button";
 import { ideaNotes } from "@/components/ideas-step";
+import { DEFAULT_CAPACITY, EFFORT_POINTS, sprintPoints, type Effort } from "@/lib/effort";
 import { createLocalStore } from "@/lib/local-store";
 import { cn } from "@/lib/utils";
 
-// Priority Grid: three rows (how important) x two columns (when).
+// Priority Grid: three rows (how valuable) x two columns (this sprint or later).
 const WHEN = [
-  { id: "now", name: "Now", hint: "do these this sprint" },
-  { id: "later", name: "Later", hint: "after this sprint" },
+  { id: "now", name: "Sprint Backlog", hint: "we commit to these this sprint" },
+  { id: "later", name: "Product Backlog", hint: "stays in the backlog for later" },
 ] as const;
 
 const LEVELS = [
-  { id: "high", name: "High", note: "bg-note-2 rotate-1", edge: "border-lane-edge-2" },
-  { id: "mid", name: "Mid", note: "bg-note-1 -rotate-1", edge: "border-lane-edge-1" },
-  { id: "low", name: "Low", note: "bg-note-3 rotate-1", edge: "border-lane-edge-3" },
+  { id: "high", name: "High value", note: "bg-note-2 rotate-1", edge: "border-lane-edge-2" },
+  { id: "mid", name: "Mid value", note: "bg-note-1 -rotate-1", edge: "border-lane-edge-1" },
+  { id: "low", name: "Low value", note: "bg-note-3 rotate-1", edge: "border-lane-edge-3" },
 ] as const;
 
 const TRAY = "tray";
 
 type Cell = { id: string; name: string; when?: string; level?: (typeof LEVELS)[number] };
 
-// The tray comes first and spans the grid; then row by row: High Now/Later,
-// Mid Now/Later, Low Now/Later. Ids stay "<when>-<level>" so saved notes keep their box.
+// The tray comes first and spans the grid; then row by row: High, Mid and Low value,
+// each Sprint then Product Backlog. Ids stay "<when>-<level>" so saved notes keep their box.
+// A box's name is what screen readers hear while dragging, so it says both.
 const COLUMNS: Cell[] = [
   { id: TRAY, name: "Not sorted yet" },
   ...LEVELS.flatMap((level) =>
-    WHEN.map((when) => ({ id: `${when.id}-${level.id}`, name: when.name, when: when.id, level })),
+    WHEN.map((when) => ({ id: `${when.id}-${level.id}`, name: `${when.name}, ${level.name}`, when: when.id, level })),
   ),
 ];
 
@@ -47,7 +50,7 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
     target: '[data-tour="step-5-title"]',
     title: "What you do here",
-    content: "Sort the ideas from Step 4: how important each one is, and whether to do it now or later.",
+    content: "Sort the ideas from Step 4: how valuable each one is, and whether it goes in the Sprint Backlog.",
   },
   {
     target: '[data-tour="step-5-tray"]',
@@ -57,17 +60,17 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
     target: '[data-tour="step-5-when"]',
     title: "Columns say when",
-    content: "Now means this sprint. Later means after it.",
+    content: "Sprint Backlog means we commit to it this sprint. Product Backlog means it stays for later.",
   },
   {
     target: '[data-tour="step-5-levels"]',
-    title: "Rows say how important",
-    content: "High at the top, then Mid, then Low.",
+    title: "Rows say how valuable",
+    content: "High value at the top, then Mid value, then Low value.",
   },
   {
     target: '[data-tour="done-button"]',
     title: "When you're done",
-    content: "Once every idea has a box, click Done. The Now ideas go on to Step 6.",
+    content: "Once every idea has a box, click Done. The Sprint Backlog goes on to Step 6.",
   },
 ];
 
@@ -86,10 +89,15 @@ export type PriorityNote = {
   id: string;
   name: string;
   column: string;
+  size: Effort;
 };
 
-// Step 5's Answer: every note with the cell it sits in (ADR-0002).
+// Step 5's Answer (ADR-0002): every note with its box and Effort, and the Capacity
+// as a 0-or-1-item list.
 const store = createLocalStore<PriorityNote>("process:step-5:answer");
+const capacityStore = createLocalStore<number>("process:step-5:capacity");
+export const useCapacity = () => capacityStore.useStored()[0] ?? DEFAULT_CAPACITY;
+const NEXT_SIZE: Record<Effort, Effort> = { S: "M", M: "L", L: "S" };
 
 const levelOf = (column: string) => COLUMNS.find((c) => c.id === column)?.level;
 const cellIds = new Set(COLUMNS.map((c) => c.id));
@@ -114,10 +122,11 @@ export function usePriorityNotes(): PriorityNote[] {
         id: n.id,
         name: ideaById.get(n.id)!.name,
         column: cellIds.has(n.column) ? n.column : TRAY,
+        size: n.size ?? "S",
       })),
     ...ideas
       .filter((n) => !storedIds.has(n.id))
-      .map((n) => ({ id: n.id, name: n.name, column: TRAY })),
+      .map((n) => ({ id: n.id, name: n.name, column: TRAY, size: "S" as const })),
   ];
 }
 
@@ -128,6 +137,13 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
   const unsorted = notes.filter((n) => n.column === TRAY).length;
   const canFinish = notes.length > 0 && unsorted === 0;
 
+  const capacity = useCapacity();
+  const used = sprintPoints(notes);
+  // What is being typed, so that an emptied box does not snap back mid-edit.
+  const [draft, setDraft] = useState<string>();
+  const resize = (id: string) =>
+    store.save(notes.map((n) => (n.id === id ? { ...n, size: NEXT_SIZE[n.size] } : n)));
+
   return (
     <section className="flex flex-col gap-5">
       <WelcomeTour
@@ -136,7 +152,7 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
       />
       <StepHeader step={5} tourKey={TOUR_KEY}>
         <p>
-          Drag each sticky note into a box. Rows say how important. Columns say when.
+          Drag each sticky note into a box. Rows say how much value it has. Columns say if it is in this sprint. Click a note's size to change it.
         </p>
       </StepHeader>
 
@@ -149,6 +165,31 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
         </p>
       ) : (
         <div>
+          <div data-tour="step-5-capacity" className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <p
+              data-testid="capacity"
+              role="status"
+              className={cn("font-heading text-lg font-bold", used > capacity && "text-destructive")}
+            >
+              Sprint Backlog: {used} of {capacity} effort points
+              {used > capacity && ", too much, move something to Later"}
+            </p>
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              Capacity
+              <input
+                type="number"
+                min={0}
+                value={draft ?? capacity}
+                onChange={(event) => {
+                  const { value } = event.target;
+                  setDraft(value);
+                  if (/^\d+$/.test(value)) capacityStore.save([Number(value)]);
+                }}
+                onBlur={() => setDraft(undefined)}
+                className="h-10 w-20 rounded-xl border-2 border-outline bg-white px-3"
+              />
+            </label>
+          </div>
           <KanbanProvider
             columns={COLUMNS}
             data={notes}
@@ -163,8 +204,8 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
                     {/* One element across both columns, so the tour can highlight it. */}
                     <div data-tour="step-5-when" className="col-span-2 -mb-2 grid grid-cols-2 gap-4 pt-2">
                       {WHEN.map((when) => (
-                        <div key={when.id} className="flex items-baseline gap-2">
-                          <h3 className="font-heading text-2xl font-bold">{when.name}</h3>
+                        <div key={when.id} className="flex flex-wrap items-baseline gap-x-2">
+                          <h3 className="font-heading text-lg font-bold sm:text-2xl">{when.name}</h3>
                           <span className="text-sm text-muted-foreground">{when.hint}</span>
                         </div>
                       ))}
@@ -176,7 +217,7 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
                     data-tour={cell.level?.id === "high" ? "step-5-levels" : undefined}
                     className="flex items-center pr-1"
                   >
-                    <h3 className="font-heading text-2xl font-bold">{cell.level?.name}</h3>
+                    <h3 className="w-14 font-heading text-lg font-bold sm:w-auto sm:text-2xl">{cell.level?.name}</h3>
                   </div>
                 )}
                 <KanbanBoard
@@ -214,7 +255,18 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
                           cell.id === TRAY && "w-44",
                         )}
                       >
-                        <p className="text-sm font-semibold whitespace-pre-line">{note.name}</p>
+                        <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-start">
+                          <p className="w-full min-w-0 text-sm font-semibold wrap-break-word whitespace-pre-line">{note.name}</p>
+                          <button
+                            {...noDrag}
+                            type="button"
+                            aria-label={`Effort ${note.size}, ${EFFORT_POINTS[note.size]} point${note.size === "S" ? "" : "s"}. Change it`}
+                            onClick={() => resize(note.id)}
+                            className="size-6 shrink-0 rounded-full border-2 border-outline bg-white text-xs font-bold"
+                          >
+                            {note.size}
+                          </button>
+                        </div>
                       </KanbanCard>
                     )}
                   </KanbanCards>

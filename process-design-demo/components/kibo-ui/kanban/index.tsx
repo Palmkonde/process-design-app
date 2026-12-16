@@ -24,6 +24,7 @@ import {
   createContext,
   type HTMLAttributes,
   type ReactNode,
+  type SyntheticEvent,
   useContext,
   useRef,
   useState,
@@ -145,6 +146,15 @@ export const KanbanCard = <T extends KanbanItemProps = KanbanItemProps>({
       )}
     </>
   );
+};
+
+const stop = (event: SyntheticEvent) => event.stopPropagation();
+// Spread on a wrapper inside a card so that using a control there never starts a drag.
+export const noDrag = {
+  onMouseDown: stop,
+  onTouchStart: stop,
+  onPointerDown: stop,
+  onKeyDown: stop,
 };
 
 export type KanbanCardsProps<T extends KanbanItemProps = KanbanItemProps> =
@@ -314,7 +324,7 @@ export const KanbanProvider = <
     onDragStart({ active }) {
       const { name, column } = data.find((item) => item.id === active.id) ?? {};
 
-      return `Picked up the card "${name}" from the "${column}" column`;
+      return `Picked up the card "${name}" from the "${columnNameOf(column)}" column`;
     },
     onDragOver({ active, over }) {
       const { name } = data.find((item) => item.id === active.id) ?? {};
