@@ -138,7 +138,7 @@ test("each step says what its state means", async ({ page }) => {
     [0, "Done. Click to go back and change it."],
     [1, "You are here."],
     [2, "Click to open."],
-    [3, "Locked. Click Done on step 1 first."],
+    [3, "Locked. Click Done on step 2 first."],
   ] as const;
   for (const [n, text] of lines) {
     const line = step(page, n).locator("..").getByText(text);

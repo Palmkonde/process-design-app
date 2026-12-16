@@ -20,11 +20,11 @@ function stateOf(i: number, current: number, reached: number) {
 }
 
 // The one line a step shows on hover and focus, and reads out to screen readers.
-function lineFor(state: ReturnType<typeof stateOf>, current: number) {
+function lineFor(state: ReturnType<typeof stateOf>, reached: number) {
   if (state === "current") return "You are here.";
   if (state === "done") return "Done. Click to go back and change it.";
   if (state === "open") return "Click to open.";
-  return `Locked. Click Done on step ${current} first.`;
+  return `Locked. Click Done on step ${reached} first.`;
 }
 
 export function ProcessStepBar({ steps, current, reached, onSelect }: ProcessStepBarProps) {
@@ -65,7 +65,7 @@ export function ProcessStepBar({ steps, current, reached, onSelect }: ProcessSte
                 // Full width, so a hovered line wholly covers a focused one.
                 className="pointer-events-none invisible absolute inset-x-0 bottom-0 bg-background text-center text-xs font-semibold peer-hover:visible peer-hover:z-10 peer-focus:visible"
               >
-                {lineFor(state, current)}
+                {lineFor(state, reached)}
               </span>
             </li>
           );
