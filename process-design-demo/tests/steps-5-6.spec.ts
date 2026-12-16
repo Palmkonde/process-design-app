@@ -141,6 +141,17 @@ test.describe("step 6: Owner Lanes", () => {
     await expect(done(page)).toBeDisabled();
   });
 
+  test("a level badge stays on one line, however narrow the lane", async ({ page }) => {
+    await seed(page, "/process/6", sorted);
+    const badges = ["High", "Mid", "Low"].map((level) => page.locator("[data-slot=card]").getByText(level, { exact: true }));
+    for (const badge of badges) {
+      // Squeeze the note far below any real lane, and let words break anywhere.
+      await badge.evaluate((el) => Object.assign(el.parentElement!.style, { width: "30px", overflowWrap: "anywhere" }));
+      const [height, lineHeight] = await badge.evaluate((el) => [el.getBoundingClientRect().height, parseFloat(getComputedStyle(el).lineHeight)]);
+      expect(height).toBeLessThan(lineHeight * 1.5);
+    }
+  });
+
   test("owners and Feelings turn Done on; a worried note is listed to talk about", async ({
     page,
   }) => {

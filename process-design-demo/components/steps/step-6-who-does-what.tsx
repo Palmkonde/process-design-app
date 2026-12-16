@@ -283,7 +283,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
                           column.id === TRAY && "w-48",
                         )}
                       >
-                        <span className="w-fit rounded-full border border-outline/40 bg-white/70 px-2 text-[10px] font-bold uppercase tracking-wide">
+                        <span className="w-fit shrink-0 whitespace-nowrap rounded-full border border-outline/40 bg-white/70 px-2 text-[10px] font-bold uppercase tracking-wide">
                           {LEVELS[note.level].name}
                         </span>
                         <p className="text-sm font-semibold whitespace-pre-line">{note.name}</p>
