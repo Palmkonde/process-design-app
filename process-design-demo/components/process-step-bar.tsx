@@ -45,7 +45,7 @@ export function ProcessStepBar({ steps, current, reached, onSelect }: ProcessSte
                 aria-describedby={`process-step-${i}-line`}
                 onClick={() => state !== "locked" && onSelect(i)}
                 className={cn(
-                  "peer mx-auto flex min-w-24 flex-col items-center gap-1 rounded-xl border-2 border-outline px-3 py-2 font-heading transition-transform",
+                  "peer mx-auto flex min-w-24 max-sm:min-w-32 flex-col items-center gap-1 rounded-xl border-2 border-outline px-3 py-2 font-heading transition-transform",
                   i % 2 ? "rotate-2" : "-rotate-2",
                   state === "current" && "scale-110 -rotate-3 bg-primary shadow-hard",
                   state === "done" && cn(NOTE[i % 3], "shadow-hard-sm"),
