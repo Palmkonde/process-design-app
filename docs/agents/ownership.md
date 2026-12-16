@@ -4,13 +4,13 @@ The **Process Step Bar**'s 7 **Process Steps** (0 through 6), already agreed on 
 
 | Step | Name | Shape | Owner |
 | --- | --- | --- | --- |
-| 0 | Ice Breaking | star | Eng |
-| 1 | Discovering Problems | open_triangle (left) + close_triangle (right) | Eng |
-| 2 | Defining the Problem | square | Eng |
-| 3 | Ideate *(name not final)* | open_triangle | Palm |
-| 4 | Detail the Ideas *(name not final)* | circle | Palm |
-| 5 | Prioritise *(name not final)* | square + close_triangle | Soda |
-| 6 | Assign Task | star | Soda |
+| 0 | Break the Ice | star | Eng |
+| 1 | Discover Problems | open_triangle (left) + close_triangle (right) | Eng |
+| 2 | Set the Sprint Goal | square | Eng |
+| 3 | Generate Ideas | open_triangle | Palm |
+| 4 | Write the Product Backlog | circle | Palm |
+| 5 | Order the Backlog | square + close_triangle | Soda |
+| 6 | Plan the Sprint | star | Soda |
 
 What a step's shape means, beyond being its icon on the **Process Step Bar**, is not decided yet.
 
