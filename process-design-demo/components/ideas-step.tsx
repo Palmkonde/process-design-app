@@ -19,42 +19,33 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
     target: '[data-tour="ideas-canvas"]',
     placement: "center",
-    title: "This is your canvas",
-    content: "Your ideas go here. Write as many as you like, there are no wrong ones.",
+    source: "Design Thinking",
+    title: "Go for lots of ideas",
+    content: "Write as many ideas as you can. Don't judge them yet: a silly idea can lead to a great one.",
   },
   {
     target: '[data-tour="hint"]',
-    title: "Need a spark?",
-    content: "Stuck? Read this hint. Click it to get another one, as many times as you like.",
+    title: "Stuck?",
+    content: "Read this question for a new angle. Click it to get another one.",
   },
   {
     target: '[data-tour="add-note"]',
-    title: "Write an idea",
-    content: "Click the + and type one idea. Click anywhere else to save it.",
-  },
-  {
-    target: '[data-tour="ideas-canvas"]',
-    placement: "center",
-    title: "Move it around",
-    content: "Press a note and drag it where you like. Double-click it to edit.",
-  },
-  {
-    target: '[data-tour="ink-tools"]',
-    title: "Draw on it",
-    content: "Press on empty canvas to draw with the marker. Made a mess? Use Undo or Clear ink.",
+    title: "Write, move, draw",
+    content: "Click + to add an idea, then drag it anywhere. Draw on the canvas to group or link ideas.",
   },
   {
     target: '[data-tour="done-button"]',
-    title: "Ready to move on?",
-    content: "Once you've written at least one idea, click Done.",
+    source: "Scrum",
+    title: "Ideas become work",
+    content: "Each idea is possible work for your team. Scrum calls this list the Product Backlog.",
   },
 ];
 
-// Shown after the canvas stop, only when there is a Sprint Goal to point at.
+// Shown after the idea stop, only when there is a Sprint Goal to point at.
 const GOAL_HIGHLIGHT: TourHighlight = {
   target: '[data-tour="sprint-goal"]',
-  title: "Your Sprint Goal",
-  content: "This is your Sprint Goal from step 2. Come up with ideas that help reach it.",
+  title: "Aim at your goal",
+  content: "Every idea should help reach this goal from step 2.",
 };
 
 // A Sticky Note on step 3's canvas. x and y are canvas coordinates, ready for

@@ -33,37 +33,44 @@ async function walk(page: Page) {
 test("a first visit to step 3 starts its tour, dimmed, on the canvas", async ({ page }) => {
   await page.goto("/process/3");
   await expect(overlay(page)).toBeVisible();
-  await expect(page.getByText("This is your canvas")).toBeVisible();
+  await expect(page.getByText("Go for lots of ideas")).toBeVisible();
 });
 
-test("step 3's tour covers the canvas, Hint, writing, dragging, ink and Done", async ({ page }) => {
+const sources = (page: Page) => card(page).getByTestId("tour-source");
+const GOAL = JSON.stringify([{ action: "cut the queue", audience: "", goal: "" }]);
+const seedGoal = (page: Page) =>
+  page.addInitScript((goal) => localStorage.setItem("process-step-2:problem-statement", goal), GOAL);
+
+// Walk the tour with Next, collecting each stop's title and tag, until its Done.
+async function walkTagged(page: Page) {
+  const stops: [string, string | null][] = [];
+  for (;;) {
+    const title = await card(page).locator("p").first().innerText();
+    stops.push([title, (await sources(page).count()) ? await sources(page).innerText() : null]);
+    if (await tourDone(page).isVisible()) return stops;
+    await next(page).click();
+  }
+}
+
+test("step 3's tour teaches ideation in 4 stops, ending with the Product Backlog", async ({ page }) => {
   await page.goto("/process/3");
-  expect(await walk(page)).toEqual([
-    "This is your canvas",
-    "Need a spark?",
-    "Write an idea",
-    "Move it around",
-    "Draw on it",
-    "Ready to move on?",
+  expect(await walkTagged(page)).toEqual([
+    ["Go for lots of ideas", "Design Thinking"],
+    ["Stuck?", null],
+    ["Write, move, draw", null],
+    ["Ideas become work", "Scrum"],
   ]);
 });
 
 test("with a Sprint Goal from step 2, step 3's tour also points at it", async ({ page }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem(
-      "process-step-2:problem-statement",
-      JSON.stringify([{ action: "cut the queue", audience: "", goal: "" }]),
-    ),
-  );
+  await seedGoal(page);
   await page.goto("/process/3");
   expect(await walk(page)).toEqual([
-    "This is your canvas",
-    "Your Sprint Goal",
-    "Need a spark?",
-    "Write an idea",
-    "Move it around",
-    "Draw on it",
-    "Ready to move on?",
+    "Go for lots of ideas",
+    "Aim at your goal",
+    "Stuck?",
+    "Write, move, draw",
+    "Ideas become work",
   ]);
 });
 
@@ -129,7 +136,7 @@ test("the ? button replays only its own step's tour from the first highlight", a
   // Retried: a click before the page has hydrated reaches no handler.
   await expect(async () => {
     await replay(page).click();
-    await expect(page.getByText("This is your canvas")).toBeVisible({ timeout: 1000 });
+    await expect(page.getByText("Go for lots of ideas")).toBeVisible({ timeout: 1000 });
   }).toPass();
 
   await page.goto("/process/4");
@@ -185,15 +192,14 @@ for (const [path, name] of [
 ] as const) {
   test(`at a phone-width screen every ${name} tour message and its buttons stay in view`, async ({ page }) => {
     await seedIdea(page);
+    await seedGoal(page);
     await page.setViewportSize({ width: 375, height: 700 });
     await page.goto(path);
     for (;;) {
-      const box = (await card(page).boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(375);
-      expect(box.y).toBeGreaterThanOrEqual(0);
-      expect(box.y + box.height).toBeLessThanOrEqual(700);
+      // Retries, so a card still sliding into place is not measured mid-move.
+      await expect(card(page)).toBeInViewport({ ratio: 1 });
       await expect(skip(page)).toBeVisible();
+      if ((await card(page).innerText()).includes("Stuck?")) await expect(page.getByTestId("hint")).toBeInViewport();
       if (await tourDone(page).isVisible()) break;
       await next(page).click();
     }
@@ -202,6 +208,6 @@ for (const [path, name] of [
 
 test("step 3's Hint stop says the Hint can be clicked for another", async ({ page }) => {
   await page.goto("/process/3");
-  await next(page).click(); // canvas -> Hint
+  await next(page).click(); // the idea -> Hint
   await expect(card(page)).toContainText("Click it to get another one");
 });
