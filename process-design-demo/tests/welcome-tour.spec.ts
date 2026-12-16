@@ -19,31 +19,38 @@ test("a first-time visitor to step 1 gets the tour, dimmed, starting on the step
 }) => {
   await page.goto("/process/1");
   await expect(overlay(page)).toBeVisible();
-  await expect(page.getByText("What you're doing here")).toBeVisible();
+  await expect(page.getByText("Start with what bugs you")).toBeVisible();
   // The bar explains itself, so the tour has no stop for it.
   await expect(card(page)).not.toContainText("Process Step Bar");
 });
 
-test("a stop shows where its idea comes from, and a stop about the screen shows no tag", async ({ page }) => {
+test("the tour teaches discovering problems in 4 stops, tagging the ideas", async ({ page }) => {
   await page.goto("/process/1");
-  await expect(card(page).getByTestId("tour-source")).toHaveText("Design Thinking");
-
-  await next(page).click(); // quadrants
-  await expect(page.getByText("Four buckets")).toBeVisible();
-  await expect(card(page).getByTestId("tour-source")).toHaveCount(0);
+  const stops = [
+    ["Start with what bugs you", "Design Thinking"],
+    ["Four ways to look", null],
+    ["Many first, then one", "Design Thinking"],
+    ["What happens next", null],
+  ] as const;
+  for (const [i, [title, source]] of stops.entries()) {
+    if (i) await next(page).click();
+    await expect(card(page).locator("p").first()).toHaveText(title);
+    await expect(card(page).getByTestId("tour-source")).toHaveText(source ? [source] : []);
+  }
+  await expect(tourDone(page)).toBeVisible();
 });
 
 test("Next and Back move between highlights, covering the step prompt and the Quadrants", async ({
   page,
 }) => {
   await page.goto("/process/1");
-  await expect(page.getByText("What you're doing here")).toBeVisible();
+  await expect(page.getByText("Start with what bugs you")).toBeVisible();
 
   await next(page).click();
-  await expect(page.getByText("Four buckets")).toBeVisible();
+  await expect(page.getByText("Four ways to look")).toBeVisible();
 
   await back(page).click();
-  await expect(page.getByText("What you're doing here")).toBeVisible();
+  await expect(page.getByText("Start with what bugs you")).toBeVisible();
 });
 
 test("Skip tour stops it and a reload does not restart it", async ({ page }) => {
@@ -60,8 +67,9 @@ test("finishing the tour on the last highlight stops it and a reload does not re
 }) => {
   await page.goto("/process/1");
   await next(page).click(); // quadrants
-  await next(page).click(); // done button
-  await expect(page.getByText("Then pick one")).toBeVisible();
+  await next(page).click(); // done button: pick one
+  await next(page).click(); // done button: hand-off
+  await expect(page.getByText("What happens next")).toBeVisible();
   await tourDone(page).click();
   await expect(overlay(page)).toBeHidden();
 
@@ -85,7 +93,7 @@ test("once seen, the ? button next to the title replays it from the first highli
 
   await replay(page).click();
   await expect(overlay(page)).toBeVisible();
-  await expect(page.getByText("What you're doing here")).toBeVisible();
+  await expect(page.getByText("Start with what bugs you")).toBeVisible();
 });
 
 test("marking step 1 seen does not touch an unrelated tour's own seen flag", async ({ page }) => {
@@ -106,7 +114,7 @@ test("saved notes are unaffected by running the whole tour", async ({ page }) =>
   await expect(page.getByTestId("sticky-note")).toContainText("kept note");
 
   await replay(page).click();
-  for (let i = 0; i < 2; i++) await next(page).click();
+  for (let i = 0; i < 3; i++) await next(page).click();
   await tourDone(page).click();
 
   await expect(page.getByTestId("sticky-note")).toContainText("kept note");
@@ -115,10 +123,11 @@ test("saved notes are unaffected by running the whole tour", async ({ page }) =>
 test("at a phone-width screen the tour card stays within the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
   await page.goto("/process/1");
-  await expect(card(page)).toBeVisible();
-  const box = (await card(page).boundingBox())!;
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(375);
-  await expect(next(page)).toBeVisible();
-  await expect(skip(page)).toBeVisible();
+  for (;;) {
+    // Retries, so a card still sliding into place is not measured mid-move.
+    await expect(card(page)).toBeInViewport({ ratio: 1 });
+    await expect(skip(page)).toBeVisible();
+    if (await tourDone(page).isVisible()) break;
+    await next(page).click();
+  }
 });

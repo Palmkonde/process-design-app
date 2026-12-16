@@ -12,20 +12,25 @@ const TOUR_KEY = "step-1";
 const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
     target: '[data-tour="step-prompt"]',
-    title: "What you're doing here",
     source: "Design Thinking",
-    content: "Write down anything that's been bothering you lately — we'll sort it out together.",
+    title: "Start with what bugs you",
+    content: "Good solutions start with real problems. Write down anything that slows you down or annoys you at work.",
   },
   {
     target: '[data-tour="quadrants"]',
-    title: "Four buckets",
-    content: "Drag a note into whichever quadrant fits best: Bottleneck, Annoyance, Discomfort or Complication.",
+    title: "Four ways to look",
+    content: "These four boxes help you spot different kinds of problems. Put each note where it fits best. There are no wrong answers.",
   },
   {
     target: '[data-tour="done-button"]',
-    title: "Then pick one",
-    content:
-      "When everyone has added their notes, click Next: pick one, then click the note your team wants to carry into step 2.",
+    source: "Design Thinking",
+    title: "Many first, then one",
+    content: "First write lots of problems without judging them. Then click Next: pick one and choose the one your team wants to fix.",
+  },
+  {
+    target: '[data-tour="done-button"]',
+    title: "What happens next",
+    content: "Your chosen problem goes to step 2, where you turn it into one clear goal.",
   },
 ];
 
