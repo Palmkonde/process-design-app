@@ -3,7 +3,7 @@
 import { sprintGoal } from "@/components/defining-the-problem-step";
 import { problemNotes, useChosenProblem } from "@/components/discovering-problems-step";
 import { ideaNotes } from "@/components/ideas-step";
-import { usePriorityNotes } from "@/components/steps/step-5-prioritise";
+import { useCapacity, usePriorityNotes } from "@/components/steps/step-5-prioritise";
 import { useAssignTaskAnswer } from "@/components/steps/step-6-who-does-what";
 import { detailAnswers } from "@/lib/detail-answers";
 import {
@@ -26,6 +26,7 @@ export function useSummaryData(): SummaryAnswers {
     ideas: ideaNotes.useStored(),
     detailAnswers: detailAnswers.useStored(),
     priorities: usePriorityNotes(),
+    capacity: useCapacity(),
     people,
     owned,
   };

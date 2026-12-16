@@ -84,7 +84,7 @@ test("clicking the Hint changes no saved Sticky Note or ink stroke", async ({ pa
   await page.goto("/process/3");
   await page.getByRole("button", { name: "Add Sticky Note" }).click();
   await page.keyboard.type("kept idea");
-  await page.getByRole("heading", { name: "Ideate" }).click();
+  await page.getByRole("heading", { name: "Generate Ideas" }).click();
   const canvas = (await page.getByTestId("ink-canvas").boundingBox())!;
   await page.mouse.move(canvas.x + 300, canvas.y + 300);
   await page.mouse.down();

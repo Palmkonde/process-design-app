@@ -3,13 +3,14 @@
 import { Popover } from "@base-ui/react/popover";
 import { Plus, X } from "lucide-react";
 import Image from "next/image";
-import { type FormEvent, type SyntheticEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 import {
   KanbanBoard,
   KanbanCard,
   KanbanCards,
   KanbanHeader,
   KanbanProvider,
+  noDrag,
 } from "@/components/kibo-ui/kanban";
 import { usePriorityNotes } from "@/components/steps/step-5-prioritise";
 import { useProcessProgress } from "@/components/process/process-shell";
@@ -90,18 +91,8 @@ const levelOf = (column: string) => column.split("-")[1] as Level;
 const feelingOf = (note: OwnedNote) =>
   note.column !== TRAY && note.feltIn === note.column ? memeById(note.feeling) : undefined;
 
-// Keeps a click on the Feeling picker from starting a drag. Events from the
-// popover's portal bubble through React to the card, so this wraps it all.
-const stop = (event: SyntheticEvent) => event.stopPropagation();
-const noDrag = {
-  onMouseDown: stop,
-  onTouchStart: stop,
-  onPointerDown: stop,
-  onKeyDown: stop,
-};
-
-// Step 6's notes as they stand. Keeps step 6 in line with step 5: only Now
-// notes come in. Drops notes that left Now, refreshes names and levels, and
+// Step 6's notes as they stand. Keeps step 6 in line with step 5: only Sprint Backlog
+// notes come in. Drops notes that left it, refreshes names and levels, and
 // adds new ones to the tray.
 function useOwnedNotes() {
   const fromStep5 = usePriorityNotes();
@@ -231,7 +222,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
           data-tour="owner-lanes"
           className="rounded-2xl border-2 border-dashed border-outline/40 bg-muted/60 p-6 text-center text-sm text-muted-foreground"
         >
-          No Now notes yet. Go back to Step 5 and put some notes in a Now box.
+          No Sprint Backlog notes yet. Go back to Step 5 and put some notes in the Sprint Backlog.
         </p>
       ) : (
         <div data-tour="owner-lanes">
@@ -355,6 +346,7 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
   );
 }
 
+// Events from the popover's portal bubble through React to the card, so noDrag wraps it all.
 function FeelingPicker({ note, onPick }: { note: OwnedNote; onPick: (meme: string) => void }) {
   const [open, setOpen] = useState(false);
   const chosen = feelingOf(note);

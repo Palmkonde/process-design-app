@@ -11,6 +11,9 @@ const IDEAS = [
   idea("d", "Reading app"),
 ];
 
+// Tall enough that every Priority Grid box is on screen to be dropped on.
+test.use({ viewport: { width: 1280, height: 1100 } });
+
 const done = (page: Page) => page.getByRole("button", { name: "Done", exact: true });
 const card = (page: Page, text: string) =>
   page.locator("[data-slot=card]").filter({ hasText: text }).first();
@@ -85,11 +88,11 @@ test.describe("step 5: Priority Grid", () => {
     page,
   }) => {
     await seed(page, "/process/5", { [IDEAS_KEY]: IDEAS });
-    await dropInGrid(page, "Add self-checkout", "Now", "High");
-    await dropInGrid(page, "Barcode every book", "Now", "Mid");
-    await dropInGrid(page, "Late fee emails", "Later", "Low");
+    await dropInGrid(page, "Add self-checkout", "Sprint Backlog", "High value");
+    await dropInGrid(page, "Barcode every book", "Sprint Backlog", "Mid value");
+    await dropInGrid(page, "Late fee emails", "Product Backlog", "Low value");
     await expect(done(page)).toBeDisabled();
-    await dropInGrid(page, "Reading app", "Later", "High");
+    await dropInGrid(page, "Reading app", "Product Backlog", "High value");
     await expect(page.getByText("Every note has a box.")).toBeVisible();
     await expect(done(page)).toBeEnabled();
     await expect(card(page, "Add self-checkout")).toHaveClass(/bg-note-2/);
@@ -102,6 +105,72 @@ test.describe("step 5: Priority Grid", () => {
       ]),
     );
     expect(columns).toEqual({ a: "now-high", b: "now-mid", c: "later-low", d: "later-high" });
+    await done(page).click();
+    await expect(page).toHaveURL(/\/process\/6$/);
+  });
+
+  const counter = (page: Page) => page.getByTestId("capacity");
+  const capacity = (page: Page) => page.getByRole("spinbutton", { name: "Capacity" });
+  const size = (page: Page, text: string) => card(page, text).getByRole("button", { name: /^Effort/ });
+  const OVER = "too much, move something to Later";
+  const inSprint = {
+    [IDEAS_KEY]: IDEAS,
+    "process:step-5:answer": [
+      { id: "a", name: "Add self-checkout", column: "now-high" },
+      { id: "b", name: "Barcode every book", column: "now-mid" },
+      { id: "c", name: "Late fee emails", column: "later-low" },
+      { id: "d", name: "Reading app", column: "later-high" },
+    ],
+  };
+
+  test("is titled and labelled as ordering the Product Backlog by value", async ({ page }) => {
+    await seed(page, "/process/5", { [IDEAS_KEY]: IDEAS });
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText("Order the Backlog");
+    for (const name of ["High value", "Mid value", "Low value", "Sprint Backlog", "Product Backlog"])
+      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+    await expect(page.getByText("we commit to these this sprint")).toBeVisible();
+    await expect(page.getByText("stays in the backlog for later")).toBeVisible();
+  });
+
+  test("notes start at S; a click cycles the size without moving the note, and it is kept", async ({ page }) => {
+    await seed(page, "/process/5", inSprint);
+    await expect(counter(page)).toHaveText("Sprint Backlog: 2 of 8 effort points");
+    await expect(size(page, "Add self-checkout")).toHaveText("S");
+    await size(page, "Add self-checkout").click();
+    await expect(size(page, "Add self-checkout")).toHaveText("M");
+    await expect(counter(page)).toHaveText("Sprint Backlog: 3 of 8 effort points");
+    await size(page, "Add self-checkout").press("Enter");
+    await expect(counter(page)).toHaveText("Sprint Backlog: 4 of 8 effort points");
+    // A note outside the Sprint Backlog costs nothing this sprint.
+    await size(page, "Reading app").click();
+    await expect(counter(page)).toHaveText("Sprint Backlog: 4 of 8 effort points");
+
+    await page.reload();
+    await expect(size(page, "Add self-checkout")).toHaveText("L");
+    await expect(size(page, "Reading app")).toHaveText("M");
+    await expect(counter(page)).toHaveText("Sprint Backlog: 4 of 8 effort points");
+    expect((await stored(page, "process:step-5:answer")).map((n: { column: string }) => n.column)).toEqual([
+      "now-high",
+      "now-mid",
+      "later-low",
+      "later-high",
+    ]);
+    await size(page, "Add self-checkout").click();
+    await expect(size(page, "Add self-checkout")).toHaveText("S");
+  });
+
+  test("the team sets its capacity; going over only warns and Done still works", async ({ page }) => {
+    await seed(page, "/process/5", inSprint);
+    await expect(capacity(page)).toHaveValue("8");
+    await capacity(page).fill("2");
+    await expect(page.getByText(OVER)).toHaveCount(0);
+    await capacity(page).fill("");
+    await capacity(page).pressSequentially("1");
+    await expect(counter(page)).toHaveText(`Sprint Backlog: 2 of 1 effort points, ${OVER}`);
+    await page.reload();
+    await expect(capacity(page)).toHaveValue("1");
+    await expect(page.getByText(OVER)).toBeVisible();
+    await expect(done(page)).toBeEnabled();
     await done(page).click();
     await expect(page).toHaveURL(/\/process\/6$/);
   });
@@ -129,7 +198,7 @@ test.describe("step 6: Owner Lanes", () => {
     ],
   };
 
-  test("only Now notes come in, High first; Later notes are folded away", async ({ page }) => {
+  test("only Sprint Backlog notes come in, High first; the rest are folded away", async ({ page }) => {
     await seed(page, "/process/6", sorted);
     await expect(page.locator("[data-slot=card] p")).toHaveText([
       "Add self-checkout",
@@ -257,9 +326,10 @@ test("the Summary lists every step's Answer and downloads it as a Markdown file"
       { ideaId: "a", question: 0, text: "a scanner by the door" },
     ],
     "process:step-5:answer": [
-      { id: "a", name: "Add self-checkout", column: "now-high" },
+      { id: "a", name: "Add self-checkout", column: "now-high", size: "L" },
       { id: "b", name: "Reading app", column: "later-low" },
     ],
+    "process:step-5:capacity": [2],
     "process:step-6:people": [{ id: "p", name: "Ana" }],
     "process:step-6:answer": [
       { id: "a", name: "Add self-checkout", column: "p", level: "high", feeling: "this-is-fine", feltIn: "p" },
@@ -278,11 +348,13 @@ test("the Summary lists every step's Answer and downloads it as a Markdown file"
   const text = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c).toString());
 
   expect(text).toContain("# Workshop summary");
-  expect(text).toContain("## Step 1: Discovering Problems\n\n- Queue at the desk\n- Too many forms **(chosen)**\n");
+  expect(text).toContain("## Step 1: Discover Problems\n\n- Queue at the desk\n- Too many forms **(chosen)**\n");
   expect(text).toContain("By the end of this sprint, **students** can **borrow in one minute** so that **fines drop**.");
   expect(text).toContain("### Add self-checkout\n\nAs a student, I want a scanner by the door.\n");
   expect(text).toContain("### Reading app\n\n_No story yet._\n");
-  expect(text).toContain("- **High:** Add self-checkout");
+  expect(text).toContain("Sprint Backlog: 3 of 2 effort points.");
+  expect(text).toContain("### Sprint Backlog\n\n- **High value:** Add self-checkout (L)\n");
+  expect(text).toContain("- **Low value:** Reading app (S)");
   expect(text).toContain("### Ana\n\n- Add self-checkout (High). Feeling: Worried");
   expect(text).toContain("### Talk about these\n\n- Ana: Add self-checkout (Worried)");
   expect(text).toContain("### Not this sprint\n\n- Reading app");
@@ -324,6 +396,8 @@ test.describe("drag announcements name the column", () => {
       "process:step-5:answer": ["a", "c", "d"].map((id) => ({ id, name: "", column: "now-high" })),
     });
     await onto(page, "Barcode every book", card(page, "Reading app"));
-    await expect(announced(page)).toHaveText('Dropped the card "Barcode every book" into the "Now" column');
+    await expect(announced(page)).toHaveText(
+      'Dropped the card "Barcode every book" into the "Sprint Backlog, High value" column',
+    );
   });
 });

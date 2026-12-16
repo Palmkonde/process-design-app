@@ -8,36 +8,52 @@ A tool to help people plan their sprint: they lay out the plan on a board and dr
 A movable note holding a short text that a visitor writes, drags and deletes. On the **Sprint Board** it stands for one unit of work. On a **Process Step**'s page it stands for an idea or a problem, depending on the step, and the ones the visitor keeps are carried on to the next step. A **Ghost Note** that has been written on also becomes one, holding an answer to a **Detail Question**. On steps 1 and 3 a press anywhere on a note drags it, and double-clicking it edits its text.
 _Avoid_: Card, task, story, ticket, idea
 
-**Ice Breaking**:
+**Break the Ice**:
 Step 0 on the **Process Step Bar**: a physical, offline icebreaker game, explained as a prompt on the page. One member describes a printed photo from the table out loud; another draws it from the description alone, in one minute. They compare the drawing to the photo, then repeat until everyone has described a photo. The page collects no **Answer**, so Done is always available. The tool does not time the minute itself yet; that is planned as the global **Timer**, not something on this page.
-_Avoid_: Icebreaker game, warm-up activity
+_Avoid_: Ice Breaking, Icebreaker game, warm-up activity
 
-**Discovering Problems**:
-Step 1 on the **Process Step Bar**: the visitor names problems from daily life as **Sticky Notes** on a board with 4 **Quadrants**. A static prompt, "The thing I feel ..., in my daily life.", sits above the board, followed by a second line asking the visitor to pick just one Sticky Note to carry into **Defining the Problem** (step 2) once they're done. Unlike step 3's canvas, this board has no drawing layer. The page has two phases. In Adding, the visitor adds, drags, edits and deletes notes, then clicks "Next: pick one" once a note has text. In Picking, a click on a note makes it the **Chosen Problem** and notes can't be dragged or edited; "Back to adding" returns to the board. Done sits in Picking and needs a **Chosen Problem**. Opening step 1 with a **Chosen Problem** saved opens it in Picking.
-_Avoid_: Problem discovery, pain points
+**Discover Problems**:
+Step 1 on the **Process Step Bar**: the visitor names problems from daily life as **Sticky Notes** on a board with 4 **Quadrants**. A static prompt, "The thing I feel ..., in my daily life.", sits above the board, followed by a second line asking the visitor to pick just one Sticky Note to carry into **Set the Sprint Goal** (step 2) once they're done. Unlike step 3's canvas, this board has no drawing layer. The page has two phases. In Adding, the visitor adds, drags, edits and deletes notes, then clicks "Next: pick one" once a note has text. In Picking, a click on a note makes it the **Chosen Problem** and notes can't be dragged or edited; "Back to adding" returns to the board. Done sits in Picking and needs a **Chosen Problem**. Opening step 1 with a **Chosen Problem** saved opens it in Picking.
+_Avoid_: Discovering Problems, Problem discovery, pain points
 
 **Chosen Problem**:
-The one **Sticky Note** on **Discovering Problems** that the team carries into **Defining the Problem**, picked in step 1's Picking phase. Clicking it again un-picks it; clicking another note moves the pick. It is part of step 1's **Answer**, kept like the notes. Deleting the note clears the pick. The **Summary File** marks it in step 1's list.
+The one **Sticky Note** on **Discover Problems** that the team carries into **Set the Sprint Goal**, picked in step 1's Picking phase. Clicking it again un-picks it; clicking another note moves the pick. It is part of step 1's **Answer**, kept like the notes. Deleting the note clears the pick. The **Summary File** marks it in step 1's list.
 _Avoid_: Selected note, carried note, winner
 
 **Quadrant**:
-One of 4 labeled zones on the **Discovering Problems** board: Bottleneck, Annoyance, Discomfort and Complication. The visitor can drag a **Sticky Note** between Quadrants to change which one it's in; nothing is stored about which Quadrant a note is in beyond its position.
+One of 4 labeled zones on the **Discover Problems** board: Bottleneck, Annoyance, Discomfort and Complication. The visitor can drag a **Sticky Note** between Quadrants to change which one it's in; nothing is stored about which Quadrant a note is in beyond its position.
 _Avoid_: Zone, bucket, category
 
-**Defining the Problem**:
-Step 2 on the **Process Step Bar**, where it is named "Set the Sprint Goal": the visitor fills in up to 3 fixed boxes — Who ("By the end of this sprint,"), What ("can") and Why ("so that"). Each box is a plain text box, not a **Sticky Note**: it cannot be dragged or added to, and any of the 3 can be left blank. Above the boxes, the page shows the **Chosen Problem** from step 1, read-only and always the current pick. With no pick, it says to pick one in step 1 and links there, and the boxes still work. Read together, they form the **Sprint Goal**, previewed under the boxes once any of them is filled.
-_Avoid_: Problem definition
+**Set the Sprint Goal**:
+Step 2 on the **Process Step Bar**: the visitor fills in up to 3 fixed boxes — Who ("By the end of this sprint,"), What ("can") and Why ("so that"). Each box is a plain text box, not a **Sticky Note**: it cannot be dragged or added to, and any of the 3 can be left blank. Above the boxes, the page shows the **Chosen Problem** from step 1, read-only and always the current pick. With no pick, it says to pick one in step 1 and links there, and the boxes still work. Read together, they form the **Sprint Goal**, previewed under the boxes once any of them is filled.
+_Avoid_: Defining the Problem, Problem definition
 
 **Sprint Goal**:
-The one objective this sprint commits to: step 2's **Answer** written out as one sentence, "By the end of this sprint, [who] can [what] so that [why]". A blank part is left out with its linking words; with all 3 blank there is no Sprint Goal. **Ideate** (step 3), **Detail the Ideas** (step 4) and **Assign Task** (step 6) show it read-only near their titles, so the team keeps the goal in view. The **Summary File** writes it in step 2's section. All use the same wording.
+The one objective this sprint commits to: step 2's **Answer** written out as one sentence, "By the end of this sprint, [who] can [what] so that [why]". A blank part is left out with its linking words; with all 3 blank there is no Sprint Goal. **Generate Ideas** (step 3), **Write the Product Backlog** (step 4) and **Plan the Sprint** (step 6) show it read-only near their titles, so the team keeps the goal in view. The **Summary File** writes it in step 2's section. All use the same wording.
 _Avoid_: Objective, sprint target, team goal
+
+**Generate Ideas**:
+Step 3 on the **Process Step Bar**: the visitor writes ideas toward the **Sprint Goal** as **Sticky Notes** on a canvas, with a **Hint** to help and a marker to draw with.
+_Avoid_: Ideate, brainstorming
+
+**Write the Product Backlog**:
+Step 4 on the **Process Step Bar**: each idea from step 3 is written as a **User Story**, by answering its **Detail Questions** on **Ghost Notes**.
+_Avoid_: Detail the Ideas, refinement
+
+**Order the Backlog**:
+Step 5 on the **Process Step Bar**: the team sorts the **Product Backlog** on the **Priority Grid** by value, sizes each note's **Effort** and picks the **Sprint Backlog** within its **Capacity**.
+_Avoid_: Prioritise, Order the Product Backlog
+
+**Plan the Sprint**:
+Step 6 on the **Process Step Bar**: each **Sprint Backlog** note gets an owner in an **Owner Lane**, and a **Feeling**.
+_Avoid_: Assign Task, who does what
 
 **Meme Sticker**:
 A team picture placed freely on screen that people drag anywhere and delete. It is decoration, not work: it belongs to no column.
 _Avoid_: Sticker, emoji, image, decoration
 
 **Welcome Tour**:
-A guided walkthrough of a page, shown to a first-time visitor: the rest of the screen dims while one part at a time is highlighted and explained in a short message. A step's tour teaches that step's idea first, in plain words, then only the parts of the screen that need it, and a message can show where its idea comes from ("Design Thinking", "Scrum" or "Used with Scrum"). It only looks and explains; it never changes an **Answer**. A visitor can step forward and back between parts, see how far along they are, and skip it at any time with "Skip tour". Finishing or skipping is remembered for that page only, per browser, so it does not start there again but does not affect any other page's tour. A **?** button next to the page's title replays it from its first part regardless. Originally for the **Sprint Board**; **Discovering Problems** (step 1) and **Defining the Problem** (step 2) were the first **Process Steps** to have one; **Ideate** (step 3), **Detail the Ideas** (step 4), **Prioritise** (step 5) and **Assign Task** (step 6) each have their own too. Step 4's is shorter when no ideas were carried in from step 3, since there are no chips or **Ghost Notes** to point at.
+A guided walkthrough of a page, shown to a first-time visitor: the rest of the screen dims while one part at a time is highlighted and explained in a short message. A step's tour teaches that step's idea first, in plain words, then only the parts of the screen that need it, and a message can show where its idea comes from ("Design Thinking", "Scrum" or "Used with Scrum"). It only looks and explains; it never changes an **Answer**. A visitor can step forward and back between parts, see how far along they are, and skip it at any time with "Skip tour". Finishing or skipping is remembered for that page only, per browser, so it does not start there again but does not affect any other page's tour. A **?** button next to the page's title replays it from its first part regardless. Originally for the **Sprint Board**; **Discover Problems** (step 1) and **Set the Sprint Goal** (step 2) were the first **Process Steps** to have one; **Generate Ideas** (step 3), **Write the Product Backlog** (step 4), **Order the Backlog** (step 5) and **Plan the Sprint** (step 6) each have their own too. Step 4's is shorter when no ideas were carried in from step 3, since there are no chips or **Ghost Notes** to point at.
 _Avoid_: Onboarding, tutorial, intro, walkthrough
 
 **Process Step Bar**:

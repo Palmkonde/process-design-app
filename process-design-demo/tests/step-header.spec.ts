@@ -3,13 +3,13 @@ import { expect, test, type Page } from "@playwright/test";
 // The one header every step page shares (#58): "Step N", the Process Step Bar's name,
 // the ? button where the step has a Welcome Tour, and the prompt or Mission below.
 const NAMES = [
-  "Ice Breaking",
-  "Discovering Problems",
+  "Break the Ice",
+  "Discover Problems",
   "Set the Sprint Goal",
-  "Ideate",
+  "Generate Ideas",
   "Write the Product Backlog",
-  "Prioritise",
-  "Assign Task",
+  "Order the Backlog",
+  "Plan the Sprint",
 ];
 const header = (page: Page) => page.locator("header").filter({ has: page.getByRole("heading", { level: 2 }) });
 

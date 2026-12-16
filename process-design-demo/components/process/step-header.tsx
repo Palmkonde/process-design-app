@@ -14,7 +14,7 @@ export function StepHeader({ step, tourKey, children }: { step: number; tourKey?
         </h2>
         {tourKey && <ReplayTourButton tourKey={tourKey} />}
       </div>
-      {children && <div className="font-semibold text-muted-foreground">{children}</div>}
+      {children && <div className="text-sm font-semibold text-muted-foreground sm:text-base">{children}</div>}
     </header>
   );
 }

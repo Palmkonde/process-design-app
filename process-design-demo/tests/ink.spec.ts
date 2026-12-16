@@ -57,7 +57,7 @@ test("Undo removes the last stroke and Clear ink removes all of them", async ({ 
 test("dragging a note draws nothing, and ink stays put when a note moves", async ({ page }) => {
   await add(page).click();
   await page.keyboard.type("circle me");
-  await page.getByRole("heading", { name: "Ideate" }).click();
+  await page.getByRole("heading", { name: "Generate Ideas" }).click();
   const note = page.getByTestId("sticky-note");
   const nb = (await note.boundingBox())!;
   await page.mouse.move(nb.x + nb.width / 2, nb.y + nb.height - 4);
@@ -82,7 +82,7 @@ test("dragging a note draws nothing, and ink stays put when a note moves", async
 test("ink is not carried to step 4", async ({ page }) => {
   await add(page).click();
   await page.keyboard.type("only the idea");
-  await page.getByRole("heading", { name: "Ideate" }).click();
+  await page.getByRole("heading", { name: "Generate Ideas" }).click();
   await draw(page);
   await done(page).click();
   await expect(page.getByTestId("idea-chip").filter({ hasText: "only the idea" })).toBeVisible();

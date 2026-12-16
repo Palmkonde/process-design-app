@@ -15,7 +15,7 @@ const STEP_LINES: Record<number, string> = {
   2: "Commit to one Sprint Goal for this sprint.",
   3: "Write as many ideas as you can.",
   4: "Write each idea as a user story.",
-  5: "Sort the ideas: how important, and now or later.",
+  5: "Order the ideas by value, and pick what fits this sprint.",
   6: "Give every task for this sprint an owner, and say how you feel.",
 };
 
