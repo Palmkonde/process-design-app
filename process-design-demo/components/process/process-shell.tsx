@@ -51,7 +51,7 @@ export function ProcessShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-6 max-sm:pb-36">
       {current < SUMMARY && <GlobalTimer stepId={current} />}
       <ProcessStepBar
         steps={STEP_NAMES}

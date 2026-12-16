@@ -119,7 +119,8 @@ export function GlobalTimer({ stepId }: { stepId: number }) {
       style={position ? { left: position.x, top: position.y } : undefined}
       className={cn(
         "fixed z-50 flex w-44 cursor-grab touch-none select-none flex-col items-center gap-2 rounded-2xl border-2 border-outline bg-card p-3 shadow-hard-sm active:cursor-grabbing",
-        !position && "top-4 right-4",
+        // On a phone the top is the Process Step Bar, so it starts at the bottom instead.
+        !position && "right-4 bottom-4 sm:top-4 sm:bottom-auto",
       )}
     >
       {editing ? (

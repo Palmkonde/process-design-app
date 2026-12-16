@@ -80,10 +80,12 @@ test("each step keeps its own time, and it survives a reload and leaving and ret
 });
 
 test("the widget starts top-right and snaps to the left edge once dragged there", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/process/0");
   const widget = clock(page).locator("xpath=..");
   const before = (await widget.boundingBox())!;
-  expect(before.x).toBeGreaterThan(400); // top-right by default
+  expect(before.x + before.width).toBeCloseTo(1366 - 16, 0); // top-right by default
+  expect(before.y).toBeCloseTo(16, 0);
 
   const startX = before.x + before.width / 2;
   const startY = before.y + 10; // grab the card, not a button inside it
@@ -94,4 +96,62 @@ test("the widget starts top-right and snaps to the left edge once dragged there"
 
   const after = (await widget.boundingBox())!;
   expect(after.x).toBeLessThan(5); // snapped flush against the left edge
+});
+
+const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+type Box = { x: number; y: number; width: number; height: number };
+const PHONE = { width: 390, height: 844 };
+
+// A workshop filled in far enough that every step shows its real page.
+const WORKSHOP = {
+  "process-step-1:sticky-notes": [{ id: "n", text: "long queues", x: 16, y: 16, colour: 0, createdAt: "" }],
+  "process-step-1:chosen-problem": ["n"],
+  "process-step-3:sticky-notes": [{ id: "a", text: "Add self-checkout", x: 16, y: 16, colour: 0, createdAt: "" }],
+  "process:step-5:answer": [{ id: "a", name: "Add self-checkout", column: "now-high" }],
+  "process:step-6:people": [{ id: "p", name: "Ana" }],
+};
+
+for (const [name, saved] of [["empty", {}], ["filled", WORKSHOP]] as const) {
+  test(`on a phone the Timer starts clear of the Process Step Bar and Done (${name} pages)`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.addInitScript((values) => {
+      for (const n of [1, 2, 3, 4, 5, 6]) localStorage.setItem(`welcome-tour:step-${n}:seen`, "1");
+      for (const [key, value] of Object.entries(values)) localStorage.setItem(key, JSON.stringify(value));
+    }, saved);
+    for (let n = 0; n <= 6; n++) {
+      await page.goto(`/process/${n}`);
+      const widget = clock(page).locator("xpath=..");
+      const timer = (await widget.boundingBox())!;
+      expect(timer.x).toBeGreaterThanOrEqual(0);
+      expect(timer.y).toBeGreaterThanOrEqual(0);
+      expect(timer.x + timer.width).toBeLessThanOrEqual(PHONE.width);
+      expect(timer.y + timer.height).toBeLessThanOrEqual(PHONE.height);
+      for (const button of await page.locator("ol button").all())
+        expect(overlaps(timer, (await button.boundingBox())!), `step ${n}: bar`).toBe(false);
+      if (n === 0) continue;
+      // Step 1 opens in Adding with nothing saved, where the button is "Next: pick one".
+      const done = page.locator('[data-tour="done-button"]');
+      expect(overlaps(timer, (await done.boundingBox())!), `step ${n}: Done, page at the top`).toBe(false);
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      expect(overlaps(timer, (await done.boundingBox())!), `step ${n}: Done, page at the end`).toBe(false);
+    }
+  });
+}
+
+test("a dragged spot still wins over the phone default after a reload", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto("/process/0");
+  const widget = clock(page).locator("xpath=..");
+  const before = (await widget.boundingBox())!;
+  await page.mouse.move(before.x + before.width / 2, before.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(5, 400, { steps: 10 });
+  await page.mouse.up();
+  const dragged = (await widget.boundingBox())!;
+  expect(dragged.x).toBeLessThan(5);
+
+  await page.reload();
+  await expect.poll(async () => (await widget.boundingBox())!.x).toBeLessThan(5);
+  expect((await widget.boundingBox())!.y).toBeCloseTo(dragged.y, 0);
 });
