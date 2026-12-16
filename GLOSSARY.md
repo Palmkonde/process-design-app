@@ -57,7 +57,7 @@ What a visitor gives on a **Process Step**'s page. A visitor who goes back to an
 _Avoid_: Response, input, submission
 
 **Mission**:
-A short sentence under a **Process Step**'s title saying what the step is for and what the visitor should do. It tells; the visitor does not type into it. Step 4 has one, asking the team to discuss each idea through its **Detail Questions**.
+A short sentence under a **Process Step**'s title saying what the step is for and what the visitor should do. It tells; the visitor does not type into it. Step 4 has one, asking the team to write each idea as a **User Story**, through its **Detail Questions**.
 _Avoid_: Instructions, goal, description
 
 **Hint**:
@@ -65,8 +65,16 @@ A short question on a **Process Step**'s page, picked at random each time the vi
 _Avoid_: Prompt, tip, placeholder
 
 **Detail Question**:
-A fixed question the visitor answers about one **Sticky Note** carried in from step 3, such as "What is this?" or "How does it solve the problem?". Every carried-in **Sticky Note** gets the same list. Unlike a **Hint**, it is not random and the visitor does answer it, by writing on a **Ghost Note**. Answering is optional: the written notes are reminders for the team's discussion, and the visitor may leave any of them empty.
+One of 3 fixed questions the visitor answers about one **Sticky Note** carried in from step 3, each one part of its **User Story**: "As a… (who is it for?)", "I want… (what is it?)" and "so that… (how does it help reach the Sprint Goal?)". Every carried-in **Sticky Note** gets the same list. Unlike a **Hint**, it is not random and the visitor does answer it, by writing on a **Ghost Note**. Answering is optional: the written notes are reminders for the team's discussion, and the visitor may leave any of them empty.
 _Avoid_: Form field, prompt, input
+
+**User Story**:
+One idea read back as a sentence from its **Detail Question** answers: "As a [who], I want [what], so that [how it helps reach the **Sprint Goal**]". A blank part is left out with its linking words; with all 3 blank there is no User Story. Step 4 shows it on the idea's big note, and the **Summary File** lists each idea's.
+_Avoid_: Story card, requirement, ticket
+
+**Product Backlog**:
+All the ideas carried in from step 3, each written on step 4 as a **User Story**: the work the team could do.
+_Avoid_: Idea list, to-do list
 
 **Ghost Note**:
 An empty, dashed note printed with one **Detail Question**, shown beside its **Sticky Note**. The visitor clicks it and writes straight on it, and it becomes a **Sticky Note** holding their answer. If they leave it empty it goes back to being a ghost.
@@ -85,7 +93,7 @@ A workshop in this browser where at least one **Answer** (any step's, step 3's i
 _Avoid_: Saved session, draft
 
 **Summary File**:
-A Markdown file the browser downloads when the visitor presses "Download Summary File" on the **Summary**. Done on step 6 no longer downloads it. It holds every step's **Answer**: the problems, the Sprint Goal, the ideas with their **Detail Question** answers, the **Priority Grid**, and who does what with each **Feeling**. Unlike the **Summary**, it is a file to keep or share, not a page.
+A Markdown file the browser downloads when the visitor presses "Download Summary File" on the **Summary**. Done on step 6 no longer downloads it. It holds every step's **Answer**: the problems, the Sprint Goal, the ideas, each idea's **User Story**, the **Priority Grid**, and who does what with each **Feeling**. Unlike the **Summary**, it is a file to keep or share, not a page.
 _Avoid_: Export, report, download
 
 **Sprint Board**:
