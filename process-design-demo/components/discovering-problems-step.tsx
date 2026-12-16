@@ -19,7 +19,7 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
     target: '[data-tour="quadrants"]',
     title: "Four ways to look",
-    content: "These four boxes help you spot different kinds of problems. Put each note where it fits best. There are no wrong answers.",
+    content: "These four boxes help you spot different kinds of problems. Put each note where it fits best.",
   },
   {
     target: '[data-tour="done-button"]',
