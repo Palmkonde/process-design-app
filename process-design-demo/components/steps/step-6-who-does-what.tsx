@@ -45,29 +45,26 @@ const TOUR_KEY = "step-6";
 const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
     target: '[data-tour="step-6-title"]',
-    title: "What you do here",
-    content: "Give every Now idea from Step 5 an owner, and say how you feel about your work.",
+    source: "Scrum",
+    title: "Sprint Planning",
+    content: "Now plan the sprint: your team decides together who does what. Nobody hands out the work from outside.",
   },
   {
     target: '[data-tour="add-person"]',
     title: "Add your team",
-    content: "Type each person's name and click Add. Everyone gets their own lane.",
+    content: "Add each person, then drag each note into the lane of the person who will do it.",
   },
   {
     target: '[data-tour="owner-lanes"]',
-    title: "Drag each note to its owner",
-    content: "Notes wait in Not taken yet, most important first. Drag each one into the lane of the person who will do it.",
-  },
-  {
-    target: '[data-tour="owner-lanes"]',
-    title: "Stick a meme on it",
-    content:
-      "A note in a lane gets a Feeling button. Its owner picks a meme to show how they feel. Worried notes show up under Talk about these.",
+    source: "Scrum",
+    title: "Say how you feel",
+    content: "Pick a meme to show how you feel about your work. Worries are easier to fix before the sprint starts.",
   },
   {
     target: '[data-tour="done-button"]',
-    title: "When you're done",
-    content: "Once everyone has their work, click Done to see the summary of every step.",
+    source: "Scrum",
+    title: "What comes next",
+    content: "Click Done to see your plan. During the sprint, Scrum teams check in daily, then review the work and talk about how to work better.",
   },
 ];
 

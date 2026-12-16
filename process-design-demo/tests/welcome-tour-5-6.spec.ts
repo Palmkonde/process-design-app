@@ -56,13 +56,7 @@ const TOURS = [
     path: "/process/6",
     key: "step-6",
     other: "step-5",
-    titles: [
-      "What you do here",
-      "Add your team",
-      "Drag each note to its owner",
-      "Stick a meme on it",
-      "When you're done",
-    ],
+    titles: ["Sprint Planning", "Add your team", "Say how you feel", "What comes next"],
   },
 ];
 
@@ -117,7 +111,7 @@ for (const tour of TOURS) {
     });
 
     test("at phone width every message and its buttons are fully on screen", async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 780 });
+      await page.setViewportSize({ width: 375, height: 780 });
       await prepare(page);
       await page.goto(tour.path);
       for (let i = 0; i < tour.titles.length; i++) {
@@ -136,4 +130,15 @@ test("with no ideas, step 5's tour points at the empty panel instead of the grid
   await expect(card(page)).toContainText("No ideas yet");
   await next(page).click();
   await expect(card(page)).toContainText("When you're done");
+});
+
+test("step 6's tour tags Sprint Planning, openness and what comes next", async ({ page }) => {
+  await prepare(page);
+  await page.goto("/process/6");
+  for (const [i, source] of ["Scrum", null, "Scrum", "Scrum"].entries()) {
+    if (i) await next(page).click();
+    await expect(card(page)).toContainText(TOURS[1].titles[i]);
+    await expect(card(page).getByTestId("tour-source")).toHaveText(source ? [source] : []);
+  }
+  await expect(tourDone(page)).toBeVisible();
 });
