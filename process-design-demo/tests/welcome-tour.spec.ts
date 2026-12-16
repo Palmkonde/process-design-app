@@ -24,6 +24,15 @@ test("a first-time visitor to step 1 gets the tour, dimmed, starting on the step
   await expect(card(page)).not.toContainText("Process Step Bar");
 });
 
+test("a stop shows where its idea comes from, and a stop about the screen shows no tag", async ({ page }) => {
+  await page.goto("/process/1");
+  await expect(card(page).getByTestId("tour-source")).toHaveText("Design Thinking");
+
+  await next(page).click(); // quadrants
+  await expect(page.getByText("Four buckets")).toBeVisible();
+  await expect(card(page).getByTestId("tour-source")).toHaveCount(0);
+});
+
 test("Next and Back move between highlights, covering the step prompt and the Quadrants", async ({
   page,
 }) => {

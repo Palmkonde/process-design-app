@@ -13,6 +13,7 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   {
     target: '[data-tour="step-prompt"]',
     title: "What you're doing here",
+    source: "Design Thinking",
     content: "Write down anything that's been bothering you lately — we'll sort it out together.",
   },
   {

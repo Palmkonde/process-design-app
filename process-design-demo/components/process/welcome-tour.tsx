@@ -8,7 +8,24 @@ import { cn } from "@/lib/utils";
 // One Welcome Tour per page, told apart by tourKey: its own "seen" flag and
 // its own replay event, so a page just supplies its highlights (ADR-0004).
 // placement is only for a target taller than a phone screen, where "auto" can push the message off-screen.
-export type TourHighlight = { target: string; title: string; content: string; placement?: Step["placement"] };
+//
+// Writing a tour message:
+// - One idea per stop, at most 2 short sentences (about 25 words).
+// - Everyday words. Explain a method term the first time, e.g. "Sprint Goal: the one thing
+//   the team wants to achieve this sprint."
+// - Say why it matters to the team, not just what it is. A tiny example where it helps.
+// - No long quotes, and no jargon like "accountability", "increment" or "artifact".
+// - Write for a non-native English reader: if a 12-year-old wouldn't follow it, rewrite it.
+// A tour is at most 5 stops: the idea first (with a source), then only the parts of the screen
+// that don't explain themselves, then what this step gives the next one.
+export type TourHighlight = {
+  target: string;
+  title: string;
+  content: string;
+  placement?: Step["placement"];
+  // Where the idea comes from. "Used with Scrum" is for practices that are not Scrum itself (ADR-0005).
+  source?: "Design Thinking" | "Scrum" | "Used with Scrum";
+};
 
 const seenKey = (tourKey: string) => `welcome-tour:${tourKey}:seen`;
 
@@ -36,6 +53,7 @@ function TourCard({
   size,
   title,
   content,
+  source,
   onBack,
   onNext,
   onSkip,
@@ -44,6 +62,7 @@ function TourCard({
   size: number;
   title: string;
   content: string;
+  source?: TourHighlight["source"];
   onBack?: () => void;
   onNext: () => void;
   onSkip: () => void;
@@ -51,6 +70,11 @@ function TourCard({
   const last = index === size - 1;
   return (
     <div data-testid="welcome-tour-card" className="w-80 rounded-2xl border-2 border-outline bg-note-1 p-4 shadow-hard">
+      {source && (
+        <span data-testid="tour-source" className="mb-1 inline-block rounded-full border border-outline bg-white/70 px-2 text-xs font-semibold">
+          {source}
+        </span>
+      )}
       <p className="font-heading text-lg font-bold">{title}</p>
       <p className="mt-1 text-sm font-semibold">{content}</p>
       <div className="mt-3 flex gap-1">
@@ -83,6 +107,7 @@ function FloatingTooltip({ index, size, step, backProps, primaryProps, skipProps
       size={size}
       title={String(step.title ?? "")}
       content={String(step.content ?? "")}
+      source={step.data}
       onBack={backProps.onClick as () => void}
       onNext={primaryProps.onClick as () => void}
       onSkip={skipProps.onClick as () => void}
@@ -101,6 +126,7 @@ export function WelcomeTour({ tourKey, highlights }: { tourKey: string; highligh
       target: h.target,
       title: h.title,
       content: h.content,
+      data: h.source,
       placement: h.placement ?? "auto",
       skipBeacon: true,
     })),
