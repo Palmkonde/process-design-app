@@ -10,39 +10,41 @@ import { SprintGoalLine } from "@/components/sprint-goal-line";
 import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
 const TOUR_KEY = "step-4";
-const MISSION_HIGHLIGHT: TourHighlight = {
+const STORY_HIGHLIGHT: TourHighlight = {
   target: '[data-tour="mission"]',
-  title: "Your mission",
-  content: "Pick an idea and talk it through as a user story with your team, one part at a time. Writing is optional.",
+  source: "Used with Scrum",
+  title: "User stories",
+  content: "A user story says who wants something and why: “As a…, I want…, so that…”. It keeps each idea about real people.",
 };
-const DONE_HIGHLIGHT: TourHighlight = {
+const BACKLOG_HIGHLIGHT: TourHighlight = {
   target: '[data-tour="done-button"]',
-  title: "Ready to move on?",
-  content: "Click Done whenever you like. No need to answer everything.",
+  source: "Scrum",
+  title: "Your Product Backlog",
+  content: "All your stories together are the Product Backlog: the team's list of possible work. Step 5 puts it in order.",
 };
 const TOUR_HIGHLIGHTS: TourHighlight[] = [
-  MISSION_HIGHLIGHT,
+  STORY_HIGHLIGHT,
   {
     target: '[data-tour="idea-chips"]',
     title: "Your ideas",
-    content: "Each chip is an idea from step 3. Click one to work on it.",
+    content: "Each chip is an idea from step 3. Click one to write its story.",
   },
   {
     target: '[data-tour="ghost-notes"]',
-    title: "Dashed notes",
-    content: "Each one is a part of the user story: As a…, I want…, so that…. Click one to write it. Totally optional.",
+    title: "Three parts",
+    content: "Click a dashed note to write that part. The “so that” should help reach your Sprint Goal.",
   },
-  DONE_HIGHLIGHT,
+  BACKLOG_HIGHLIGHT,
 ];
 // With no ideas carried in there are no chips or Ghost Notes to point at.
 const EMPTY_TOUR_HIGHLIGHTS: TourHighlight[] = [
-  MISSION_HIGHLIGHT,
+  STORY_HIGHLIGHT,
   {
     target: '[data-tour="no-ideas"]',
     title: "Nothing here yet",
-    content: "Go back to step 3 and write an idea first.",
+    content: "Write some ideas in step 3 first, then come back.",
   },
-  DONE_HIGHLIGHT,
+  BACKLOG_HIGHLIGHT,
 ];
 
 // By saved question id, so an old answer keeps its colour.

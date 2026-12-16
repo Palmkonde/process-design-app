@@ -79,7 +79,7 @@ test("a first visit to step 4 starts its own tour even though step 3's was skipp
   await seedIdea(page);
   await page.goto("/process/4");
   await expect(overlay(page)).toBeVisible();
-  await expect(page.getByText("Your mission", { exact: true })).toBeVisible();
+  await expect(page.getByText("User stories", { exact: true })).toBeVisible();
 });
 
 test("and step 3's tour still starts when step 4's was skipped", async ({ page }) => {
@@ -88,24 +88,33 @@ test("and step 3's tour still starts when step 4's was skipped", async ({ page }
   await expect(overlay(page)).toBeVisible();
 });
 
-test("step 4's tour covers the idea chips, Ghost Notes and Done", async ({ page }) => {
+test("step 4's tour teaches user stories in 4 stops, ending with the Product Backlog", async ({ page }) => {
   await seedIdea(page);
   await page.goto("/process/4");
-  expect(await walk(page)).toEqual(["Your mission", "Your ideas", "Dashed notes", "Ready to move on?"]);
+  expect(await walkTagged(page)).toEqual([
+    ["User stories", "Used with Scrum"],
+    ["Your ideas", null],
+    ["Three parts", null],
+    ["Your Product Backlog", "Scrum"],
+  ]);
 });
 
 test("with no ideas carried in, step 4's tour is short and has no chips to highlight", async ({ page }) => {
   await page.goto("/process/4");
-  expect(await walk(page)).toEqual(["Your mission", "Nothing here yet", "Ready to move on?"]);
+  expect(await walkTagged(page)).toEqual([
+    ["User stories", "Used with Scrum"],
+    ["Nothing here yet", null],
+    ["Your Product Backlog", "Scrum"],
+  ]);
 });
 
 test("during the tour a click on the lit-up Done button does not leave the step", async ({ page }) => {
   await seedIdea(page);
   await page.goto("/process/4");
   await next(page).click(); // ideas
-  await next(page).click(); // Ghost Notes
+  await next(page).click(); // the three parts
   await next(page).click(); // Done
-  await expect(page.getByText("Ready to move on?")).toBeVisible();
+  await expect(page.getByText("Your Product Backlog")).toBeVisible();
   const box = (await page.locator('[data-tour="done-button"]').boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page).toHaveURL(/\/process\/4$/);
@@ -143,7 +152,7 @@ test("the ? button replays only its own step's tour from the first highlight", a
   await expect(overlay(page)).toBeHidden();
   await expect(async () => {
     await replay(page).click();
-    await expect(page.getByText("Your mission", { exact: true })).toBeVisible({ timeout: 1000 });
+    await expect(page.getByText("User stories", { exact: true })).toBeVisible({ timeout: 1000 });
   }).toPass();
 });
 
