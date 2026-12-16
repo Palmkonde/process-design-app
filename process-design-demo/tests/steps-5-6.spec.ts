@@ -125,7 +125,7 @@ test.describe("step 5: Priority Grid", () => {
 
   test("is titled and labelled as ordering the Product Backlog by value", async ({ page }) => {
     await seed(page, "/process/5", { [IDEAS_KEY]: IDEAS });
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText("Order the Product Backlog");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText("Order the Backlog");
     for (const name of ["High value", "Mid value", "Low value", "Sprint Backlog", "Product Backlog"])
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     await expect(page.getByText("we commit to these this sprint")).toBeVisible();
@@ -348,7 +348,7 @@ test("the Summary lists every step's Answer and downloads it as a Markdown file"
   const text = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c).toString());
 
   expect(text).toContain("# Workshop summary");
-  expect(text).toContain("## Step 1: Discovering Problems\n\n- Queue at the desk\n- Too many forms **(chosen)**\n");
+  expect(text).toContain("## Step 1: Discover Problems\n\n- Queue at the desk\n- Too many forms **(chosen)**\n");
   expect(text).toContain("By the end of this sprint, **students** can **borrow in one minute** so that **fines drop**.");
   expect(text).toContain("### Add self-checkout\n\nAs a student, I want a scanner by the door.\n");
   expect(text).toContain("### Reading app\n\n_No story yet._\n");

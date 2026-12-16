@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Welcome Tours on step 5 (Order the Product Backlog) and step 6 (Assign Task), issue #26.
+// Welcome Tours on step 5 (Order the Backlog) and step 6 (Plan the Sprint), issue #26.
 const overlay = (page: Page) => page.getByTestId("overlay");
 const card = (page: Page) => page.getByTestId("welcome-tour-card");
 const next = (page: Page) => card(page).getByRole("button", { name: "Next" });

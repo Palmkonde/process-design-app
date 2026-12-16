@@ -91,8 +91,8 @@ test("on the Summary the bar shows no step as current, and every step reached ca
 test("the Summary shows sensible empty states when steps were skipped", async ({ page }) => {
   await page.goto("/process/summary");
   const summary = page.getByTestId("summary");
-  await expect(summary.getByRole("heading", { name: "Step 1: Discovering Problems" })).toBeVisible();
-  await expect(summary.getByRole("heading", { name: "Step 6: Assign Task" })).toBeVisible();
+  await expect(summary.getByRole("heading", { name: "Step 1: Discover Problems" })).toBeVisible();
+  await expect(summary.getByRole("heading", { name: "Step 6: Plan the Sprint" })).toBeVisible();
   await expect(summary.getByText("Nothing yet.")).toHaveCount(6);
 });
 

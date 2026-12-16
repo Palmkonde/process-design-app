@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 const STEPS = [
-  "Ice Breaking",
-  "Discovering Problems",
+  "Break the Ice",
+  "Discover Problems",
   "Set the Sprint Goal",
-  "Ideate",
+  "Generate Ideas",
   "Write the Product Backlog",
-  "Order the Product Backlog",
-  "Assign Task",
+  "Order the Backlog",
+  "Plan the Sprint",
 ];
 
 test.beforeEach(async ({ page }) => {

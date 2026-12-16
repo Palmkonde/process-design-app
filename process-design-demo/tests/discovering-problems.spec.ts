@@ -4,7 +4,7 @@ const step = (page: Page, n: number) => page.getByRole("button", { name: new Reg
 const done = (page: Page) => page.getByRole("button", { name: "Done" });
 const add = (page: Page) => page.getByRole("button", { name: "Add Sticky Note" });
 const notes = (page: Page) => page.getByRole("textbox", { name: "Sticky Note" });
-const heading = (page: Page) => page.getByRole("heading", { name: "Discovering Problems", exact: true });
+const heading = (page: Page) => page.getByRole("heading", { name: "Discover Problems", exact: true });
 
 // Open step 1 directly, with its Welcome Tour already marked seen: these
 // tests are about the board, not the tour (see welcome-tour.spec.ts).
