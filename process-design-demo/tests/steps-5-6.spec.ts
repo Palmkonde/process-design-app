@@ -252,7 +252,10 @@ test("the Summary lists every step's Answer and downloads it as a Markdown file"
       { action: "borrow in one minute", audience: "students", goal: "fines drop" },
     ],
     [IDEAS_KEY]: [idea("a", "Add self-checkout"), idea("b", "Reading app")],
-    "process-step-4:answers": [{ ideaId: "a", question: 0, text: "A scanner by the door" }],
+    "process-step-4:answers": [
+      { ideaId: "a", question: 2, text: "student" },
+      { ideaId: "a", question: 0, text: "a scanner by the door" },
+    ],
     "process:step-5:answer": [
       { id: "a", name: "Add self-checkout", column: "now-high" },
       { id: "b", name: "Reading app", column: "later-low" },
@@ -277,8 +280,8 @@ test("the Summary lists every step's Answer and downloads it as a Markdown file"
   expect(text).toContain("# Workshop summary");
   expect(text).toContain("## Step 1: Discovering Problems\n\n- Queue at the desk\n- Too many forms **(chosen)**\n");
   expect(text).toContain("By the end of this sprint, **students** can **borrow in one minute** so that **fines drop**.");
-  expect(text).toContain("- **What is this?** A scanner by the door");
-  expect(text).toContain("- **How does it solve the problem?** _No answer._");
+  expect(text).toContain("### Add self-checkout\n\nAs a student, I want a scanner by the door.\n");
+  expect(text).toContain("### Reading app\n\n_No story yet._\n");
   expect(text).toContain("- **High:** Add self-checkout");
   expect(text).toContain("### Ana\n\n- Add self-checkout (High). Feeling: Worried");
   expect(text).toContain("### Talk about these\n\n- Ana: Add self-checkout (Worried)");

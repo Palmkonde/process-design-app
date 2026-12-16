@@ -5,7 +5,7 @@ const STEPS = [
   "Discovering Problems",
   "Set the Sprint Goal",
   "Ideate",
-  "Detail the Ideas",
+  "Write the Product Backlog",
   "Prioritise",
   "Assign Task",
 ];
