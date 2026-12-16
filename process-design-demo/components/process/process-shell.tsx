@@ -1,9 +1,10 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { GlobalTimer } from "@/components/process/global-timer";
 import { ProcessStepBar } from "@/components/process-step-bar";
+import { createLocalStore, savedItems } from "@/lib/local-store";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 
 const STEP_NAMES = PROCESS_STEPS.map((step) => step.name);
@@ -24,24 +25,28 @@ const ProcessProgressContext = createContext<{ finishStep: () => void }>({ finis
 /** Server pages cannot pass functions to client components, so steps finish through this. */
 export const useProcessProgress = () => useContext(ProcessProgressContext);
 
-// "reached" lives in memory only for this skeleton: it resets on a full
-// reload. Whether progress should persist is not decided yet.
+// The furthest step reached, as a 0-or-1-item list (ADR-0002).
+const reachedStore = createLocalStore<number>("process:reached");
+
+// Read straight from storage: during hydration the hook still shows an empty list.
+function reach(index: number) {
+  const [furthest = 0] = savedItems(reachedStore.key) as number[];
+  if (index > furthest) reachedStore.save([index]);
+}
+
 export function ProcessShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const current = stepIndexFromPathname(pathname);
-  const [reached, setReached] = useState(current);
-  const [trackedCurrent, setTrackedCurrent] = useState(current);
+  const [saved = 0] = reachedStore.useStored();
+  const reached = Math.max(saved, current);
 
-  if (current !== trackedCurrent) {
-    setTrackedCurrent(current);
-    setReached((prev) => Math.max(prev, current));
-  }
+  useEffect(() => reach(current), [current]);
 
   // Done is the visitor's say-so: open the next step, or the Summary after the last one.
   function finishStep() {
     if (current >= SUMMARY) return;
-    setReached((prev) => Math.max(prev, current + 1));
+    reach(current + 1);
     router.push(current + 1 === SUMMARY ? "/process/summary" : `/process/${current + 1}`);
   }
 

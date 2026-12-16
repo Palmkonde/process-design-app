@@ -94,3 +94,32 @@ test("the Summary shows sensible empty states when steps were skipped", async ({
   await expect(summary.getByRole("heading", { name: "Step 6: Assign Task" })).toBeVisible();
   await expect(summary.getByText("Nothing yet.")).toHaveCount(6);
 });
+
+test("the furthest step reached survives a reload", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const n of [2, 4, 5]) localStorage.setItem(`welcome-tour:step-${n}:seen`, "1");
+  });
+  await page.goto("/process/4");
+  await done(page).click();
+  await expect(page).toHaveURL(/\/process\/5$/);
+  await step(page, 2).click();
+  await expect(page).toHaveURL(/\/process\/2$/);
+  await page.reload();
+  for (const n of [3, 4, 5]) await expect(step(page, n)).toBeEnabled();
+  await expect(step(page, 6)).toBeDisabled();
+});
+
+test("after finishing, a reload keeps every step open, until Start new workshop", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("welcome-tour:step-1:seen", "1"));
+  await page.goto("/process/summary");
+  await step(page, 1).click();
+  await expect(page).toHaveURL(/\/process\/1$/);
+  await page.reload();
+  for (let n = 2; n <= 6; n++) await expect(step(page, n)).toBeEnabled();
+
+  await page.goto("/process/summary");
+  await page.getByRole("button", { name: "Start new workshop" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Start new workshop" }).click();
+  await expect(page).toHaveURL(/\/process\/0$/);
+  for (let n = 1; n <= 6; n++) await expect(step(page, n)).toBeDisabled();
+});

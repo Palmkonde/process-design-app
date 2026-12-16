@@ -24,8 +24,8 @@ function hasUnfinishedWorkshop() {
 const useUnfinishedWorkshop = () =>
   useSyncExternalStore(() => () => {}, hasUnfinishedWorkshop, () => false);
 
-// Clears every Answer, the Timer and its position, and every tour's "seen"
-// flag, then opens step 0. A full load also resets which steps were reached.
+// Clears every Answer, the steps reached, the Timer and its position, and every tour's
+// "seen" flag, then opens step 0.
 function startNewWorkshop() {
   clearAllStores();
   clearSeenTours();
