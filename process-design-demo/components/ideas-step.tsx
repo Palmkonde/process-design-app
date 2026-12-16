@@ -10,7 +10,8 @@ import { detailAnswers } from "@/lib/detail-answers";
 import { HINTS, otherHint } from "@/lib/ideas-hints";
 import { ProblemStatementLine, useProblemStatementSentence } from "@/components/problem-statement-line";
 import { useProcessProgress } from "@/components/process/process-shell";
-import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
+import { StepHeader } from "@/components/process/step-header";
+import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
 // The tour only explains: it never adds a note, so dragging is shown on the canvas.
 const TOUR_KEY = "step-3";
@@ -134,10 +135,7 @@ export function IdeasStep() {
   return (
     <div className="flex flex-col items-start gap-4">
       <WelcomeTour tourKey={TOUR_KEY} highlights={highlights} />
-      <div className="flex items-center gap-2">
-        <h2 className="font-heading text-2xl font-bold">Give us some Ideas</h2>
-        <ReplayTourButton tourKey={TOUR_KEY} />
-      </div>
+      <StepHeader step={3} tourKey={TOUR_KEY} />
       <ProblemStatementLine />
       <button
         type="button"

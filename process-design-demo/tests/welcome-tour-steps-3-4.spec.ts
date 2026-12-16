@@ -147,7 +147,7 @@ test("saved Sticky Notes, ink and written Ghost Notes are identical before and a
   await page.goto("/process/3");
   await page.getByRole("button", { name: "Add Sticky Note" }).click();
   await page.keyboard.type("kept idea");
-  await page.getByRole("heading", { name: "Give us some Ideas" }).click();
+  await page.getByRole("heading", { name: "Ideate" }).click();
   const canvas = page.getByTestId("ink-canvas");
   const box = (await canvas.boundingBox())!;
   await page.mouse.move(box.x + 300, box.y + 300);

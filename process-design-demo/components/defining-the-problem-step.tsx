@@ -6,7 +6,8 @@ import { useChosenProblem } from "@/components/discovering-problems-step";
 import { createLocalStore } from "@/lib/local-store";
 import type { ProblemStatementFields } from "@/lib/problem-statement";
 import { useProcessProgress } from "@/components/process/process-shell";
-import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
+import { StepHeader } from "@/components/process/step-header";
+import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
 // Step 2's Answer: a single record, stored as a 0-or-1-item list so it can
 // reuse createLocalStore as-is (ADR-0002).
@@ -63,10 +64,7 @@ export function DefiningTheProblemStep() {
   return (
     <div className="flex flex-col gap-6">
       <WelcomeTour tourKey={TOUR_KEY} highlights={TOUR_HIGHLIGHTS} />
-      <div className="flex items-center gap-2">
-        <h2 className="font-heading text-2xl font-bold">Defining the Problem</h2>
-        <ReplayTourButton tourKey={TOUR_KEY} />
-      </div>
+      <StepHeader step={2} tourKey={TOUR_KEY} />
 
       <div
         data-testid="chosen-problem"

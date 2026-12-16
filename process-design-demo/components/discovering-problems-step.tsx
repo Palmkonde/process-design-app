@@ -5,7 +5,8 @@ import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createLocalStore } from "@/lib/local-store";
 import { useProcessProgress } from "@/components/process/process-shell";
-import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
+import { StepHeader } from "@/components/process/step-header";
+import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
 const TOUR_KEY = "step-1";
 const TOUR_HIGHLIGHTS: TourHighlight[] = [
@@ -120,15 +121,10 @@ export function DiscoveringProblemsStep() {
   return (
     <div className="flex flex-col items-start gap-4">
       <WelcomeTour tourKey={TOUR_KEY} highlights={TOUR_HIGHLIGHTS} />
-      <div className="flex items-center gap-2">
-        <h2 data-tour="step-prompt" className="font-heading text-2xl font-bold">
-          The thing I feel ..., in my daily life.
-        </h2>
-        <ReplayTourButton tourKey={TOUR_KEY} />
-      </div>
-      <p className="text-sm font-medium text-muted-foreground">
-        Once you've added your notes, pick just one to carry into the next step.
-      </p>
+      <StepHeader step={1} tourKey={TOUR_KEY}>
+        <p data-tour="step-prompt">The thing I feel ..., in my daily life.</p>
+        <p className="text-sm font-medium">Once you've added your notes, pick just one to carry into the next step.</p>
+      </StepHeader>
       {picking && (
         <p className="w-full rounded-xl border-2 border-outline bg-note-1 p-3 font-heading font-bold shadow-hard-sm">
           Click the one problem your team wants to carry into step 2.

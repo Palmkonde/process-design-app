@@ -13,10 +13,10 @@ import {
 } from "@/components/kibo-ui/kanban";
 import { usePriorityNotes } from "@/components/steps/step-5-prioritise";
 import { useProcessProgress } from "@/components/process/process-shell";
-import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
+import { StepHeader } from "@/components/process/step-header";
+import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 import { Button } from "@/components/ui/button";
 import { createLocalStore } from "@/lib/local-store";
-import { PROCESS_STEPS } from "@/lib/process-steps";
 import { MEMES, memeById } from "@/lib/memes";
 import { cn } from "@/lib/utils";
 
@@ -182,19 +182,12 @@ export function Step6WhoDoesWhat({ onDone }: { onDone?: () => void }) {
   return (
     <section className="flex flex-col gap-5">
       <WelcomeTour tourKey={TOUR_KEY} highlights={TOUR_HIGHLIGHTS} />
-      <header>
-        <p className="font-heading text-sm font-bold text-muted-foreground">Step 6</p>
-        <div className="flex items-center gap-2">
-          <h2 data-tour="step-6-title" className="font-heading text-3xl font-bold tracking-tight">
-            {PROCESS_STEPS[6].name}
-          </h2>
-          <ReplayTourButton tourKey={TOUR_KEY} />
-        </div>
-        <p className="text-sm text-muted-foreground">
+      <StepHeader step={6} tourKey={TOUR_KEY}>
+        <p>
           Drag each note to the person who will do it. Then stick a meme on it to show how you
           feel about it.
         </p>
-      </header>
+      </StepHeader>
 
       <div className="flex flex-wrap items-center gap-2">
         <form data-tour="add-person" onSubmit={addPerson} className="flex min-w-64 flex-1 gap-2">

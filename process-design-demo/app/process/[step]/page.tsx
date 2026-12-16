@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { DoneButton } from "@/components/process/done-button";
+import { StepHeader } from "@/components/process/step-header";
 import { STEP_COMPONENTS } from "@/components/process-steps";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 
@@ -23,13 +24,12 @@ export default async function ProcessStepPage({
 
   return (
     <section className="flex-1 rounded-2xl border-2 border-dashed border-outline/40 p-8">
-      <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
-        Step {meta.id} · stub{meta.nameFinal ? "" : " · name not final"}
-      </p>
-      <h2 className="font-heading text-2xl font-bold">{meta.name}</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Content not implemented yet. Owner: {meta.owner} (see docs/agents/ownership.md).
-      </p>
+      <StepHeader step={meta.id}>
+        <p>
+          Stub{meta.nameFinal ? "" : " · name not final"}. Content not implemented yet. Owner: {meta.owner} (see
+          docs/agents/ownership.md).
+        </p>
+      </StepHeader>
       <div className="mt-4">
         <DoneButton />
       </div>

@@ -9,11 +9,11 @@ import {
   KanbanProvider,
 } from "@/components/kibo-ui/kanban";
 import { useProcessProgress } from "@/components/process/process-shell";
-import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
+import { StepHeader } from "@/components/process/step-header";
+import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 import { Button } from "@/components/ui/button";
 import { ideaNotes } from "@/components/ideas-step";
 import { createLocalStore } from "@/lib/local-store";
-import { PROCESS_STEPS } from "@/lib/process-steps";
 import { cn } from "@/lib/utils";
 
 // Priority Grid: three rows (how important) x two columns (when).
@@ -134,18 +134,11 @@ export function Step5Prioritise({ onDone }: { onDone?: () => void }) {
         tourKey={TOUR_KEY}
         highlights={notes.length ? TOUR_HIGHLIGHTS : EMPTY_TOUR_HIGHLIGHTS}
       />
-      <header>
-        <p className="font-heading text-sm font-bold text-muted-foreground">Step 5</p>
-        <div className="flex items-center gap-2">
-          <h2 data-tour="step-5-title" className="font-heading text-3xl font-bold tracking-tight">
-            {PROCESS_STEPS[5].name}
-          </h2>
-          <ReplayTourButton tourKey={TOUR_KEY} />
-        </div>
-        <p className="text-sm text-muted-foreground">
+      <StepHeader step={5} tourKey={TOUR_KEY}>
+        <p>
           Drag each sticky note into a box. Rows say how important. Columns say when.
         </p>
-      </header>
+      </StepHeader>
 
       {notes.length === 0 ? (
         <p

@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { DoneButton } from "@/components/process/done-button";
+import { StepHeader } from "@/components/process/step-header";
 import { ideaNotes } from "@/components/ideas-step";
 import { detailAnswers } from "@/lib/detail-answers";
-import { PROCESS_STEPS } from "@/lib/process-steps";
 import { ProblemStatementLine } from "@/components/problem-statement-line";
-import { ReplayTourButton, WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
+import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
 const TOUR_KEY = "step-4";
 const MISSION_HIGHLIGHT: TourHighlight = {
@@ -71,18 +71,16 @@ export function DetailIdeasStep() {
   return (
     <div className="flex flex-col items-start gap-4">
       <WelcomeTour tourKey={TOUR_KEY} highlights={idea ? TOUR_HIGHLIGHTS : EMPTY_TOUR_HIGHLIGHTS} />
-      <div className="flex items-center gap-2">
-        <h2 className="font-heading text-2xl font-bold">{PROCESS_STEPS[4].name}</h2>
-        <ReplayTourButton tourKey={TOUR_KEY} />
-      </div>
+      <StepHeader step={4} tourKey={TOUR_KEY}>
+        <p data-testid="mission" data-tour="mission">
+          Mission: talk each idea through with your team.
+          <br />
+          Open its Ghost Notes and discuss the two questions.
+          <br />
+          Writing is optional.
+        </p>
+      </StepHeader>
       <ProblemStatementLine />
-      <p data-testid="mission" data-tour="mission" className="font-semibold text-muted-foreground">
-        Mission: talk each idea through with your team.
-        <br />
-        Open its Ghost Notes and discuss the two questions.
-        <br />
-        Writing is optional.
-      </p>
       {idea ? (
         <>
           <div data-tour="idea-chips" className="flex flex-wrap gap-2">

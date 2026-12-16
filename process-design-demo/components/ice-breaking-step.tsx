@@ -1,11 +1,12 @@
 "use client";
 
 import { DoneButton } from "@/components/process/done-button";
+import { StepHeader } from "@/components/process/step-header";
 
 export function IceBreakingStep() {
   return (
-    <div className="flex flex-col items-center gap-4">
-      <h2 className="font-heading text-2xl font-bold">Ice Breaking</h2>
+    <div className="flex flex-col items-start gap-4">
+      <StepHeader step={0} />
       <ul data-testid="ice-breaking-steps" className="max-w-prose list-inside list-disc text-sm font-medium">
         <li>Pass around the printed photos on the table.</li>
         <li>One person describes their photo out loud, without saying what it is.</li>

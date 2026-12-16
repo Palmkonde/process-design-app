@@ -24,7 +24,7 @@ async function reachStep4(page: Page, ...ideas: string[]) {
   for (const idea of ideas) {
     await add(page).click();
     await page.keyboard.type(idea);
-    await page.getByRole("heading", { name: "Give us some Ideas" }).click();
+    await page.getByRole("heading", { name: "Ideate" }).click();
   }
   await done(page).click();
   await expect(page).toHaveURL(/\/process\/4$/);
@@ -214,7 +214,7 @@ test("an idea added in step 3 after visiting step 4 shows up with two Ghost Note
   await writeThenBackToStep3(page, "plant trees");
   await add(page).click();
   await page.keyboard.type("fix the bus");
-  await page.getByRole("heading", { name: "Give us some Ideas" }).click();
+  await page.getByRole("heading", { name: "Ideate" }).click();
   await step(page, 4).click();
   await expect(chips(page)).toHaveText([/plant trees.*1\/2/, /fix the bus.*0\/2/]);
   await chips(page).last().click();

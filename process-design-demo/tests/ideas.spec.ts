@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("shows the title and adds a note with the cursor in it", async ({ page }) => {
-  await expect(page.getByRole("heading", { name: "Give us some Ideas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ideate" })).toBeVisible();
   await add(page).click();
   await expect(notes(page)).toHaveCount(1);
   await expect(notes(page)).toBeFocused();
@@ -25,7 +25,7 @@ test("shows the title and adds a note with the cursor in it", async ({ page }) =
 test("clicking a note's text edits it", async ({ page }) => {
   await add(page).click();
   await page.keyboard.type("typo");
-  await page.getByRole("heading", { name: "Give us some Ideas" }).click(); // blur
+  await page.getByRole("heading", { name: "Ideate" }).click(); // blur
   await note(page, 0).dblclick();
   await page.keyboard.press("End");
   await page.keyboard.type("s fixed");
@@ -35,7 +35,7 @@ test("clicking a note's text edits it", async ({ page }) => {
 test("a note left empty disappears when focus leaves it", async ({ page }) => {
   await add(page).click();
   await expect(notes(page)).toHaveCount(1);
-  await page.getByRole("heading", { name: "Give us some Ideas" }).click();
+  await page.getByRole("heading", { name: "Ideate" }).click();
   await expect(notes(page)).toHaveCount(0);
 });
 
@@ -54,7 +54,7 @@ test("a note shows no date, and notes cycle the pastel colours", async ({ page }
   for (let i = 0; i < 4; i++) {
     await add(page).click();
     await page.keyboard.type(`idea ${i}`);
-    await page.getByRole("heading", { name: "Give us some Ideas" }).click();
+    await page.getByRole("heading", { name: "Ideate" }).click();
   }
   await expect(page.getByText(/^\d{1,2} [A-Z][a-z]{2}$/)).toHaveCount(0);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("process-step-3:sticky-notes")!));
@@ -74,7 +74,7 @@ test("a note shows no date, and notes cycle the pastel colours", async ({ page }
 test("notes survive a reload and leaving and returning to step 3", async ({ page }) => {
   await add(page).click();
   await page.keyboard.type("keep me");
-  await page.getByRole("heading", { name: "Give us some Ideas" }).click();
+  await page.getByRole("heading", { name: "Ideate" }).click();
   await step(page, 1).click();
   await step(page, 3).click();
   await expect(notes(page)).toHaveValue("keep me");
@@ -90,7 +90,7 @@ async function addTwoNotes(page: Page) {
     await page.keyboard.type(text);
   }
   // Click the heading so the last note loses focus without being empty.
-  await page.getByRole("heading", { name: "Give us some Ideas" }).click();
+  await page.getByRole("heading", { name: "Ideate" }).click();
 }
 
 async function dragBy(page: Page, n: number, dx: number, dy: number) {
@@ -158,7 +158,7 @@ async function writeNotes(page: Page, ...texts: string[]) {
   for (const t of texts) {
     await add(page).click();
     await page.keyboard.type(t);
-    await page.getByRole("heading", { name: "Give us some Ideas" }).click();
+    await page.getByRole("heading", { name: "Ideate" }).click();
   }
 }
 
@@ -277,7 +277,7 @@ test("a blank part is left out with its linking word", async ({ page }) => {
 
 test("with all of step 2 blank, no statement is shown", async ({ page }) => {
   await seedStatement(page, { action: "", audience: " ", goal: "" });
-  await expect(page.getByRole("heading", { name: "Give us some Ideas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ideate" })).toBeVisible();
   await expect(statement(page)).toHaveCount(0);
   await expect(page.getByText("How might we")).toHaveCount(0);
 });
