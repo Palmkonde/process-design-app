@@ -276,3 +276,43 @@ test("the Summary lists every step's Answer and downloads it as a Markdown file"
   expect(text).toContain("### Talk about these\n\n- Ana: Add self-checkout (Worried)");
   expect(text).toContain("### Not this sprint\n\n- Reading app");
 });
+
+// What dnd-kit reads out to screen readers about a drag.
+test.describe("drag announcements name the column", () => {
+  const announced = (page: Page) => page.locator('[id^="DndLiveRegion"]');
+  // dnd-kit goes by the dragged card's centre, so put that (not the pointer) on the target's.
+  const onto = async (page: Page, text: string, target: Locator) => {
+    const { x, y } = await middle(target);
+    const held = (await card(page, text).boundingBox())!;
+    await dragTo(page, card(page, text), x - held.width / 2 + 10, y - held.height / 2 + 5);
+  };
+
+  test("step 6: onto another note in a lane, and into an empty lane", async ({ page }) => {
+    await seed(page, "/process/6", {
+      [IDEAS_KEY]: IDEAS,
+      "process:step-5:answer": [
+        { id: "a", name: "Add self-checkout", column: "now-high" },
+        { id: "b", name: "Barcode every book", column: "now-mid" },
+        { id: "c", name: "Late fee emails", column: "now-low" },
+        { id: "d", name: "Reading app", column: "now-low" },
+      ],
+      "process:step-6:people": [{ id: "p", name: "Ana" }, { id: "q", name: "Ben" }],
+      "process:step-6:answer": ["a", "c", "d"].map((id) => ({ id, name: "", column: "p", level: "high" })),
+    });
+    await onto(page, "Barcode every book", card(page, "Reading app"));
+    await expect(announced(page)).toHaveText('Dropped the card "Barcode every book" into the "Ana" column');
+
+    const emptyLane = page.locator("div.rounded-2xl").filter({ hasText: /^Ben\s*0$/ });
+    await onto(page, "Late fee emails", emptyLane);
+    await expect(announced(page)).toHaveText('Dropped the card "Late fee emails" into the "Ben" column');
+  });
+
+  test("step 5: onto another note in a box", async ({ page }) => {
+    await seed(page, "/process/5", {
+      [IDEAS_KEY]: IDEAS,
+      "process:step-5:answer": ["a", "c", "d"].map((id) => ({ id, name: "", column: "now-high" })),
+    });
+    await onto(page, "Barcode every book", card(page, "Reading app"));
+    await expect(announced(page)).toHaveText('Dropped the card "Barcode every book" into the "Now" column');
+  });
+});

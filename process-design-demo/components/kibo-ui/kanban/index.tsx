@@ -226,6 +226,11 @@ export const KanbanProvider = <
     useSensor(KeyboardSensor)
   );
 
+  // The column a drag is over: the card's own column if it is over a card, else the column itself.
+  const columnIdOf = (overId: unknown) =>
+    data.find((item) => item.id === overId)?.column ?? columns.find((col) => col.id === overId)?.id;
+  const columnNameOf = (overId: unknown) => columns.find((col) => col.id === columnIdOf(overId))?.name;
+
   const handleDragStart = (event: DragStartEvent) => {
     const card = data.find((item) => item.id === event.active.id);
     if (card) {
@@ -242,17 +247,13 @@ export const KanbanProvider = <
     }
 
     const activeItem = data.find((item) => item.id === active.id);
-    const overItem = data.find((item) => item.id === over.id);
 
     if (!activeItem) {
       return;
     }
 
     const activeColumn = activeItem.column;
-    const overColumn =
-      overItem?.column ||
-      columns.find((col) => col.id === over.id)?.id ||
-      columns[0]?.id;
+    const overColumn = columnIdOf(over.id) ?? columns[0]?.id;
 
     if (activeColumn !== overColumn) {
       const now = performance.now();
@@ -317,15 +318,16 @@ export const KanbanProvider = <
     },
     onDragOver({ active, over }) {
       const { name } = data.find((item) => item.id === active.id) ?? {};
-      const newColumn = columns.find((column) => column.id === over?.id)?.name;
+      const newColumn = columnNameOf(over?.id);
 
-      return `Dragged the card "${name}" over the "${newColumn}" column`;
+      return newColumn ? `Dragged the card "${name}" over the "${newColumn}" column` : undefined;
     },
     onDragEnd({ active, over }) {
       const { name } = data.find((item) => item.id === active.id) ?? {};
-      const newColumn = columns.find((column) => column.id === over?.id)?.name;
+      const newColumn = columnNameOf(over?.id);
 
-      return `Dropped the card "${name}" into the "${newColumn}" column`;
+      // Dropped outside every column: there is no name to say.
+      return newColumn ? `Dropped the card "${name}" into the "${newColumn}" column` : `Dropped the card "${name}"`;
     },
     onDragCancel({ active }) {
       const { name } = data.find((item) => item.id === active.id) ?? {};
