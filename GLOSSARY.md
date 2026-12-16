@@ -73,8 +73,8 @@ One idea read back as a sentence from its **Detail Question** answers: "As a [wh
 _Avoid_: Story card, requirement, ticket
 
 **Product Backlog**:
-All the ideas carried in from step 3, each written on step 4 as a **User Story**: the work the team could do.
-_Avoid_: Idea list, to-do list
+All the ideas carried in from step 3, each written on step 4 as a **User Story**: the work the team could do. On the **Priority Grid**, the column with this name holds the ones that stay in the backlog for later.
+_Avoid_: Idea list, to-do list, Later
 
 **Ghost Note**:
 An empty, dashed note printed with one **Detail Question**, shown beside its **Sticky Note**. The visitor clicks it and writes straight on it, and it becomes a **Sticky Note** holding their answer. If they leave it empty it goes back to being a ghost.
@@ -101,11 +101,23 @@ The board that holds **Sticky Notes** arranged in columns, where people drag a *
 _Avoid_: Kanban, task board
 
 **Priority Grid**:
-The board on step 5's page: three rows, High, Mid and Low, by two columns, Now and Later. The visitor drags each idea detailed in step 4 (a **Sticky Note** from step 3) into one of the six boxes. The visitor cannot add or delete a note here: that is done in step 3. Notes not placed yet wait in a tray above the grid. The step 5 **Answer** is which box every note sits in.
+The board on step 5's page: three rows, High value, Mid value and Low value, by two columns, **Sprint Backlog** and **Product Backlog**. The visitor drags each idea detailed in step 4 (a **Sticky Note** from step 3) into one of the six boxes and gives it an **Effort** size. The visitor cannot add or delete a note here: that is done in step 3. Notes not placed yet wait in a tray above the grid. The step 5 **Answer** is which box every note sits in, every note's **Effort** and the team's **Capacity**.
 _Avoid_: Matrix, quadrant, priority board
 
+**Sprint Backlog**:
+The **Priority Grid** column for what the team commits to this sprint. Only its notes go on to step 6.
+_Avoid_: Now, sprint list
+
+**Effort**:
+A note's size on the **Priority Grid**: S, M or L, worth 1, 2 or 3 effort points. Every note starts at S, and clicking the size moves it to the next one.
+_Avoid_: Estimate, story points, weight
+
+**Capacity**:
+How many **Effort** points the team can take on in this sprint, 8 until they change it. When the **Sprint Backlog** adds up to more, step 5 warns but does not stop Done: the team decides.
+_Avoid_: Limit, budget, velocity
+
 **Owner Lane**:
-A column on step 6's page for one person, named when the team types them in. A **Sticky Note** dragged into it belongs to that person. Only the Now notes from the **Priority Grid** come to step 6; they wait in a tray until someone takes them.
+A column on step 6's page for one person, named when the team types them in. A **Sticky Note** dragged into it belongs to that person. Only the **Sprint Backlog** notes from the **Priority Grid** come to step 6; they wait in a tray until someone takes them.
 _Avoid_: Assignee column, swimlane, person column
 
 **Feeling**:

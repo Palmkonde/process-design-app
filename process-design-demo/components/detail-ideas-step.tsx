@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { DoneButton } from "@/components/process/done-button";
 import { StepHeader } from "@/components/process/step-header";
 import { ideaNotes } from "@/components/ideas-step";
-import { detailAnswers } from "@/lib/detail-answers";
+import { DETAIL_QUESTIONS, detailAnswers, userStorySentence } from "@/lib/detail-answers";
 import { SprintGoalLine } from "@/components/sprint-goal-line";
 import { WelcomeTour, type TourHighlight } from "@/components/process/welcome-tour";
 
@@ -13,7 +13,7 @@ const TOUR_KEY = "step-4";
 const MISSION_HIGHLIGHT: TourHighlight = {
   target: '[data-tour="mission"]',
   title: "Your mission",
-  content: "Pick an idea and talk it through with your team, one question at a time. Writing the answers down is optional.",
+  content: "Pick an idea and talk it through as a user story with your team, one part at a time. Writing is optional.",
 };
 const DONE_HIGHLIGHT: TourHighlight = {
   target: '[data-tour="done-button"]',
@@ -29,8 +29,8 @@ const TOUR_HIGHLIGHTS: TourHighlight[] = [
   },
   {
     target: '[data-tour="ghost-notes"]',
-    title: "Ghost Notes",
-    content: "Each note holds a question, like \"What is this?\". Click one to answer it. Totally optional.",
+    title: "Dashed notes",
+    content: "Each one is a part of the user story: As a…, I want…, so that…. Click one to write it. Totally optional.",
   },
   DONE_HIGHLIGHT,
 ];
@@ -45,9 +45,8 @@ const EMPTY_TOUR_HIGHLIGHTS: TourHighlight[] = [
   DONE_HIGHLIGHT,
 ];
 
-// The same two Detail Questions for every idea.
-export const DETAIL_QUESTIONS = ["What is this?", "How does it solve the problem?"];
-const ANSWER_COLOURS = ["bg-note-2 rotate-1", "bg-note-3 -rotate-1"];
+// By saved question id, so an old answer keeps its colour.
+const ANSWER_COLOURS = ["bg-note-2 rotate-1", "bg-note-3 -rotate-1", "bg-note-1 -rotate-1"];
 
 // Step 4 (Spotlight layout): one step 3 Sticky Note big, a chip per idea to switch, a Ghost Note per question.
 export function DetailIdeasStep() {
@@ -60,7 +59,8 @@ export function DetailIdeasStep() {
   const find = (ideaId: string, question: number) =>
     answers.find((a) => a.ideaId === ideaId && a.question === question);
   const written = (ideaId: string) =>
-    DETAIL_QUESTIONS.filter((_, q) => find(ideaId, q)?.text.trim()).length;
+    DETAIL_QUESTIONS.filter((q) => find(ideaId, q.id)?.text.trim()).length;
+  const story = idea ? userStorySentence(answers, idea.id) : "";
   const edit = (question: number, text: string) =>
     detailAnswers.save(
       answers.map((a) => (a.ideaId === idea.id && a.question === question ? { ...a, text } : a)),
@@ -73,9 +73,9 @@ export function DetailIdeasStep() {
       <WelcomeTour tourKey={TOUR_KEY} highlights={idea ? TOUR_HIGHLIGHTS : EMPTY_TOUR_HIGHLIGHTS} />
       <StepHeader step={4} tourKey={TOUR_KEY}>
         <p data-testid="mission" data-tour="mission">
-          Mission: talk each idea through with your team.
+          Mission: write each idea as a user story with your team.
           <br />
-          Open its Ghost Notes and discuss the two questions.
+          Open its dashed notes and discuss who it is for, what it is and how it helps reach the Sprint Goal.
           <br />
           Writing is optional.
         </p>
@@ -101,25 +101,30 @@ export function DetailIdeasStep() {
               </button>
             ))}
           </div>
-          <div className="flex min-h-[24rem] w-full items-center gap-10 rounded-2xl border-2 border-dashed border-outline bg-white/50 p-8">
+          <div className="flex min-h-[24rem] w-full flex-col items-start gap-6 rounded-2xl border-2 border-dashed border-outline bg-white/50 p-4 sm:flex-row sm:items-center sm:gap-10 sm:p-8">
             <div
               data-testid="big-note"
-              className="w-72 shrink-0 -rotate-2 rounded-sm border-2 border-outline bg-note-1 p-5 text-xl font-bold whitespace-pre-line shadow-hard"
+              className="w-full max-w-72 shrink-0 -rotate-2 sm:w-72 rounded-sm border-2 border-outline bg-note-1 p-5 text-xl font-bold whitespace-pre-line shadow-hard"
             >
               {idea.text}
+              {story && (
+                <p data-testid="story" className="mt-3 border-t-2 border-outline/30 pt-3 text-sm whitespace-normal">
+                  {story}.
+                </p>
+              )}
             </div>
-            <div data-tour="ghost-notes" className="flex flex-1 flex-col gap-4">
-              {DETAIL_QUESTIONS.map((q, i) => {
-                const a = find(idea.id, i);
+            <div data-tour="ghost-notes" className="flex w-full flex-col gap-4 sm:w-auto sm:flex-1">
+              {DETAIL_QUESTIONS.map(({ id, label: q }) => {
+                const a = find(idea.id, id);
                 return a ? (
                   <div
                     key={q}
-                    className={`relative flex w-full max-w-sm flex-col gap-1 rounded-sm border-2 border-outline p-2 shadow-hard ${ANSWER_COLOURS[i]}`}
+                    className={`relative flex w-full max-w-sm flex-col gap-1 rounded-sm border-2 border-outline p-2 shadow-hard ${ANSWER_COLOURS[id]}`}
                   >
                     <button
                       type="button"
                       aria-label="Delete answer"
-                      onClick={() => remove(i)}
+                      onClick={() => remove(id)}
                       className="absolute top-1 right-1"
                     >
                       <X className="size-4" />
@@ -129,8 +134,8 @@ export function DetailIdeasStep() {
                       aria-label={q}
                       autoFocus={a.text === ""}
                       value={a.text}
-                      onChange={(e) => edit(i, e.target.value)}
-                      onBlur={() => a.text.trim() === "" && remove(i)}
+                      onChange={(e) => edit(id, e.target.value)}
+                      onBlur={() => a.text.trim() === "" && remove(id)}
                       className="field-sizing-content min-h-12 w-full resize-none bg-transparent text-sm font-semibold outline-none"
                     />
                   </div>
@@ -139,7 +144,7 @@ export function DetailIdeasStep() {
                     key={q}
                     type="button"
                     data-testid="ghost-note"
-                    onClick={() => detailAnswers.save([...answers, { ideaId: idea.id, question: i, text: "" }])}
+                    onClick={() => detailAnswers.save([...answers, { ideaId: idea.id, question: id, text: "" }])}
                     className="flex w-full max-w-sm flex-col items-start gap-1 rounded-sm border-2 border-dashed border-outline/60 bg-white/40 p-2 py-4 text-left text-muted-foreground transition hover:border-outline hover:bg-white/70"
                   >
                     <span className="text-xs font-bold">{q}</span>

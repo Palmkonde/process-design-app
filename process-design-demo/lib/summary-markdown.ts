@@ -1,3 +1,4 @@
+import { userStorySentence, type DetailAnswer } from "@/lib/detail-answers";
 import { PROCESS_STEPS } from "@/lib/process-steps";
 import { sprintGoalSentence, type SprintGoalFields } from "@/lib/sprint-goal";
 
@@ -14,8 +15,7 @@ export type SummaryData = {
   chosenProblemId?: string;
   sprintGoal?: SprintGoalFields;
   ideas: Text[];
-  detailQuestions: string[];
-  detailAnswers: { ideaId: string; question: number; text: string }[];
+  detailAnswers: DetailAnswer[];
   /** Step 5: every idea and its Priority Grid box ("tray" or "<now|later>-<level>"). */
   priorities: { id: string; name: string; column: string }[];
   people: { id: string; name: string }[];
@@ -69,12 +69,8 @@ export function buildSummaryMarkdown(data: SummaryData): string {
   out.push(heading(4), "");
   if (!ideas.length) out.push(NONE, "");
   for (const idea of ideas) {
-    out.push(`### ${inline(idea.text)}`, "");
-    data.detailQuestions.forEach((question, q) => {
-      const answer = data.detailAnswers.find((a) => a.ideaId === idea.id && a.question === q);
-      out.push(`- **${question}** ${answer?.text.trim() ? inline(answer.text) : "_No answer._"}`);
-    });
-    out.push("");
+    const story = userStorySentence(data.detailAnswers, idea.id);
+    out.push(`### ${inline(idea.text)}`, "", story ? `${story}.` : "_No story yet._", "");
   }
 
   // Step 5

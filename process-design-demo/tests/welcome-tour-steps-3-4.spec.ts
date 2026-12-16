@@ -84,7 +84,7 @@ test("and step 3's tour still starts when step 4's was skipped", async ({ page }
 test("step 4's tour covers the idea chips, Ghost Notes and Done", async ({ page }) => {
   await seedIdea(page);
   await page.goto("/process/4");
-  expect(await walk(page)).toEqual(["Your mission", "Your ideas", "Ghost Notes", "Ready to move on?"]);
+  expect(await walk(page)).toEqual(["Your mission", "Your ideas", "Dashed notes", "Ready to move on?"]);
 });
 
 test("with no ideas carried in, step 4's tour is short and has no chips to highlight", async ({ page }) => {
@@ -169,14 +169,14 @@ test("saved Sticky Notes, ink and written Ghost Notes are identical before and a
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByTestId("ghost-note").first().click();
   await page.keyboard.type("kept answer");
-  await page.getByRole("heading", { name: "Detail the Ideas" }).click();
+  await page.getByRole("heading", { name: "Write the Product Backlog" }).click();
   const before4 = await snapshot();
 
   await replay(page).click();
   await walk(page);
   await tourDone(page).click();
   expect(await snapshot()).toEqual(before4);
-  await expect(page.getByRole("textbox", { name: "What is this?" })).toHaveValue("kept answer");
+  await expect(page.getByRole("textbox", { name: "As a… (who is it for?)" })).toHaveValue("kept answer");
 });
 
 for (const [path, name] of [

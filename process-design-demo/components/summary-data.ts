@@ -1,7 +1,6 @@
 "use client";
 
 import { sprintGoal } from "@/components/defining-the-problem-step";
-import { DETAIL_QUESTIONS } from "@/components/detail-ideas-step";
 import { problemNotes, useChosenProblem } from "@/components/discovering-problems-step";
 import { ideaNotes } from "@/components/ideas-step";
 import { usePriorityNotes } from "@/components/steps/step-5-prioritise";
@@ -25,7 +24,6 @@ export function useSummaryData(): SummaryAnswers {
     chosenProblemId: useChosenProblem()?.id,
     sprintGoal: sprintGoal.useStored()[0],
     ideas: ideaNotes.useStored(),
-    detailQuestions: DETAIL_QUESTIONS,
     detailAnswers: detailAnswers.useStored(),
     priorities: usePriorityNotes(),
     people,

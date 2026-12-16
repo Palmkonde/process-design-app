@@ -49,7 +49,7 @@ test("Done on step 3 opens step 4, which shows the notes from step 3", async ({ 
   await page.keyboard.type("carried idea");
   await done(page).click();
   await expect(page).toHaveURL(/\/process\/4$/);
-  await expect(page.getByRole("heading", { name: "Detail the Ideas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Write the Product Backlog" })).toBeVisible();
   await expect(page.getByTestId("idea-chip").filter({ hasText: "carried idea" })).toBeVisible();
 });
 
