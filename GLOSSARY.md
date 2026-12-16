@@ -41,7 +41,7 @@ A guided walkthrough of a page, shown to a first-time visitor: the rest of the s
 _Avoid_: Onboarding, tutorial, intro, walkthrough
 
 **Process Step Bar**:
-A row of seven numbered **Process Steps** (0 through 6) that a visitor moves through in order. They can go back to a step they have already reached, and reach the next step by clicking Done on the current one, but cannot skip ahead.
+A row of seven numbered **Process Steps** (0 through 6) that a visitor moves through in order. They can go back to a step they have already reached, and reach the next step by clicking Done on the current one, but cannot skip ahead. The furthest step reached is kept like an **Answer**, so a reload does not lock a step again.
 _Avoid_: Stepper, wizard, progress bar, timeline
 
 **Process Step**:
@@ -77,11 +77,11 @@ The page at `/process/summary` that Done on step 6 opens. It starts with a clear
 _Avoid_: Result, review page, confirmation
 
 **Start New Workshop**:
-Clearing the last team's work from this browser so a new team starts fresh: every step's **Answer**, step 3's ink, the **Sprint Board**, the **Timer** and its position on screen, and every **Welcome Tour**'s "seen" flag, so the new team gets the tours again. It then opens step 0. A confirmation comes first and offers to download the **Summary File**; Cancel changes nothing. Offered on the Landing Page when there is an **Unfinished Workshop**, and on the **Summary**.
+Clearing the last team's work from this browser so a new team starts fresh: every step's **Answer**, step 3's ink, the **Sprint Board**, the furthest step reached on the **Process Step Bar**, the **Timer** and its position on screen, and every **Welcome Tour**'s "seen" flag, so the new team gets the tours again. It then opens step 0. A confirmation comes first and offers to download the **Summary File**; Cancel changes nothing. Offered on the Landing Page when there is an **Unfinished Workshop**, and on the **Summary**.
 _Avoid_: Reset, clear data, new session
 
 **Unfinished Workshop**:
-A workshop in this browser where at least one **Answer** (any step's, step 3's ink, or the **Sprint Board**) is not empty. A used **Timer**, its position, or seen **Welcome Tours** alone don't count. With one, the Landing Page offers Continue (keeping everything) and **Start New Workshop**; without one, just Start.
+A workshop in this browser where at least one **Answer** (any step's, step 3's ink, or the **Sprint Board**) is not empty. A used **Timer**, its position, seen **Welcome Tours**, or the steps reached alone don't count. With one, the Landing Page offers Continue (keeping everything) and **Start New Workshop**; without one, just Start.
 _Avoid_: Saved session, draft
 
 **Summary File**:
